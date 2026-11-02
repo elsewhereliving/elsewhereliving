@@ -15,7 +15,7 @@ interface Props {
 }
 
 type Purpose = "invest" | "mix";
-type Strategy = "yield" | "growth" | "guaranteed" | "soonest";
+type Strategy = "yield" | "growth" | "guaranteed" | "trusted" | "soonest";
 type Completion = "any" | "2026" | "2027" | "2028";
 
 const MIN = 80_000;
@@ -28,8 +28,9 @@ const MARKETS = ["Phuket", "Koh Samui", "Bangkok", "Bali"];
 const BEDS = [0, 1, 2, 3];
 const STRATEGIES: { k: Strategy; l: string; n: string }[] = [
   { k: "yield", l: "Highest yield", n: "Ranked by projected or guaranteed return" },
-  { k: "growth", l: "Capital growth", n: "Freehold first, then earliest completion" },
+  { k: "growth", l: "Capital growth", n: "Scored on freehold, beach, sea view and a listed developer" },
   { k: "guaranteed", l: "Guaranteed income", n: "Only projects with a guaranteed return, highest first" },
+  { k: "trusted", l: "Trusted developer", n: "Only developers listed on the stock exchange — audited, published accounts you can check" },
   { k: "soonest", l: "Soonest completion", n: "Earliest handover first — projects without a date go last" },
 ];
 
@@ -58,6 +59,8 @@ function passes(u: HubUnit, f: Filters, skip: Partial<Record<keyof Filters, true
   if (!skip.completion && !passesCompletion(u, f.completion)) return false;
   // "Guaranteed income" is a filter as well as a ranking: only projects that offer one.
   if (f.strategy === "guaranteed" && !u.roi?.guaranteed) return false;
+  // "Trusted developer" likewise: only stock-exchange-listed developers.
+  if (f.strategy === "trusted" && !u.listedDeveloper) return false;
   return true;
 }
 
@@ -71,6 +74,14 @@ const roiScore = (u: HubUnit) => {
   return Math.max(p, g);
 };
 const guarRate = (u: HubUnit) => u.roi?.guaranteed?.rate ?? -1;
+// Capital growth: what holds value. Freehold +3, leasehold-only −2 (its value
+// runs down with the lease); on the beach +3 or walkable
+// to it +2; sea view +2; a stock-exchange-listed developer +2.
+const growthScore = (u: HubUnit) =>
+  (u.freehold ? 3 : -2) +
+  (u.views.some((v) => v === "Beachfront" || v === "Waterfront") ? 3 : u.views.includes("Beachside") ? 2 : 0) +
+  (u.views.includes("Sea View") ? 2 : 0) +
+  (u.listedDeveloper ? 2 : 0);
 
 const soon = (a: HubUnit, b: HubUnit) => (a.completionKey ?? 9999) - (b.completionKey ?? 9999);
 
@@ -92,8 +103,9 @@ function rank(list: HubUnit[], s: Strategy) {
   const cmp =
     s === "yield" ? byRoi
     : s === "growth" ? (a: HubUnit, b: HubUnit) =>
-        Number(b.freehold) - Number(a.freehold) || soon(a, b) || valueCmp(a, b)
+        growthScore(b) - growthScore(a) || soon(a, b) || valueCmp(a, b)
     : s === "soonest" ? (a: HubUnit, b: HubUnit) => soon(a, b) || byRoi(a, b)
+    : s === "trusted" ? (a: HubUnit, b: HubUnit) => growthScore(b) - growthScore(a) || byRoi(a, b)
     : (a: HubUnit, b: HubUnit) =>
         guarRate(b) - guarRate(a) || byRoi(a, b);
   return [...list].sort(cmp);
@@ -177,6 +189,7 @@ function UnitCard({ u, why, budget, lead, strategy }: { u: HubUnit; why: string;
       : <span className="ew-iv-muted">On request</span>],
     ["Completion", u.completion || <span className="ew-iv-muted">To be confirmed</span>],
   ];
+  if (u.listedDeveloper) rows.push(["Developer", `Listed on the stock exchange (${u.listedDeveloper})`]);
   if (u.unitsLeft != null) rows.push(["Availability", u.unitsLeft === 0 ? "Sold out" : `${u.unitsLeft}${u.unitsTotal ? ` of ${u.unitsTotal}` : ""} unit${u.unitsLeft === 1 && !u.unitsTotal ? "" : "s"} left`]);
   if (left < 0) rows.push(["Stretch", `${Math.round((-left / budget) * 100)}% over budget`]);
   return (

@@ -21,7 +21,7 @@ export type Tenure = "Freehold" | "Leasehold";
 
 /** A developer projection — never shown as a bare number. */
 export interface RoiProjection {
-  /** Low end of the stated rate, used for ranking. */
+  /** Midpoint of the stated rate (6–13% → 9.5), used for ranking. */
   rate: number;
   kind: "net" | "gross" | null;
   /** "11–13% net · developer projection" */
@@ -90,6 +90,8 @@ export interface HubUnit {
   /** Units still for sale, and the project's total, when the listing states them. */
   unitsLeft: number | null;
   unitsTotal: number | null;
+  /** The developer's stock-exchange listing, e.g. "SET: ORN". */
+  listedDeveloper: string | null;
 }
 
 
@@ -101,6 +103,11 @@ const num = (s: string) => Number(s.replace(/,/g, ""));
 // a projection or (if it says "guarant") a guarantee; a segment without one
 // qualifies the claim before it ("first 5 years").
 const PCT = /~?\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?%/;
+// "6–13%" → 9.5, "~13%" → 13.
+const midRate = (s: string) => {
+  const [lo, hi] = s.replace("~", "").split(/\s*[–-]\s*/).map(parseFloat);
+  return hi ? (lo + hi) / 2 : lo;
+};
 function parseRoi(y: string | undefined): Roi | null {
   if (!y) return null;
   let projected: RoiProjection | null = null;
@@ -116,7 +123,7 @@ function parseRoi(y: string | undefined): Roi | null {
       last = "g";
     } else if (m && !projected) {
       const kind = /\bnet\b/.test(low) ? "net" : /\bgross\b/.test(low) ? "gross" : null;
-      projected = { rate: parseFloat(m[0].replace("~", "")), kind, text: `${m[0]}${kind ? ` ${kind}` : ""} · developer projection` };
+      projected = { rate: midRate(m[0]), kind, text: `${m[0]}${kind ? ` ${kind}` : ""} · developer projection` };
       last = "p";
     } else if (!m && last === "g" && guaranteed) {
       if (yrs) guaranteed.years = Number(yrs[1]);
@@ -194,6 +201,7 @@ export function toHubUnit(l: Listing): HubUnit {
     highlight: l.highlight || undefined,
     unitsLeft: typeof l.unitsLeft === "number" ? l.unitsLeft : null,
     unitsTotal: typeof l.unitsTotal === "number" ? l.unitsTotal : null,
+    listedDeveloper: l.listedDeveloper || null,
   };
 }
 

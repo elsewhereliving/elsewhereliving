@@ -370,12 +370,14 @@ function PropertyCard({ item }: { item: Listing }) {
                 color: "var(--slate)",
                 textAlign: "right",
                 lineHeight: 1.5,
+                minWidth: 0,
+                textWrap: "balance",
               }}
             >
               {(isLand || /yield|roi|guarant|return|p\.a/i.test(item.yield) ? item.yield : item.yield + " yield")
                 .split(" · ")
                 .map((part, i) => (
-                  <div key={i} style={{ whiteSpace: "nowrap" }}>{part}</div>
+                  <div key={i}>{part}</div>
                 ))}
             </div>
           ) : null}

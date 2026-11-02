@@ -53,6 +53,9 @@ export interface Listing {
    *  Availability row on /invest/. Update as units sell. */
   unitsLeft?: number;
   unitsTotal?: number;
+  /** Stock-exchange listing of the developer, e.g. "SET: ORN" — ranks it up
+   *  for capital growth on /invest/ and shows as the Developer row there. */
+  listedDeveloper?: string;
   video?: string;
   /** Off-market: reachable only by its direct URL. Left out of the public index,
    *  homepage, search, saved, related rows and the sitemap, and served noindex.

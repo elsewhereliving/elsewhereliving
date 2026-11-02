@@ -30,6 +30,8 @@
   "plot": null,
   "year": "2026",
   "priceOriginalNum": 7900000,
+  "unitsLeft": 4,
+  "unitsTotal": 7,
   "priceCurrency": "THB",
   "priceFrom": true,
   "ownership": "Leasehold",
