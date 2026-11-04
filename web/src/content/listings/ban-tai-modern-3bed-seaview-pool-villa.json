@@ -1,0 +1,94 @@
+{
+  "id": "ban-tai-modern-3bed-seaview-pool-villa",
+  "internalName": "Ravi Ban Tai",
+  "image": "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/01.jpg",
+  "gallery": [
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/01.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/02.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/03.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/04.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/05.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/06.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/07.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/08.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/09.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/10.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/11.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/12.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/13.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/14.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/15.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/16.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/17.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/18.jpg",
+    "/assets/listings/ban-tai-modern-3bed-seaview-pool-villa/19.jpg"
+  ],
+  "location": "Ban Tai · Koh Samui · Thailand",
+  "place": "Ban Tai, Ko Samui District, Surat Thani, Thailand",
+  "market": "Koh Samui",
+  "title": "Modern Two-Storey Three-Bedroom Sea-View Pool Villa, Ban Tai",
+  "type": "Villa",
+  "view": [
+    "Sea View"
+  ],
+  "status": "Off-Plan",
+  "beds": 3,
+  "bedsLabel": "3",
+  "baths": 4,
+  "interior": "235 m²",
+  "plot": null,
+  "year": null,
+  "ownership": "Leasehold",
+  "highlight": "Clean-lined two-storey villa with sea views, a private pool and three en-suite bedrooms — 235 m² of build, 30-year leasehold.",
+  "priceOriginalNum": 12300000,
+  "priceCurrency": "THB",
+  "created": 1793787910000,
+  "video": "",
+  "imageFocal": "",
+  "blurb": "A modern two-storey villa in Ban Tai, on Koh Samui's north-west coast, with sea views, a private pool and a wide timber terrace. Natural materials, high ceilings and full-height glazing keep the interiors calm and bright. Three en-suite bedrooms and a guest bathroom across 235 m² of build. 30-year leasehold, ฿12,300,000.",
+  "detail": "This two-storey villa sits in Ban Tai, on the quieter north-west side of Koh Samui, with views out to the sea. The design is minimal and practical: simple cubic forms outside, and warm wood, stone-toned walls and natural textures inside.\n\nThe ground floor is one open space for living, dining and cooking, with a kitchen island, a round dining table and a large lounge. Full-height sliding glass opens it onto a 49 m² timber terrace and a private swimming pool of about 26 m². Also on this floor are a guest bathroom and the first bedroom, with its own bathroom and direct access to the terrace.\n\nUpstairs are two more bedrooms, each with built-in wardrobes, its own bathroom and a private balcony. The larger bathroom has double basins. Ceilings are 2.9 m high on the ground floor, adding to the sense of space.\n\nThe villa has 138 m² of enclosed living space within 235 m² of total build, including the terrace, pool and a covered parking space.\n\nKEY FACTS\nBedrooms · 3, all en-suite, plus a guest bathroom\nLiving space · 138 m²\nTotal build · 235 m²\nPool · about 26 m²\nTerrace · 49 m²\nParking · Covered space at the villa\nTenure · 30-year leasehold\nPrice · ฿12,300,000",
+  "features": [
+    {
+      "l": "Sea views",
+      "i": "view"
+    },
+    {
+      "l": "Three en-suite bedrooms + guest bathroom",
+      "i": "bed"
+    },
+    {
+      "l": "Private pool & 49 m² timber terrace",
+      "i": "pool"
+    },
+    {
+      "l": "Open-plan living, dining & kitchen island",
+      "i": "utensils"
+    },
+    {
+      "l": "Balconies to both upstairs bedrooms",
+      "i": "terrace"
+    },
+    {
+      "l": "Full-height glazing · 2.9 m ceilings",
+      "i": "home"
+    },
+    {
+      "l": "Natural wood & stone-toned finishes",
+      "i": "sparkles"
+    },
+    {
+      "l": "138 m² living · 235 m² total build",
+      "i": "plot"
+    },
+    {
+      "l": "30-year leasehold",
+      "i": "shield"
+    },
+    {
+      "l": "Private parking",
+      "i": "car"
+    }
+  ],
+  "mapQuery": "9.570167,99.961833",
+  "focals": {}
+}

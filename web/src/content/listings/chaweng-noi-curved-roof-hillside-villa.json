@@ -52,19 +52,22 @@
   "view": [
     "Sea View"
   ],
-  "status": "Move-In Ready",
-  "beds": 3,
+  "status": [
+    "Move-In Ready",
+    "Off-Plan"
+  ],
+  "beds": 4,
   "bedsLabel": "3–4",
   "baths": 4,
   "interior": "430 m²",
-  "plot": "670 m²",
-  "year": null,
+  "plot": "614–670 m²",
+  "year": "Dec 2026",
   "priceOriginalNum": 26500000,
   "priceCurrency": "THB",
   "added": 58,
   "ownership": "Freehold",
-  "blurb": "A sculptural villa in an exclusive gated hillside community above Chaweng Noi — sweeping curved-cantilever roofs over walls of glass, a stone-clad infinity pool with a sunken sea-view lounge, and panoramic views across the bay to Koh Phangan. The show villa shown; three- and four-bedroom layouts available.",
-  "detail": "Set within an exclusive gated community on the Chaweng Noi hillside, this is contemporary tropical architecture at its most assured — a single villa from a small collection of sea-view homes, defined by sweeping curved-cantilever roofs, natural stone feature walls and full-height glass that dissolves the line between inside and out. From its elevated position the home commands panoramic views across the bay and out to Koh Phangan, with cooling breezes drawn across the terraces.\n\nThe show villa pictured spans roughly 430 m² of built area on a 670 m² plot, arranged for effortless indoor-outdoor living: an open-plan living, dining and island kitchen in marble and warm timber slides open to a wide deck and a stone-clad infinity pool that reads as a sheet of water against the horizon. A sunken poolside lounge, sun deck and shaded sala extend the entertaining space, while the primary suite opens to its own sea-view terrace, freestanding tub and twin stone vanities.\n\nFinished to a high specification and delivered fully furnished, the residence includes covered parking for two cars and the security and landscaped grounds of a managed estate, five minutes from Chaweng Noi's beaches, restaurants and international schools. Offered freehold; the gated community also offers further three-bedroom and four-bedroom layouts to choose from.",
+  "blurb": "A sculptural villa in an exclusive gated hillside community above Chaweng Noi — sweeping curved-cantilever roofs over walls of glass, a stone-clad infinity pool with a sunken sea-view lounge, and panoramic views across the bay to Koh Phangan. Two three-bedroom villas are ready to move into now, from ฿26,500,000, and a four-bedroom villa with storage completes in December 2026 at ฿31,750,000.",
+  "detail": "Set within an exclusive gated community on the Chaweng Noi hillside, this is contemporary tropical architecture at its most assured — a single villa from a small collection of sea-view homes, defined by sweeping curved-cantilever roofs, natural stone feature walls and full-height glass that dissolves the line between inside and out. From its elevated position the home commands panoramic views across the bay and out to Koh Phangan, with cooling breezes drawn across the terraces.\n\nThe show villa pictured spans roughly 430 m² of built area on a 670 m² plot, arranged for effortless indoor-outdoor living: an open-plan living, dining and island kitchen in marble and warm timber slides open to a wide deck and a stone-clad infinity pool that reads as a sheet of water against the horizon. A sunken poolside lounge, sun deck and shaded sala extend the entertaining space, while the primary suite opens to its own sea-view terrace, freestanding tub and twin stone vanities.\n\nFinished to a high specification and delivered fully furnished, the residence includes covered parking for two cars and the security and landscaped grounds of a managed estate, five minutes from Chaweng Noi's beaches, restaurants and international schools. Offered freehold, with two three-bedroom villas ready now and a four-bedroom villa due for completion in December 2026.\n\nAVAILABLE VILLAS · freehold\n3 Bedroom · move-in ready · 670 m² plot · ฿26,500,000\n3 Bedroom · move-in ready · better view · 650 m² plot · ฿30,950,000\n4 Bedroom + storage · completion December 2026 · 614 m² plot · ฿31,750,000",
   "features": [
     {
       "l": "Panoramic sea views to Koh Phangan",
@@ -91,7 +94,7 @@
       "i": "bed"
     },
     {
-      "l": "430 m² build · 670 m² plot",
+      "l": "430 m² build · 614–670 m² plots",
       "i": "plot"
     },
     {
@@ -107,7 +110,7 @@
       "i": "sparkles"
     },
     {
-      "l": "3 & 4-bedroom layouts available",
+      "l": "3-bed ready now · 4-bed December 2026",
       "i": "home"
     },
     {
@@ -120,5 +123,6 @@
   "imageFocal": "",
   "created": 1781714529000,
   "internalName": "Verano Residence Phase 4",
-  "focals": {}
+  "focals": {},
+  "priceFrom": true
 }
