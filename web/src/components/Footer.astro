@@ -8,14 +8,22 @@ const year = 2026;
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/properties/", label: "Properties" },
-  { href: "/properties/koh-samui/", label: "Villas for Sale in Koh Samui" },
   { href: "/rentals/", label: "Vacation Rentals" },
-  { href: "/rentals/koh-samui/", label: "Villas for Rent in Koh Samui" },
   { href: "/invest/", label: "Invest" },
   { href: "/custom-homes/", label: "Custom Homes" },
   { href: "/development/", label: "Development" },
   { href: "/about/", label: "About" },
   { href: "/contact/", label: "Contact" },
+];
+// Keyword-anchored links to the market landing pages — on every page of the
+// site, so search engines see them as the main pages for these searches.
+const DEST_LINKS = [
+  { href: "/properties/koh-samui/", label: "Villas for sale in Koh Samui" },
+  { href: "/rentals/koh-samui/", label: "Villas for rent in Koh Samui" },
+  { href: "/properties/phuket/", label: "Villas for sale in Phuket" },
+  { href: "/rentals/phuket/", label: "Villas for rent in Phuket" },
+  { href: "/properties/bali/", label: "Villas for sale in Bali" },
+  { href: "/rentals/bali/", label: "Villas for rent in Bali" },
 ];
 const socials = [
   { label: "Instagram", href: "https://www.instagram.com/elsewhere.living/", svg: '<rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/>' },
@@ -33,11 +41,19 @@ const socials = [
           <Button href="/contact/" variant="accent" size="md" shape="pill">Begin your elsewhere</Button>
         </div>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+      <div data-grid="footer-cols" style="display:grid; grid-template-columns:0.8fr 1.3fr 1fr; gap:32px;">
         <div>
           <div style="color:var(--text-on-dark-mut); margin-bottom:18px;"><Label>Explore</Label></div>
           <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px;">
             {NAV_LINKS.map((l) => (
+              <li><a href={l.href} class="ew-textlink" style="color:var(--white); opacity:0.82; font-family:var(--font-sans); font-weight:300; font-size:14.5px;">{l.label}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <div style="color:var(--text-on-dark-mut); margin-bottom:18px;"><Label>Destinations</Label></div>
+          <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px;">
+            {DEST_LINKS.map((l) => (
               <li><a href={l.href} class="ew-textlink" style="color:var(--white); opacity:0.82; font-family:var(--font-sans); font-weight:300; font-size:14.5px;">{l.label}</a></li>
             ))}
           </ul>
@@ -74,5 +90,6 @@ const socials = [
 <style>
   @media (max-width: 720px) {
     footer [data-grid="split"] { grid-template-columns: 1fr !important; }
+    footer [data-grid="footer-cols"] { grid-template-columns: 1fr 1fr !important; }
   }
 </style>

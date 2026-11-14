@@ -198,8 +198,12 @@ const BODY = "margin:0; font-family:var(--font-sans); font-weight:300; font-size
       </div>
 
       {secondary.map((s) => (
-        <div style="margin-top:clamp(56px, 7vw, 88px);">
-          <h2 style="margin:0 0 28px; font-family:var(--font-serif); font-weight:300; font-size:clamp(1.8rem, 3.4vw, 2.6rem); line-height:1.1; letter-spacing:-0.015em; color:var(--navy);">{s.title}</h2>
+        <div style="margin-top:clamp(64px, 8vw, 104px); padding-top:clamp(40px, 5vw, 64px); border-top:1px solid var(--navy);">
+          <div style="color:var(--slate); margin-bottom:16px;"><Label>Also in {market}</Label></div>
+          <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px 32px; margin-bottom:32px;">
+            <h2 style="margin:0; font-family:var(--font-serif); font-weight:300; font-size:clamp(2rem, 4vw, 3.1rem); line-height:1.08; letter-spacing:-0.015em; color:var(--navy);">{s.title}</h2>
+            <span style="font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate);">{s.items.length} {s.items.length === 1 ? "listing" : "listings"}</span>
+          </div>
           <div data-grid="3" style={GRID}>
             {s.items.map((l) => <PropertyCard item={l} />)}
           </div>

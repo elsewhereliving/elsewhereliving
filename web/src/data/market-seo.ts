@@ -100,13 +100,61 @@ export const MARKET_COPY: Record<string, MarketCopy> = {
     hero: "/assets/imagery/phuket-card.jpg",
     sale: {
       intro:
-        "Villas and condominiums for sale on Phuket's west coast and quiet eastern capes — Layan, Bang Tao, Kamala, Surin, Cape Yamu and Cape Panwa. Every listing personally vetted.",
-      faqs: [{ q: "Can foreigners buy a villa in Phuket?", a: THAI_VILLA_OWNERSHIP }],
+        "Sea-view and pool villas for sale across Phuket — Layan, Bang Tao, Kamala and Surin on the west coast, and the quiet eastern capes at Yamu and Panwa. Every home is personally vetted for design, location and the numbers behind it.",
+      about: [
+        "Phuket is Thailand's largest island and its most established resort market: an international airport with direct long-haul flights, marinas, international schools and hospitals, and a road bridge to the mainland. That depth is why buyers who want to live here for much of the year — not only holiday — so often choose it.",
+        "The island divides more sharply than most. The west coast has the beaches and the sunsets, and with them the highest prices and the strongest holiday rental demand. The east coast trades beaches for marinas and wide views over Phang Nga Bay, with more land for the money. Our Phuket collection is a mix of move-in-ready villas and off-plan projects from developers we have checked ourselves — title, building permits, track record.",
+      ],
+      faqs: [
+        { q: "Can foreigners buy a villa in Phuket?", a: THAI_VILLA_OWNERSHIP },
+        {
+          q: "Which areas of Phuket are best for buying a villa?",
+          a: "Layan and Bang Tao on the north-west coast are the most in-demand: long beaches, beach clubs and restaurants, around half an hour from the airport. Kamala and Surin, just to the south, are known for headland villas with open sea views. Nai Thon is a quiet beach close to the airport. Cape Yamu on the east coast and Cape Panwa and Ao Yon in the south-east are calmer, with bay views and easy access to the marinas and Phuket Town.",
+        },
+        {
+          q: "Should I buy off-plan or a move-in-ready villa?",
+          a: "Off-plan villas are usually priced below completed homes and paid in stages tied to construction milestones, but you carry build risk — so the developer's licences, permits and track record need checking by an independent lawyer. A move-in-ready villa can be inspected as it stands and can start earning rental income straight away.",
+        },
+        {
+          q: "What is the buying process in Thailand?",
+          a: "A reservation agreement and deposit take the property off the market while an independent lawyer carries out due diligence on the title deed, access and building permits — normally one to four weeks. The sale and purchase agreement is then signed, funds are remitted from abroad in foreign currency, and the lease or title is registered at the Land Office on transfer day.",
+        },
+      ],
     },
     rent: {
       intro:
-        "Private pool villas for rent in Phuket — sea-view estates in Kamala, beachfront homes at Cape Yamu and Natai, and family villas around Bang Tao and Layan.",
+        "Private pool villas for rent in Phuket — sea-view estates in Kamala, beachfront homes at Cape Yamu and Natai, and family villas around Bang Tao and Layan. Short stays, booked directly with us.",
+      about: [
+        "Renting a villa in Phuket gives you what a hotel can't: your own pool, your own kitchen and chef, and space for the whole family or group under one roof. Our collection runs from family pool villas near Bang Tao to headland estates above Kamala that sleep twenty or more, and many come fully staffed — each listing states exactly what is included.",
+        "Tell us your dates and group size and we will confirm availability, then arrange the details around the stay — airport transfers, a private chef, the lot.",
+      ],
+      faqs: [
+        {
+          q: "When is the best time to rent a villa in Phuket?",
+          a: "Phuket's dry season runs roughly from November to April, with the calmest seas and the highest demand from December to February — Christmas and New Year book out early. May to October is the green season: warm, with more rain and rougher sea on the west coast, and noticeably lower rates.",
+        },
+        {
+          q: "Which part of Phuket should I stay in?",
+          a: "Kamala and Surin suit groups who want a large sea-view villa within a short drive of beaches and restaurants. Bang Tao and Layan are the easiest for families, with a long beach, beach clubs and plenty of dining. Kata and Karon in the south-west have classic swimming beaches. Cape Yamu on the east coast and Natai, just north of the island, are the most private.",
+        },
+        {
+          q: "Are the villas staffed?",
+          a: "Many are. Larger villas typically come with a villa manager, housekeeping and a chef, while some are serviced with daily housekeeping only. Each listing states what is included, and we can arrange a private chef, drivers and childcare on request.",
+        },
+        {
+          q: "How do I book a villa?",
+          a: "Send us your dates and group size from any villa page, by email or WhatsApp. We confirm availability and the exact rate for your dates, then handle the booking and everything around it.",
+        },
+      ],
     },
+    areas: [
+      { match: ["Layan", "Bang Tao", "Laguna", "Choeng Thale"], name: "Layan & Bang Tao", body: "The north-west coast's long beach, lined with beach clubs and restaurants and backed by the Laguna lagoons. The island's most active villa market." },
+      { match: ["Kamala", "Surin", "Kalim"], name: "Kamala & Surin", body: "Headland villas with open Andaman views and sunsets, a few minutes above two of the west coast's best-kept beaches." },
+      { match: ["Nai Thon", "Naithon", "Natai"], name: "Nai Thon & Natai", body: "Quiet, uncrowded sand at the top of the island and just beyond the bridge — close to the airport, far from the crowds." },
+      { match: ["Kata", "Kata Noi", "Karon"], name: "Kata & Karon", body: "The south-west's classic swimming beaches, with hillside homes looking straight out to sea." },
+      { match: ["Cape Yamu", "Pa Khlok", "East Coast", "Ko Kaeo"], name: "Cape Yamu & the east coast", body: "Marinas and wide views across Phang Nga Bay — calmer and more private than the west, with larger plots." },
+      { match: ["Cape Panwa", "Ao Yon", "Chalong"], name: "Cape Panwa & the south-east", body: "A sheltered peninsula near Phuket Town and Chalong pier, with calm bays and views to the offshore islands." },
+    ],
   },
   Bangkok: {
     sale: {
