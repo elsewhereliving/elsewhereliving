@@ -1,0 +1,302 @@
+---
+// Market landing page — one destination, one intent:
+//   kind="sale" → /properties/<market>/  ("Villas for sale in Koh Samui")
+//   kind="rent" → /rentals/<market>/     ("Villas for rent in Koh Samui")
+//
+// Unlike the /properties/ and /rentals/ browsers (one long filterable index for
+// every market), these are plain server-rendered pages: a keyword-led <h1>,
+// every home in that market as a crawlable card, an area guide and FAQs. They
+// exist so a search for "villas for sale in koh samui" has a page that is
+// about exactly that. Counts and prices are computed from the live listings.
+import Base from "../layouts/Base.astro";
+import Label from "./Label.astro";
+import Button from "./Button.astro";
+import SectionHead from "./SectionHead.astro";
+import PropertyCard from "./PropertyCard.astro";
+import RentalCard from "./RentalCard.astro";
+import { getListings, getRentals, getListingMarkets } from "../lib/content";
+import { rentDest, locality } from "../lib/format";
+import { optImg, optImgSrcset } from "../lib/img";
+import { MARKET_COPY } from "../data/market-seo";
+import {
+  RENT_MARKETS,
+  saleMarketHref,
+  rentMarketHref,
+  breadcrumbLd,
+  faqLd,
+  itemListLd,
+} from "../lib/seo";
+import type { Listing, Rental } from "../lib/types";
+
+interface Props { kind: "sale" | "rent"; market: string; }
+const { kind, market } = Astro.props;
+const isSale = kind === "sale";
+
+const copy = MARKET_COPY[market] ?? {};
+const text = (isSale ? copy.sale : copy.rent) ?? { intro: "" };
+
+// Featured first (in Studio order), then newest — same as the browsers' default.
+const rank = (x: any) => (x.featured ? (x.featuredRank ?? x.featuredOrder ?? 9999) : Infinity);
+const byFeatured = <T extends { id: string; created?: number }>(a: T, b: T) =>
+  rank(a) - rank(b) || (b.created ?? 0) - (a.created ?? 0) || a.id.localeCompare(b.id);
+
+const listings: Listing[] = isSale
+  ? (await getListings()).filter((l) => l.market === market).sort(byFeatured)
+  : [];
+const rentals: Rental[] = !isSale
+  ? (await getRentals()).filter((r) => rentDest(r.location) === market).sort(byFeatured)
+  : [];
+
+// Sale pages lead with the dominant property type; the rest follow in their own section.
+const villas = listings.filter((l) => l.type === "Villa");
+const condos = listings.filter((l) => l.type === "Condominium");
+const land = listings.filter((l) => l.type === "Land");
+const villaLed = !isSale || villas.length >= condos.length;
+const primary = isSale ? (villaLed ? villas : condos) : [];
+const secondary: { title: string; items: Listing[] }[] = isSale
+  ? [
+      villaLed
+        ? { title: `Condominiums for sale in ${market}`, items: condos }
+        : { title: `Villas for sale in ${market}`, items: villas },
+      { title: `Land for sale in ${market}`, items: land },
+    ].filter((s) => s.items.length > 0)
+  : [];
+
+const noun = isSale ? (villaLed ? "Villas" : "Condominiums") : "Villas";
+const h1 = `${noun} ${isSale ? "for sale" : "for rent"} in ${market}`;
+const count = isSale ? primary.length : rentals.length;
+
+// Live price range, in USD.
+const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+const prices = (isSale ? primary.map((l) => l.priceNum) : rentals.map((r) => r.nightlyNum)).filter((n) => n && n > 0);
+const priceMin = prices.length ? Math.min(...prices) : 0;
+const priceMax = prices.length ? Math.max(...prices) : 0;
+
+const title = isSale
+  ? `${noun} for Sale in ${market} | Elsewhere Living`
+  : `Villas for Rent in ${market} | Elsewhere Living`;
+const description = [
+  isSale
+    ? `${count} ${noun.toLowerCase()} for sale in ${market}${priceMin ? `, from ${usd(priceMin)}` : ""}.`
+    : `${count} private villas for rent in ${market}${priceMin ? `, from ${usd(priceMin)} per night` : ""}.`,
+  text.intro,
+].join(" ");
+
+// FAQs — a live price answer first, then the editorial ones.
+const priceFaq = priceMin
+  ? isSale
+    ? {
+        q: `How much does a ${villaLed ? "villa" : "condominium"} in ${market} cost?`,
+        a: `${noun} in our ${market} collection currently range from ${usd(priceMin)} to ${usd(priceMax)}. Prices are shown in US dollars, converted from the listing currency at the latest exchange rate.`,
+      }
+    : {
+        q: `How much does it cost to rent a villa in ${market}?`,
+        a: `Villas in our ${market} collection currently start from ${usd(priceMin)} per night and go up to ${usd(priceMax)} per night for the largest estates. Rates vary by season — send us your dates for an exact quote.`,
+      }
+  : null;
+const faqs = [...(priceFaq ? [priceFaq] : []), ...(text.faqs ?? [])];
+
+// Area guide — only areas that actually have homes on this page.
+const localities = (isSale ? listings : rentals).map((x) => locality(x.location));
+const areas = (copy.areas ?? [])
+  .map((a) => ({ ...a, n: localities.filter((l) => a.match.includes(l)).length }))
+  .filter((a) => a.n > 0);
+
+// Cross-links: the same market's other intent, and the other markets.
+const saleMarkets = await getListingMarkets();
+const counterpart = isSale
+  ? (RENT_MARKETS as readonly string[]).includes(market)
+    ? { href: rentMarketHref(market), label: `Villas for rent in ${market}` }
+    : null
+  : saleMarkets.includes(market)
+    ? { href: saleMarketHref(market), label: `Property for sale in ${market}` }
+    : null;
+const siblings = (isSale ? saleMarkets : [...RENT_MARKETS])
+  .filter((m) => m !== market)
+  .map((m) => ({ href: isSale ? saleMarketHref(m) : rentMarketHref(m), label: m }));
+
+const indexHref = isSale ? "/properties/" : "/rentals/";
+const indexLabel = isSale ? "Properties for sale" : "Vacation rentals";
+const path = isSale ? saleMarketHref(market) : rentMarketHref(market);
+const browseHref = `${indexHref}?dest=${encodeURIComponent(market)}`;
+
+// Share image: the lead home's cover (every listing cover has a generated
+// 1200×630 variant; the hero imagery does not). Falls back to the site default.
+const shareImage = (isSale ? primary[0]?.image : rentals[0]?.image) || undefined;
+const HERO_IMAGE = copy.hero ?? (isSale ? "/assets/imagery/c-deck-sea.jpg" : "/assets/imagery/c-chairs.jpg");
+
+const cards = isSale
+  ? [...primary, ...secondary.flatMap((s) => s.items)].map((l) => ({ title: l.title, path: `/property/${l.id}/` }))
+  : rentals.map((r) => ({ title: r.title, path: `/rentals/${r.id}/` }));
+
+const jsonLd = [
+  breadcrumbLd([
+    { name: "Home", path: "/" },
+    { name: indexLabel, path: indexHref },
+    { name: market, path },
+  ]),
+  itemListLd(h1, cards),
+  ...(faqs.length ? [faqLd(faqs)] : []),
+];
+
+const SECTION = "clamp(56px, 8vw, 104px) clamp(20px, 4vw, 56px)";
+const GRID = "display:grid; grid-template-columns:repeat(3, 1fr); gap:26px;";
+const BODY = "margin:0; font-family:var(--font-sans); font-weight:300; font-size:16.5px; line-height:1.8; color:var(--text-body);";
+---
+<Base
+  current={isSale ? "properties" : "rentals"}
+  transparentNav={true}
+  title={title}
+  description={description}
+  image={shareImage}
+  canonicalPath={path}
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="ew-grain ew-scrim" style="position:relative; overflow:hidden; color:var(--white); background:var(--navy);">
+    <img
+      src={optImg(HERO_IMAGE, "main")}
+      srcset={optImgSrcset(HERO_IMAGE)}
+      sizes="100vw"
+      fetchpriority="high"
+      onerror={`this.onerror=null;this.removeAttribute('srcset');this.src='${HERO_IMAGE}'`}
+      alt={`${h1} — Elsewhere Living`}
+      style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.55; z-index:0;"
+    />
+    <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(15,22,40,0.55), rgba(15,22,40,0.78)); z-index:1;"></div>
+    <div style="position:relative; z-index:2; max-width:1320px; margin:0 auto; padding:clamp(150px, 18vh, 210px) clamp(20px, 4vw, 56px) clamp(48px, 7vw, 84px);">
+      <nav aria-label="Breadcrumb" class="reveal is-in" style="margin-bottom:20px; font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-on-dark-mut);">
+        <a href={indexHref} class="ew-textlink" style="color:inherit;">{indexLabel}</a>
+        <span aria-hidden="true" style="margin:0 8px;">/</span>
+        <span style="color:var(--white);">{market}</span>
+      </nav>
+      <h1 class="reveal is-in" style="margin:0; max-width:880px; font-family:var(--font-serif); font-weight:300; font-size:clamp(2.4rem, 5.4vw, 4.4rem); line-height:1.02; letter-spacing:-0.02em;">
+        {h1}
+      </h1>
+      <p class="reveal is-in" style="margin:24px 0 0; max-width:620px; font-family:var(--font-sans); font-weight:300; font-size:17px; line-height:1.7; color:rgba(255,255,255,0.85);">
+        {text.intro}
+      </p>
+    </div>
+  </section>
+
+  <!-- Grid -->
+  <section style={`background:var(--paper); padding:${SECTION};`}>
+    <div style="max-width:1320px; margin:0 auto;">
+      <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:16px 32px; margin-bottom:32px;">
+        <p style="margin:0; font-family:var(--font-serif); font-weight:300; font-size:clamp(1.3rem, 2.2vw, 1.7rem); color:var(--navy);">
+          {count} {noun.toLowerCase()} {isSale ? "for sale" : "to rent"} in {market}{priceMin ? ` · from ${usd(priceMin)}${isSale ? "" : " per night"}` : ""}
+        </p>
+        <a href={browseHref} class="ew-textlink" style="font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate);">
+          Filter by price, bedrooms &amp; view →
+        </a>
+      </div>
+
+      <div data-grid="3" style={GRID}>
+        {isSale
+          ? primary.map((l) => <PropertyCard item={l} />)
+          : rentals.map((r) => <RentalCard item={r} />)}
+      </div>
+
+      {secondary.map((s) => (
+        <div style="margin-top:clamp(56px, 7vw, 88px);">
+          <h2 style="margin:0 0 28px; font-family:var(--font-serif); font-weight:300; font-size:clamp(1.8rem, 3.4vw, 2.6rem); line-height:1.1; letter-spacing:-0.015em; color:var(--navy);">{s.title}</h2>
+          <div data-grid="3" style={GRID}>
+            {s.items.map((l) => <PropertyCard item={l} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- About + area guide -->
+  {(text.about?.length || areas.length > 0) && (
+    <section style={`background:var(--white); padding:${SECTION};`}>
+      <div style="max-width:1320px; margin:0 auto;">
+        {text.about?.length && (
+          <div style="max-width:760px;">
+            <SectionHead
+              eyebrow={market}
+              title={isSale ? `Buying a villa in ${market}` : `Renting a villa in ${market}`}
+            />
+            <div style="display:flex; flex-direction:column; gap:20px; margin-top:28px;">
+              {text.about.map((p) => <p style={BODY}>{p}</p>)}
+              {isSale && (
+                <p style={BODY}>
+                  For the full picture on ownership, taxes and fees, read our
+                  <a href="/buying-guide/" style="color:var(--navy); text-decoration:underline; text-underline-offset:3px;">buying guide for foreign buyers</a>.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {areas.length > 0 && (
+          <div style="margin-top:clamp(48px, 6vw, 80px);">
+            <h2 style="margin:0 0 32px; font-family:var(--font-serif); font-weight:300; font-size:clamp(1.8rem, 3.4vw, 2.6rem); line-height:1.1; letter-spacing:-0.015em; color:var(--navy);">
+              {isSale ? `Where to buy in ${market}` : `Where to stay in ${market}`}
+            </h2>
+            <div data-grid="3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:36px 40px;">
+              {areas.map((a) => (
+                <div style="padding-top:20px; border-top:1px solid var(--border-subtle);">
+                  <h3 style="margin:0; font-family:var(--font-serif); font-weight:300; font-size:24px; line-height:1.15; color:var(--navy);">{a.name}</h3>
+                  <p style="margin:12px 0 0; font-family:var(--font-sans); font-weight:300; font-size:15px; line-height:1.75; color:var(--text-body);">{a.body}</p>
+                  <div style="margin-top:12px; font-family:var(--font-sans); font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--slate);">
+                    {a.n} {a.n === 1 ? "home" : "homes"} {isSale ? "for sale" : "to rent"}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  {faqs.length > 0 && (
+    <section style={`background:var(--paper); padding:${SECTION};`}>
+      <div style="max-width:860px; margin:0 auto;">
+        <SectionHead
+          eyebrow="Questions"
+          title={isSale ? `Buying in ${market}, answered plainly.` : `Staying in ${market}, answered plainly.`}
+        />
+        <div style="margin-top:36px;">
+          {faqs.map((f) => (
+            <div style="padding:26px 0; border-top:1px solid var(--border-subtle);">
+              <h3 style="margin:0; font-family:var(--font-serif); font-weight:400; font-size:21px; line-height:1.3; color:var(--navy);">{f.q}</h3>
+              <p style="margin:12px 0 0; font-family:var(--font-sans); font-weight:300; font-size:15.5px; line-height:1.8; color:var(--text-body);">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Cross-links + CTA -->
+  <section style={`background:var(--navy); color:var(--white); padding:${SECTION};`}>
+    <div style="max-width:1320px; margin:0 auto; display:flex; flex-wrap:wrap; gap:40px 80px; align-items:flex-end; justify-content:space-between;">
+      <div style="max-width:620px;">
+        <div style="color:var(--text-on-dark-mut); margin-bottom:18px;"><Label>Can't find it?</Label></div>
+        <h2 style="margin:0; font-family:var(--font-serif); font-weight:300; font-size:clamp(2rem, 4vw, 3.1rem); line-height:1.08; letter-spacing:-0.015em;">
+          {isSale ? "Tell us what you're looking for — much of what we sell never gets listed." : "Tell us your dates and we'll match you to the right home."}
+        </h2>
+        <div style="margin-top:30px; display:flex; flex-wrap:wrap; gap:14px;">
+          <Button href="/contact/" variant="accent" size="md" shape="pill">Enquire</Button>
+          {counterpart && <Button href={counterpart.href} variant="outline-light" size="md" shape="pill">{counterpart.label}</Button>}
+        </div>
+      </div>
+      <div>
+        <div style="color:var(--text-on-dark-mut); margin-bottom:16px;"><Label>{isSale ? "Other markets" : "Other destinations"}</Label></div>
+        <ul style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;">
+          {siblings.map((s) => (
+            <li>
+              <a href={s.href} class="ew-textlink" style="color:var(--white); opacity:0.85; font-family:var(--font-sans); font-weight:300; font-size:15px;">
+                {isSale ? "Property for sale in" : "Villas for rent in"} {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

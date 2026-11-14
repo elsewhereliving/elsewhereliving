@@ -34,7 +34,10 @@ export default defineConfig({
     sitemap({
       // Off-market listings are reachable only by their direct link — keep
       // them out of the sitemap so search engines never learn the URL.
-      filter: (page) => !offMarketPaths.some((p) => page.includes(p)),
+      // /admin/ and /saved/ are noindex utility pages — listing them only
+      // spends crawl budget on URLs that can never rank.
+      filter: (page) =>
+        !offMarketPaths.some((p) => page.includes(p)) && !/\/(admin|saved)\/$/.test(page),
     }),
   ],
   output: "static",

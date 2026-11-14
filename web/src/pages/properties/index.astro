@@ -5,6 +5,7 @@ import ListingsBrowser from "../../components/react/ListingsBrowser.tsx";
 import { getListings, getSiteContent } from "../../lib/content";
 import { VIEW_TAGS } from "../../lib/format";
 import { optImg, optImgSrcset } from "../../lib/img";
+import { saleMarketHref } from "../../lib/seo";
 
 const listings = await getListings();
 const { markets } = getSiteContent();
@@ -26,7 +27,7 @@ const HERO_IMAGE = "/assets/imagery/c-deck-sea.jpg";
 <Base
   current="properties"
   transparentNav={true}
-  title="Luxury Villas & Property for Sale | Elsewhere Living"
+  title="Luxury Villas & Property for Sale in Koh Samui, Phuket & Bali | Elsewhere Living"
   description="Browse villas, condominiums and land for sale across Koh Samui, Phuket, Bangkok, Bali and Dubai. Every listing is personally vetted for design, location and the numbers behind it."
 >
   <!-- PageHeader — dark full-bleed hero -->
@@ -73,6 +74,11 @@ const HERO_IMAGE = "/assets/imagery/c-deck-sea.jpg";
     style="background:var(--paper); padding:clamp(40px, 5vw, 64px) clamp(20px, 4vw, 56px) clamp(72px, 10vw, 120px);"
   >
     <div style="max-width:1320px; margin:0 auto;">
+      <nav aria-label="Browse by market" style="display:flex; flex-wrap:wrap; gap:10px 26px; margin-bottom:28px; font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate);">
+        {marketNames.map((m) => (
+          <a href={saleMarketHref(m)} class="ew-textlink" style="color:inherit;">{m === "Bangkok" || m === "Dubai" ? "Property" : "Villas"} for sale in {m}</a>
+        ))}
+      </nav>
       <ListingsBrowser
         items={listings}
         markets={marketNames}

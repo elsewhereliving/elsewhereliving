@@ -20,8 +20,8 @@ interface Props {
   navCtaAccent?: boolean;
   /** path for canonical (defaults to current URL path) */
   canonicalPath?: string;
-  /** optional extra JSON-LD object */
-  jsonLd?: Record<string, unknown>;
+  /** optional extra JSON-LD object(s) — each is emitted as its own script */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** keep the page out of search engines (off-market listings) */
   noindex?: boolean;
 }
@@ -48,18 +48,40 @@ const ogImage = new URL(ogImageSrc, Astro.site ?? "https://elsewhere.living").hr
 // still point at a remote CDN original of unknown dimensions.
 const ogSized = ogImageSrc.startsWith("/_img/");
 
+// The agency entity is the same on every page — a stable @id, logo, description
+// and social profiles (it used to borrow each page's own description and photo,
+// which told search engines the business was a different thing on every URL).
+const SITE_URL = "https://elsewhere.living";
 const orgLd = {
   "@context": "https://schema.org",
   "@type": "RealEstateAgent",
+  "@id": `${SITE_URL}/#agency`,
   name: "Elsewhere Living",
-  url: "https://elsewhere.living/",
-  image: ogImage,
-  description,
+  url: `${SITE_URL}/`,
+  logo: `${SITE_URL}/assets/imagery/favicon-512.png`,
+  image: `${SITE_URL}/_img/assets/imagery/og-image-og.jpg`,
+  description:
+    "Boutique real estate agency for luxury villas, condominiums and land for sale in Koh Samui, Phuket, Bangkok, Bali and Dubai, with private villa rentals and custom-built homes.",
   email: "contact@elsewhere.living",
   telephone: "+66929993852",
   areaServed: ["Koh Samui", "Phuket", "Bangkok", "Bali", "Dubai"],
   slogan: "Find Your Elsewhere",
+  sameAs: [
+    "https://www.instagram.com/elsewhere.living/",
+    "https://www.instagram.com/sofia.elsewhere/",
+    "https://www.tiktok.com/@sofia.elsewhere",
+    "https://www.youtube.com/@sofia.elsewhere",
+  ],
 };
+const siteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: "Elsewhere Living",
+  url: `${SITE_URL}/`,
+  publisher: { "@id": `${SITE_URL}/#agency` },
+};
+const extraLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -106,7 +128,8 @@ const orgLd = {
     <link rel="stylesheet" href={`${DS}/tokens/base.css`} />
 
     <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {current === "home" && <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />}
+    {extraLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
 
     <!-- Meta Pixel Code -->
     <script is:inline>

@@ -12,6 +12,7 @@ import EnquiryForm from "../../components/react/EnquiryForm.tsx";
 import { getListings, getAllListings, getSiteContent } from "../../lib/content";
 import { relatedListings } from "../../lib/related";
 import { optImg, ogImg } from "../../lib/img";
+import { listingSeoTitle, listingSeoDescription, listingLd, breadcrumbLd, saleMarketHref } from "../../lib/seo";
 
 const { contact } = getSiteContent();
 import { viewText, viewList, statusList } from "../../lib/format";
@@ -65,25 +66,22 @@ const priceTooltip = l.priceOriginal
   ? `Shown in USD — originally ${l.priceOriginal}${l.priceCurrency ? ` (${l.priceCurrency})` : ""}`
   : undefined;
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Residence",
-  name: l.title,
-  description: l.blurb,
-  // absolute — a relative path here is unresolvable for the crawlers and
-  // link-preview engines that read JSON-LD instead of the og: tags
-  image: l.gallery?.slice(0, 6).map((s: string) => new URL(s, "https://elsewhere.living").href),
-  url: `https://elsewhere.living/property/${l.id}/`,
-  ...(l.priceNum
-    ? { offers: { "@type": "Offer", price: l.priceNum, priceCurrency: "USD", availability: "https://schema.org/InStock" } }
-    : {}),
-};
+const marketHref = saleMarketHref(l.market);
+const jsonLd = [
+  listingLd(l),
+  breadcrumbLd([
+    { name: "Home", path: "/" },
+    { name: "Properties for sale", path: "/properties/" },
+    { name: l.market, path: marketHref },
+    { name: l.title, path: `/property/${l.id}/` },
+  ]),
+];
 ---
 <Base
   current="properties"
   transparentNav={false}
-  title={`${l.title} — Elsewhere Living`}
-  description={l.blurb}
+  title={l.offMarket ? `${l.title} — Elsewhere Living` : listingSeoTitle(l)}
+  description={l.offMarket ? l.blurb : listingSeoDescription(l)}
   image={ogImg(l.image)}
   canonicalPath={`/property/${l.id}/`}
   jsonLd={l.offMarket ? undefined : jsonLd}
@@ -98,6 +96,15 @@ const jsonLd = {
       >
         <span style="font-size:16px;">←</span> All properties
       </a>
+      {!l.offMarket && (
+        <a
+          href={marketHref}
+          class="ew-textlink"
+          style="margin:0 0 28px 22px; display:inline-flex; font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate); text-decoration:none;"
+        >
+          {l.type === "Villa" ? "Villas" : "Property"} for sale in {l.market}
+        </a>
+      )}
 
       <!--
         Single grid for both layouts. Desktop (>880px): two columns — gallery +

@@ -1,0 +1,14 @@
+---
+// /properties/<market>/ — one landing page per market that has listings
+// (e.g. /properties/koh-samui/ → "Villas for sale in Koh Samui").
+import MarketLanding from "../../components/MarketLanding.astro";
+import { getListingMarkets } from "../../lib/content";
+import { marketSlug } from "../../lib/seo";
+
+export async function getStaticPaths() {
+  const markets = await getListingMarkets();
+  return markets.map((m) => ({ params: { market: marketSlug(m) }, props: { market: m } }));
+}
+const { market } = Astro.props;
+---
+<MarketLanding kind="sale" market={market} />

@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Label from "../components/Label.astro";
 ---
-<Base title="Not Found | Elsewhere Living" description="That page has wandered off elsewhere." transparentNav={false}>
+<Base noindex={true} title="Not Found | Elsewhere Living" description="That page has wandered off elsewhere." transparentNav={false}>
   <section style="background:var(--navy); min-height:80vh; display:flex; align-items:center;">
     <div class="shell" style="text-align:center; max-width:640px;">
       <Label onDark>Lost</Label>

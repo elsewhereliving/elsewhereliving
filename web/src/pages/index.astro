@@ -8,6 +8,7 @@ import PropertyCard from "../components/PropertyCard.astro";
 import TestimonialCarousel from "../components/react/TestimonialCarousel.tsx";
 import { getListings, getFeaturedListings, getHomeFeaturedCount, getSiteContent } from "../lib/content";
 import { optImg, optImgSrcset, CARD_SIZES } from "../lib/img";
+import { saleMarketHref, rentMarketHref } from "../lib/seo";
 
 const all = await getListings();
 const { markets, pillars, testimonials } = getSiteContent();
@@ -69,7 +70,7 @@ const SECTION = "clamp(72px, 10vw, 130px) clamp(20px, 4vw, 56px)";
       </div>
       <div class="reveal" style="border-top:1px solid var(--border-on-dark);">
         {markets.map((m, i) => (
-          <a href={`/properties/?dest=${encodeURIComponent(m.name)}`} class="ew-dest-row" style="width:100%; text-align:left; border-bottom:1px solid var(--border-on-dark); color:var(--white); padding:26px 6px; display:grid; grid-template-columns:auto 1fr auto; gap:24px; align-items:center;">
+          <a href={saleMarketHref(m.name)} class="ew-dest-row" style="width:100%; text-align:left; border-bottom:1px solid var(--border-on-dark); color:var(--white); padding:26px 6px; display:grid; grid-template-columns:auto 1fr auto; gap:24px; align-items:center;">
             <span style="font-family:var(--font-sans); font-size:12px; letter-spacing:0.16em; color:var(--navy-60);">0{i + 1}</span>
             <span style="display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px;">
               <span style="font-family:var(--font-serif); font-weight:300; font-size:clamp(1.7rem,3.4vw,2.7rem); letter-spacing:-0.01em;">{m.name}</span>
@@ -91,7 +92,7 @@ const SECTION = "clamp(72px, 10vw, 130px) clamp(20px, 4vw, 56px)";
       </div>
       <div class="reveal ew-rent-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
         {rentMarkets.map((m) => (
-          <a href="/rentals/" class="ew-rent-tile ew-grain" style="position:relative; aspect-ratio:3/4; overflow:hidden; background:var(--navy); display:block;">
+          <a href={rentMarketHref(m.name)} class="ew-rent-tile ew-grain" style="position:relative; aspect-ratio:3/4; overflow:hidden; background:var(--navy); display:block;">
             <img src={optImg(m.img, "small")} srcset={optImgSrcset(m.img)} sizes={optImgSrcset(m.img) ? "(max-width: 720px) 92vw, 320px" : undefined} loading="lazy" decoding="async" alt={m.name} style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror={`this.onerror=null;this.removeAttribute('srcset');this.src='${m.img}'`} />
             <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,12,18,0.05) 35%, rgba(10,12,18,0.66));"></div>
             <div style="position:absolute; left:22px; right:22px; bottom:22px; text-align:left;">

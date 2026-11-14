@@ -1,0 +1,7 @@
+---
+// /rentals/bali/ — "Villas for rent in Bali". A static file (not a dynamic
+// route) so it can sit beside rentals/[id].astro without a route clash; the
+// list of these pages is RENT_MARKETS in lib/seo.ts.
+import MarketLanding from "../../components/MarketLanding.astro";
+---
+<MarketLanding kind="rent" market="Bali" />

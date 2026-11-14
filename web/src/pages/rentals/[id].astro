@@ -12,6 +12,8 @@ import EnquiryForm from "../../components/react/EnquiryForm.tsx";
 import { getRentals, getSiteContent } from "../../lib/content";
 import { optImg, ogImg } from "../../lib/img";
 import { relatedRentals } from "../../lib/related";
+import { rentDest } from "../../lib/format";
+import { rentalSeoTitle, rentalSeoDescription, rentalLd, breadcrumbLd, rentMarketHref, RENT_MARKETS } from "../../lib/seo";
 
 const { contact } = getSiteContent();
 import { viewList } from "../../lib/format";
@@ -65,23 +67,24 @@ const specs: [string, string][] = (
   ] as [string, string][]
 ).filter(([, v]) => v.trim() !== "" && v !== "0" && v !== "undefined");
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "LodgingBusiness",
-  name: r.title,
-  description: r.blurb,
-  // absolute — a relative path here is unresolvable for the crawlers and
-  // link-preview engines that read JSON-LD instead of the og: tags
-  image: r.gallery?.slice(0, 6).map((s: string) => new URL(s, "https://elsewhere.living").href),
-  url: `https://elsewhere.living/rentals/${r.id}/`,
-  priceRange: r.nightly,
-};
+// Destination landing page ("Villas for rent in Koh Samui"), where one exists.
+const dest = rentDest(r.location);
+const destHref = (RENT_MARKETS as readonly string[]).includes(dest) ? rentMarketHref(dest) : null;
+const jsonLd = [
+  rentalLd(r),
+  breadcrumbLd([
+    { name: "Home", path: "/" },
+    { name: "Vacation rentals", path: "/rentals/" },
+    ...(destHref ? [{ name: dest, path: destHref }] : []),
+    { name: r.title, path: `/rentals/${r.id}/` },
+  ]),
+];
 ---
 <Base
   current="rentals"
   transparentNav={false}
-  title={`${r.title} — Elsewhere Living`}
-  description={r.blurb}
+  title={rentalSeoTitle(r)}
+  description={rentalSeoDescription(r)}
   image={ogImg(r.image)}
   canonicalPath={`/rentals/${r.id}/`}
   jsonLd={jsonLd}
@@ -95,6 +98,15 @@ const jsonLd = {
       >
         <span style="font-size:16px;">←</span> All rentals
       </a>
+      {destHref && (
+        <a
+          href={destHref}
+          class="ew-textlink"
+          style="margin:0 0 28px 22px; display:inline-flex; font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate); text-decoration:none;"
+        >
+          Villas for rent in {dest}
+        </a>
+      )}
 
       <!--
         Single grid for both layouts. Desktop (>880px): two columns — gallery +

@@ -7,6 +7,7 @@ import ContactForm from "../../components/react/ContactForm.tsx";
 import { getRentals, getSiteContent } from "../../lib/content";
 import { rentDest } from "../../lib/format";
 import { optImg, optImgSrcset } from "../../lib/img";
+import { RENT_MARKETS, rentMarketHref } from "../../lib/seo";
 
 const rentals = await getRentals();
 const { contact } = getSiteContent();
@@ -24,8 +25,8 @@ const HERO_IMAGE = "/assets/imagery/c-chairs.jpg";
 <Base
   current="rentals"
   transparentNav={true}
-  title="Luxury Vacation Rentals | Elsewhere Living"
-  description="Stay in the calibre of home we sell. Fully-staffed luxury villas to rent — many of our buyers began as guests who simply didn't want to leave."
+  title="Luxury Villas for Rent in Koh Samui, Phuket, Bali & Lombok | Elsewhere Living"
+  description="Luxury villas for rent in Koh Samui, Phuket, Bali and Lombok — private pool villas and fully staffed estates for short stays. Stay in the calibre of home we sell."
 >
   <!-- PageHeader — dark full-bleed hero -->
   <section
@@ -72,6 +73,11 @@ const HERO_IMAGE = "/assets/imagery/c-chairs.jpg";
     style="background:var(--paper); padding:clamp(40px, 5vw, 64px) clamp(20px, 4vw, 56px) clamp(72px, 10vw, 120px);"
   >
     <div style="max-width:1320px; margin:0 auto;">
+      <nav aria-label="Browse by destination" style="display:flex; flex-wrap:wrap; gap:10px 26px; margin-bottom:28px; font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate);">
+        {RENT_MARKETS.map((m) => (
+          <a href={rentMarketHref(m)} class="ew-textlink" style="color:inherit;">Villas for rent in {m}</a>
+        ))}
+      </nav>
       <RentalsBrowser items={items} destinations={destinations} client:load />
     </div>
   </section>
