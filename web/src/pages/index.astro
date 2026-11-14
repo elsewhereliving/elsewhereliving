@@ -18,9 +18,10 @@ const { markets, pillars, testimonials } = getSiteContent();
 const featured = await getFeaturedListings(getHomeFeaturedCount());
 
 const services = [
-  { i: "home", t: "Buy & Sell", b: "Villas, land and condominiums across our markets — each one personally vetted for design, location and the numbers behind it.", cta: "Browse properties", href: "/properties/", image: "/assets/listings/taling-ngam-tong-krut-beachfront-villa/ext-001.jpg" },
-  { i: "key", t: "Custom Homes", b: "Build from nothing. We handle the land, the architecture, construction, interiors and furnishing — then hand you the keys.", cta: "Explore custom homes", href: "/custom-homes/", image: "/assets/imagery/custom-cta-render.jpg" },
-  { i: "sun", t: "Vacation Rentals", b: "Short stays of 30 days or less in the same calibre of home — live the life here before you decide to make it yours.", cta: "See rentals", href: "/rentals/", image: "/assets/imagery/rental-lombok-twinwing.jpg" },
+  { t: "Buy & Sell", label: "Villas, condos & land", href: "/properties/", image: "/assets/listings/taling-ngam-tong-krut-beachfront-villa/ext-001.jpg" },
+  { t: "Invest", label: "Off-plan under US$300K", href: "/invest/", image: "/assets/listings/address-bali-pererenan-beachfront-residences/01.jpg" },
+  { t: "Custom Homes", label: "Design & build", href: "/custom-homes/", image: "/assets/imagery/custom-cta-render.jpg" },
+  { t: "Vacation Rentals", label: "Short stays", href: "/rentals/", image: "/assets/imagery/rental-lombok-twinwing.jpg" },
 ];
 const rentMarkets = [
   { name: "Koh Samui", img: "/assets/imagery/samui-card.jpg" },
@@ -108,27 +109,27 @@ const SECTION = "clamp(72px, 10vw, 130px) clamp(20px, 4vw, 56px)";
     </div>
   </section>
 
-  <!-- Services -->
+  <!-- Services — four tiles, same pattern as the "Where we rent" row -->
   <section style={`background:var(--mist); padding:${SECTION};`}>
     <div style="max-width:1320px; margin:0 auto;">
-      <div class="reveal" style="margin-bottom:54px;">
+      <div class="reveal" style="margin-bottom:40px;">
         <div style="max-width:720px;">
           <div style="color:var(--slate); margin-bottom:18px;"><span class="ew-label" style="letter-spacing:0.04em;">[ What we do ]</span></div>
-          <h2 style="margin:0; font-family:var(--font-serif); font-weight:300; font-size:clamp(2rem, 4vw, 3.1rem); line-height:1.08; letter-spacing:-0.015em; color:var(--navy);">Three ways to find your <span style="font-style:italic; font-weight:200;">elsewhere</span>.</h2>
-          <p style="margin:22px 0 0; font-family:var(--font-sans); font-weight:300; font-size:17px; line-height:1.7; color:var(--text-body);">Whether you're buying, building from the ground up, or simply staying a while — we look after the whole journey.</p>
+          <h2 style="margin:0; font-family:var(--font-serif); font-weight:300; font-size:clamp(2rem, 4vw, 3.1rem); line-height:1.08; letter-spacing:-0.015em; color:var(--navy);">Four ways to find your <span style="font-style:italic; font-weight:200;">elsewhere</span>.</h2>
+          <p style="margin:22px 0 0; font-family:var(--font-sans); font-weight:300; font-size:17px; line-height:1.7; color:var(--text-body);">Whether you're buying, investing, building from the ground up, or simply staying a while — we look after the whole journey.</p>
         </div>
       </div>
-      <div class="reveal" data-grid="3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(28px,4vw,56px);">
+      <div class="reveal ew-rent-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
         {services.map((s) => (
-          <a href={s.href} class="ew-svc-card" style="display:flex; flex-direction:column; background:var(--white); border:1px solid var(--border-subtle); overflow:hidden; text-decoration:none;">
-            <div class="ew-grain" style="position:relative; aspect-ratio:3 / 2; overflow:hidden;">
-              <img src={optImg(s.image, "main")} srcset={optImgSrcset(s.image)} sizes={CARD_SIZES} alt={s.t} loading="lazy" decoding="async" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror={`this.onerror=null;this.removeAttribute('srcset');this.src='${s.image}'`} />
-              <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(15,22,40,0) 45%, rgba(15,22,40,0.66));"></div>
-              <h3 style="position:absolute; left:24px; bottom:20px; margin:0; color:var(--white); font-family:var(--font-serif); font-weight:300; font-size:clamp(1.6rem,2.8vw,2.1rem); line-height:1.05; letter-spacing:-0.01em;">{s.t}</h3>
-            </div>
-            <div style="padding:24px 26px 26px; display:flex; flex-direction:column; flex:1;">
-              <p style="margin:0; font-family:var(--font-sans); font-weight:300; font-size:15px; line-height:1.72; color:var(--text-body); flex:1;">{s.b}</p>
-              <span class="ew-textlink" style="margin-top:20px; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--navy);">{s.cta} <span style="font-size:15px;">→</span></span>
+          <a href={s.href} class="ew-rent-tile ew-grain" style="position:relative; aspect-ratio:3/4; overflow:hidden; background:var(--navy); display:block;">
+            <img src={optImg(s.image, "small")} srcset={optImgSrcset(s.image)} sizes="(max-width: 720px) 92vw, 320px" loading="lazy" decoding="async" alt={s.t} style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror={`this.onerror=null;this.removeAttribute('srcset');this.src='${s.image}'`} />
+            <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,12,18,0.05) 35%, rgba(10,12,18,0.72));"></div>
+            <div style="position:absolute; left:22px; right:22px; bottom:22px; text-align:left;">
+              <div style="font-family:var(--font-sans); font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.75); margin-bottom:8px;">{s.label}</div>
+              <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px;">
+                <h3 style="margin:0; font-family:var(--font-serif); font-weight:300; font-size:clamp(1.5rem,2.4vw,2.1rem); line-height:1.1; letter-spacing:-0.01em; color:var(--white);">{s.t}</h3>
+                <span class="ew-rent-arrow" style="color:var(--butter); font-size:19px;">→</span>
+              </div>
             </div>
           </a>
         ))}
