@@ -73,12 +73,13 @@ const HERO_IMAGE = "/assets/imagery/c-chairs.jpg";
     style="background:var(--paper); padding:clamp(40px, 5vw, 64px) clamp(20px, 4vw, 56px) clamp(72px, 10vw, 120px);"
   >
     <div style="max-width:1320px; margin:0 auto;">
-      <nav aria-label="Browse by destination" style="display:flex; flex-wrap:wrap; gap:10px 26px; margin-bottom:28px; font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate);">
+      <RentalsBrowser items={items} destinations={destinations} client:load />
+      <!-- SEO internal links to the rental market landing pages — kept below the grid so they don't crowd the search on mobile -->
+      <nav aria-label="Browse by destination" style="display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:clamp(48px, 7vw, 80px); padding-top:28px; border-top:1px solid var(--border-on-light); font-family:var(--font-sans); font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--slate);">
         {RENT_MARKETS.map((m) => (
           <a href={rentMarketHref(m)} class="ew-textlink" style="color:inherit;">Villas for rent in {m}</a>
         ))}
       </nav>
-      <RentalsBrowser items={items} destinations={destinations} client:load />
     </div>
   </section>
 

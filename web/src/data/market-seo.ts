@@ -34,6 +34,9 @@ export interface MarketCopy {
 const THAI_VILLA_OWNERSHIP =
   "Yes. Foreigners cannot own land freehold in Thailand, so a villa is typically structured as ownership of the building itself plus a 30-year lease on the land, registered at the Land Office. Thirty years is the legal maximum per term; renewal options are contractual rather than registered rights, so who the lessor is and how the renewal is drafted matters. Condominiums can be owned freehold in a foreigner's own name, within the 49% foreign quota of the building. An independent Thai lawyer should verify title and structure before any money moves.";
 
+const INDONESIA_VILLA_OWNERSHIP =
+  "Yes. Freehold land in Indonesia is reserved for Indonesian citizens, so nearly every foreign-owned villa in Bali is held leasehold: a notarised lease of typically 25 to 30 years, with extension terms negotiated and priced up front. Foreigners holding an Indonesian residence permit (KITAS or KITAP) can instead hold a registered right-to-use title (hak pakai) over one home in their own name, and a foreign-owned company (PT PMA) can hold building rights for a genuine rental business. An independent lawyer and notary should verify the land certificate, zoning and permits before any money moves.";
+
 export const MARKET_COPY: Record<string, MarketCopy> = {
   "Koh Samui": {
     hero: "/assets/imagery/samui-card.jpg",
@@ -172,12 +175,68 @@ export const MARKET_COPY: Record<string, MarketCopy> = {
     hero: "/assets/imagery/bali-card.jpg",
     sale: {
       intro:
-        "Villas for sale in Bali — Pererenan, Umalas, Uluwatu and the island's quieter west coast. Every listing personally vetted for design, location and the numbers behind it.",
+        "Private pool villas for sale in Bali — Pererenan, Umalas and Kedungu on the south-west coast, and the clifftops of Uluwatu. Every home is personally vetted for design, location and the numbers behind it.",
+      about: [
+        "Bali is the most established villa market in Indonesia and one of the most visited islands in Asia: an international airport with direct flights across the region, international schools, good private hospitals and a restaurant and wellness scene few resort destinations can match. Visitors arrive in every month of the year, which is why so many of our buyers here want a home that earns when they are not using it.",
+        "Most foreign-owned villas in Bali are held leasehold, so the years left on the lease, the extension terms and the zoning of the land matter as much as the house itself. Our Bali collection is made up of villas we have checked ourselves — land certificate, zoning, building permits and rental licence — and each listing states whether it is leasehold or freehold. Prices are listed in US dollars for comparison.",
+      ],
+      faqs: [
+        { q: "Can foreigners buy a villa in Bali?", a: INDONESIA_VILLA_OWNERSHIP },
+        {
+          q: "Which areas of Bali are best for buying a villa?",
+          a: "It depends on how you plan to use the home. Canggu and Berawa are the busiest, with surf beaches, cafés and beach clubs, and the strongest short-stay demand. Pererenan, next door, is quieter and greener, with rice fields running down to the beach. Umalas sits between Seminyak and Canggu and suits year-round living — residential lanes, close to schools and restaurants. Kedungu and Seseh, further up the west coast, are less developed and priced below Canggu. Uluwatu and the Bukit peninsula in the south have clifftop sea views and world-class surf, and Ubud in the central hills is the choice for jungle, rice terraces and cooler air.",
+        },
+        {
+          q: "Should I buy leasehold or freehold in Bali?",
+          a: "Leasehold is the standard route for foreign buyers: a notarised lease of typically 25 to 30 years, with extension terms negotiated and priced up front. What matters most is how the extension price is fixed — a formula agreed now is far safer than \"market rate\" at renewal — and whether you can sublet and sell the remaining term freely. Freehold land is reserved for Indonesian citizens, so a foreigner buying a freehold-titled villa needs a different legal structure, such as a right-to-use title or a foreign-owned company. Putting freehold in an Indonesian citizen's name on your behalf is void under Indonesian law, and we will not structure a purchase that way.",
+        },
+        {
+          q: "Can I rent out my villa in Bali?",
+          a: "Yes, if the land is zoned for it and the villa is licensed. Short-term rental legally requires a tourism-zone location, a pondok wisata (or hotel) licence attached to the property and a local tax number. Rental income is taxed in Indonesia, and professional management typically runs 15 to 20% of revenue. We map the zoning of every listing before it reaches you.",
+        },
+        {
+          q: "What is the buying process in Bali?",
+          a: "A letter of intent and a small booking fee, held by the notary, take the villa off the market. The notary and an independent lawyer then verify the land certificate, the seller's ownership, the zoning and the building permits — normally two to three weeks. The lease or sale deed is drafted bilingually by a licensed notary, both parties sign before the notary, and the lease or transfer is then recorded with the land office before handover.",
+        },
+      ],
     },
     rent: {
       intro:
-        "Private villas for rent in Bali — Canggu, Seminyak, Uluwatu, Ubud and beyond. The same calibre of home we sell, available for short stays.",
+        "Private pool villas for rent in Bali — beachfront estates in Pererenan, family villas in Canggu and Seminyak, clifftop homes in Uluwatu and jungle retreats near Ubud. Short stays, booked directly with us.",
+      about: [
+        "Renting a villa in Bali gives you what a hotel can't: your own pool, your own kitchen and chef, and space for the whole family or group under one roof. Our collection runs from three-bedroom pool villas a short walk from the beach to multi-villa estates that sleep thirty or more, and many come with a private chef or full staff — each listing states exactly what is included.",
+        "Tell us your dates and group size and we will confirm availability, then arrange the details around the stay — airport transfers, a private chef, the lot.",
+      ],
+      faqs: [
+        {
+          q: "When is the best time to rent a villa in Bali?",
+          a: "Bali's dry season runs roughly from April to October, with the sunniest weather and the highest demand in July and August. Christmas and New Year are also peak weeks and book out early. November to March is the wet season: warm and green, with short heavy downpours and noticeably lower rates.",
+        },
+        {
+          q: "Which part of Bali should I stay in?",
+          a: "Canggu and Berawa suit groups who want surf, cafés, beach clubs and restaurants on the doorstep. Pererenan is next door but quieter, with beachfront villas and rice-field views. Seminyak has the island's most polished dining and shopping. Jimbaran, Nusa Dua and Sanur have calm, sheltered beaches that suit young children. Uluwatu, on the southern Bukit peninsula, has clifftop sea views and some of the island's best beaches and surf. Ubud and the hills around it are for jungle, rice terraces, yoga and a slower pace.",
+        },
+        {
+          q: "Are the villas staffed?",
+          a: "Many are. Larger villas typically come with a villa manager, housekeeping and a chef, while some are serviced with daily housekeeping and breakfast only. Each listing states what is included, and we can arrange a private chef, drivers and childcare on request.",
+        },
+        {
+          q: "How do I book a villa?",
+          a: "Send us your dates and group size from any villa page, by email or WhatsApp. We confirm availability and the exact rate for your dates, then handle the booking and everything around it.",
+        },
+      ],
     },
+    areas: [
+      { match: ["Canggu", "Berawa"], name: "Canggu & Berawa", body: "Bali's liveliest stretch of coast: surf beaches, cafés, beach clubs and restaurants, with villas tucked into the lanes behind them." },
+      { match: ["Pererenan"], name: "Pererenan", body: "Canggu's quieter neighbour — rice fields running down to a dark-sand surf beach, with a growing run of very good restaurants." },
+      { match: ["Umalas", "Kerobokan"], name: "Umalas", body: "Residential lanes and rice fields between Seminyak and Canggu. Close to both, busy like neither, and popular with people who live in Bali year-round." },
+      { match: ["Seminyak", "Petitenget"], name: "Seminyak", body: "The island's most polished dining and shopping district, with a long sunset beach." },
+      { match: ["Seseh", "Kedungu", "Cemagi", "Tanah Lot"], name: "Seseh & Kedungu", body: "The coast north-west of Canggu, towards Tanah Lot — open rice fields, black-sand beaches and far fewer people, with land and villas priced below Canggu." },
+      { match: ["Uluwatu", "Ungasan", "Bingin", "Pecatu"], name: "Uluwatu & the Bukit", body: "The limestone peninsula at Bali's southern tip: clifftop villas, white-sand coves and world-class surf breaks." },
+      { match: ["Jimbaran", "Nusa Dua"], name: "Jimbaran & Nusa Dua", body: "Calm, sheltered beaches minutes from the airport — Jimbaran for its bay and seafood, Nusa Dua for its resort-lined sand. The easiest part of Bali with young children." },
+      { match: ["Sanur", "Nusa Lembongan"], name: "Sanur & Nusa Lembongan", body: "The sunrise coast: a reef-protected beach and an unhurried seaside town, with the fast boats to Nusa Lembongan leaving from its harbour." },
+      { match: ["Ubud", "Tegallalang"], name: "Ubud & the hills", body: "The island's cultural heart, set among rice terraces and river valleys — cooler, greener and slower than the coast." },
+    ],
   },
   Dubai: {
     sale: {
