@@ -67,10 +67,10 @@
   "interior": "422 m²",
   "plot": "1,015 m²",
   "year": "Nov 2026",
-  "ownership": "Leasehold",
+  "ownership": "Freehold or Leasehold",
   "priceOriginalNum": 29900000,
   "blurb": "A brand-new, never-lived-in four-bedroom villa on the Bang Por hillside, completed in November 2026 — an infinity pool and timber pergola facing straight across the Gulf to Koh Phangan, four en-suite bedrooms and a rooftop terrace, on a 1,015 m² plot. ฿29,900,000.",
-  "detail": "BRAND NEW, NEVER LIVED IN\nHigh on the hillside above Bang Por, on Koh Samui's quiet north coast, this villa was completed in November 2026 and has never been occupied. It sits on a 1,015 m² Chanote plot within a small gated estate of contemporary pool villas, with a concierge service on hand for owners and guests alike. It is delivered fully furnished.\n\nOUTDOOR LIVING\nThe pool terrace is the heart of the house: a 10.4 × 4.9 m infinity pool runs to a glass edge with an uninterrupted view across the water to Koh Phangan. Beside it, a timber-slatted pergola shelters a deep lounge with hanging rattan chairs and an outdoor kitchen and grill, while a rooftop terrace above can be set up as a yoga deck, putting green or private dining space.\n\nINSIDE\nThe main level opens through full-height sliding glass onto the pool — a bright, double-height living room, a dining table for eight and a pale-timber kitchen with a stone island and integrated appliances. Four en-suite bedrooms are spread over two storeys, the principal suites with sea-facing glass, freestanding stone baths and walk-in wardrobes, finished throughout in warm oak, soft whites and brushed brass.\n\nKEY FACTS\n4 en-suite bedrooms · 4 bathrooms\nBuilt-up area 422 m² (263.8 m² indoor + 158.2 m² outdoor)\nLand 1,015 m² · Chanote title · leasehold\nInfinity pool 10.4 × 4.9 m · pergola lounge · rooftop terrace\nCompleted November 2026 · fully furnished · never lived in\nPrice: ฿29,900,000",
+  "detail": "BRAND NEW, NEVER LIVED IN\nHigh on the hillside above Bang Por, on Koh Samui's quiet north coast, this villa was completed in November 2026 and has never been occupied. It sits on a 1,015 m² Chanote plot within a small gated estate of contemporary pool villas, with a concierge service on hand for owners and guests alike. It is delivered fully furnished.\n\nOUTDOOR LIVING\nThe pool terrace is the heart of the house: a 10.4 × 4.9 m infinity pool runs to a glass edge with an uninterrupted view across the water to Koh Phangan. Beside it, a timber-slatted pergola shelters a deep lounge with hanging rattan chairs and an outdoor kitchen and grill, while a rooftop terrace above can be set up as a yoga deck, putting green or private dining space.\n\nINSIDE\nThe main level opens through full-height sliding glass onto the pool — a bright, double-height living room, a dining table for eight and a pale-timber kitchen with a stone island and integrated appliances. Four en-suite bedrooms are spread over two storeys, the principal suites with sea-facing glass, freestanding stone baths and walk-in wardrobes, finished throughout in warm oak, soft whites and brushed brass.\n\nKEY FACTS\n4 en-suite bedrooms · 4 bathrooms\nBuilt-up area 422 m² (263.8 m² indoor + 158.2 m² outdoor)\nLand 1,015 m² · Chanote title · freehold or leasehold\nInfinity pool 10.4 × 4.9 m · pergola lounge · rooftop terrace\nCompleted November 2026 · fully furnished · never lived in\nPrice: ฿29,900,000",
   "features": [
     {
       "l": "Brand new, never lived in · completed Nov 2026",
@@ -113,7 +113,7 @@
       "i": "plot"
     },
     {
-      "l": "Leasehold",
+      "l": "Freehold or leasehold",
       "i": "key"
     }
   ],
