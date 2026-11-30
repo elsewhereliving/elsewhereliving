@@ -1,0 +1,82 @@
+{
+  "id": "r-phuket-cape-yamu-5bed-seaview-pool-villa",
+  "image": "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/01.jpg",
+  "gallery": [
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/01.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/02.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/03.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/04.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/05.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/06.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/07.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/08.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/09.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/10.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/11.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/12.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/13.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/14.jpg",
+    "/assets/listings/r-phuket-cape-yamu-5bed-seaview-pool-villa/15.jpg"
+  ],
+  "location": "Cape Yamu · Phuket · Thailand",
+  "place": "Baan Yamu, Cape Yamu, Pa Klok, Thalang, Phuket, Thailand",
+  "mapQuery": "7.9936,98.4150",
+  "title": "Five-Bedroom Sea-View Villa with Infinity Pool on Cape Yamu",
+  "view": [
+    "Sea View"
+  ],
+  "beds": 5,
+  "bedsLabel": "3–5",
+  "guests": 10,
+  "guestsLabel": "10",
+  "occupancy": "up to 10 guests",
+  "size": "413 m²",
+  "nightlyOriginalNum": 1177,
+  "nightlyCurrency": "USD",
+  "note": "Breakfast included · estate gym & pool",
+  "sleeps": "Up to 10 guests · 3–5 bedrooms",
+  "blurb": "A crisp, white-walled villa on the gated Baan Yamu estate, facing east across Phang Nga Bay toward its limestone islands. Glass walls slide fully open onto a 12-metre infinity pool and sunken lounge, with five bedrooms for ten, a chef and villa manager, breakfast included, and the estate's gym, restaurant and Olympic-size pool a short walk away.",
+  "detail": "On the quiet Cape Yamu peninsula of Phuket's east coast, this villa sits within the secure Baan Yamu estate, looking out over Phang Nga Bay and the scattered karst islands beyond. It is at its best in the early morning, when the sun rises straight over the water, and the cape's calm, green setting feels a world away from the west-coast beaches — though Phuket Town and the island's main road are both close by.\n\nThe house is all clean lines and light. A single open-plan room holds the kitchen, with its breakfast bar, a dining table for ten and a living area, and its glass front slides away entirely so the space runs straight out to the balcony and pool terrace. Outside, a 12-metre infinity pool lines the sundeck, a sunken lounge with built-in sofas sits at the water's edge for evening drinks, and a small lawn gives children room to play.\n\nFive queen bedrooms sleep ten, and the villa can be booked with three to five bedrooms. The master suite and one guest suite open directly onto the pool through floor-to-ceiling glass, both with sea views; the master has a double bathtub, a separate shower and a dressing room. A third suite set just behind the pool also has a double bathtub, and two further bedrooms complete the house.\n\nA villa manager, chef and housekeepers run the house, with 24-hour estate security. Breakfast is included daily and the chef cooks Thai dishes and western favourites to order. Guests have free use of the estate's gym, restaurant and bar and one of the island's largest swimming pools, and airport transfers, a car or massage can be arranged on request.",
+  "features": [
+    {
+      "l": "Sleeps 10 · 3–5 bedrooms",
+      "i": "bed"
+    },
+    {
+      "l": "12 m infinity pool over the bay",
+      "i": "pool"
+    },
+    {
+      "l": "Sunrise views over Phang Nga Bay",
+      "i": "view"
+    },
+    {
+      "l": "Sunken poolside lounge",
+      "i": "sofa"
+    },
+    {
+      "l": "Two pool-access sea-view suites",
+      "i": "sparkles"
+    },
+    {
+      "l": "Private chef · breakfast included",
+      "i": "utensils"
+    },
+    {
+      "l": "Estate gym, restaurant & Olympic-size pool",
+      "i": "gym"
+    },
+    {
+      "l": "413 m² villa · 993 m² plot",
+      "i": "plot"
+    },
+    {
+      "l": "Gated estate · 24-hour security",
+      "i": "shield"
+    }
+  ],
+  "created": 1796018031000,
+  "internalName": "Villa Abiente - Elite Havens",
+  "imageFocal": "",
+  "focals": {}
+}

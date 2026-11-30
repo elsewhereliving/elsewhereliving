@@ -1,0 +1,82 @@
+{
+  "id": "r-phuket-surin-hillside-4bed-seaview-villa",
+  "image": "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/01.jpg",
+  "gallery": [
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/01.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/02.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/03.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/04.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/05.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/06.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/07.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/08.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/09.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/10.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/11.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/12.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/13.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/14.jpg",
+    "/assets/listings/r-phuket-surin-hillside-4bed-seaview-villa/15.jpg"
+  ],
+  "location": "Surin · Phuket · Thailand",
+  "place": "Surin Heights, Surin Beach, Choeng Thale, Thalang, Phuket, Thailand",
+  "mapQuery": "7.9733,98.2801",
+  "title": "Hillside Four-Bedroom Sea-View Villa above Surin Beach",
+  "view": [
+    "Sea View"
+  ],
+  "beds": 4,
+  "bedsLabel": "3–4",
+  "guests": 8,
+  "guestsLabel": "8",
+  "occupancy": "up to 8 guests",
+  "size": "500 m²",
+  "nightlyOriginalNum": 1177,
+  "nightlyCurrency": "USD",
+  "note": "Chef & villa manager · gym & spa room",
+  "sleeps": "Up to 8 guests · 3–4 bedrooms",
+  "blurb": "A four-bedroom villa on the gated Surin Heights estate, perched above Surin Beach with the Andaman Sea spread out below — the sand is a short stroll from the lower gate. An infinity pool and sala, a walled garden with barbecue, a games room with bar, a gym and a spa room, with a chef, housekeepers and villa manager.",
+  "detail": "One of only nine villas on the private Surin Heights estate, this house sits high on the hillside above Surin Beach on Phuket's west coast, with wide views over the Andaman Sea. A path from the villa's lower entrance leads down to the sand in a couple of minutes, and Laem Sing beach, the boutiques and restaurants of Surin and the beach clubs of Bang Tao are all close at hand.\n\nLiving spreads across several levels. The main floor holds a light-filled living room and dining for eight beside a sleek modern kitchen, with a study alongside. Outside, a sea-view terrace of white terrazzo frames an 8.5-metre infinity pool with a shaded sala, sunbeds and a built-in sofa, and below it a private walled garden has a built-in barbecue and a decked dining area for eight. Downstairs, a games room with a pool table and a steel bar, a gym with free weights, cross-trainer and rower, and a spa room with a massage bed and shower round out the house.\n\nFour en-suite bedrooms sleep eight. The top-floor master suite has a four-poster king bed, a balcony with a daybed, a dressing area, and a two-person jacuzzi looking out to sea. Two queen rooms share the sea view from their own balconies, and a twin room on a mezzanine level suits children.\n\nA villa manager, a full-time Thai chef and housekeepers look after the house. The chef cooks Thai and selected western dishes to order, with groceries charged at cost, and babysitting, massage and a car with driver can be arranged on request.",
+  "features": [
+    {
+      "l": "Sleeps 8 · 3–4 bedrooms",
+      "i": "bed"
+    },
+    {
+      "l": "Short stroll to Surin Beach",
+      "i": "waves"
+    },
+    {
+      "l": "Infinity pool with sea views",
+      "i": "pool"
+    },
+    {
+      "l": "Master suite with sea-view jacuzzi",
+      "i": "sparkles"
+    },
+    {
+      "l": "Games room with pool table & bar",
+      "i": "music"
+    },
+    {
+      "l": "Gym & private spa room",
+      "i": "gym"
+    },
+    {
+      "l": "Walled garden with barbecue",
+      "i": "utensils"
+    },
+    {
+      "l": "500 m² villa · 750 m² plot",
+      "i": "plot"
+    },
+    {
+      "l": "Gated estate of nine villas",
+      "i": "shield"
+    }
+  ],
+  "created": 1796018031000,
+  "internalName": "Villa Napalai - Elite Havens",
+  "imageFocal": "",
+  "focals": {}
+}
