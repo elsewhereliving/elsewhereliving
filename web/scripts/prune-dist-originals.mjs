@@ -92,6 +92,35 @@ for await (const file of walk(LISTING_ASSETS)) {
   bytes += s?.size ?? 0;
 }
 
+// Listing folders often hold more photos than their gallery shows (shots left
+// out on import, replaced covers, retired listings). Their WebP variants are
+// generated anyway, but no page can ever request them. Drop a photo's -480 /
+// -1366 variants when its path is mentioned NOWHERE in the built HTML/JS —
+// broader than `referenced` above on purpose: it counts hydration props,
+// onerror fallbacks and inline data too, so anything a page could map through
+// optImg() at runtime is kept. -og.jpg covers are left alone.
+const mentioned = new Set();
+for await (const file of walk(DIST)) {
+  if (!/\.(html|js|mjs|json)$/i.test(file)) continue;
+  const text = (await readFile(file, "utf8")).replace(/&quot;/g, '"').replace(/\\\//g, "/");
+  // Pages name a photo either by its original path or by a variant path
+  // (/_img/…-1366.webp, -480.webp, -og.jpg) — reduce both to the extensionless base.
+  const addBase = (b) => { try { mentioned.add(decodeURI(b)); } catch { mentioned.add(b); } };
+  for (const m of text.matchAll(/\/_img(\/assets\/listings\/[^"'\s<>&)]+?)-(?:480|1366|og)\.(?:webp|jpe?g)/gi)) addBase(m[1]);
+  for (const m of text.matchAll(/(?<!\/_img)(\/assets\/listings\/[^"'\s<>&)]+?)\.(?:jpe?g|png|webp)/gi)) addBase(m[1]);
+}
+let variantsRemoved = 0;
+for await (const file of walk(path.join(IMG, "assets", "listings"))) {
+  if (path.basename(file) === ".DS_Store") { await unlink(file); continue; }
+  const m = file.match(/^(.*)-(480|1366)\.webp$/);
+  if (!m) continue;
+  const base = "/" + path.relative(IMG, m[1]).split(path.sep).join("/");
+  if (mentioned.has(base)) continue;
+  await unlink(file);
+  variantsRemoved++;
+}
+console.log(`prune: removed ${variantsRemoved} WebP variants of photos no page uses`);
+
 let total = 0;
 for await (const _ of walk(DIST)) total++;
 
