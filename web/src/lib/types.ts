@@ -45,6 +45,8 @@ export interface Listing {
   /** Epoch ms the property was added — the recency key for the "Newest" sort. */
   created?: number;
   ownership?: string;
+  /** Frontage, shown as its own spec row under Plot size, e.g. "149 m beach · 192 m road". */
+  frontage?: string;
   yield?: string;
   /** One-line investment summary — the "why it fits" line on /invest/ and a
    *  highlight on the property page. Facts that hold at the "from" price. */
