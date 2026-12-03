@@ -19,7 +19,14 @@
     "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/15.jpg",
     "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/16.jpg",
     "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/17.jpg",
-    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/18.jpg"
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/18.jpg",
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/19.jpg",
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/20.jpg",
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/21.jpg",
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/22.jpg",
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/23.jpg",
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/24.jpg",
+    "/assets/listings/r-samui-plai-laem-beachfront-pool-villa/25.jpg"
   ],
   "location": "Plai Laem · Koh Samui · Thailand",
   "place": "Plai Laem, Bophut, Ko Samui District, Surat Thani, Thailand",
@@ -29,17 +36,17 @@
     "Beachfront",
     "Sea View"
   ],
-  "beds": 4,
-  "bedsLabel": "3–4",
+  "beds": 3,
+  "bedsLabel": "3",
   "guests": 8,
   "guestsLabel": "8",
   "occupancy": "up to 6 adults + children",
   "nightlyOriginalNum": 1250,
   "nightlyCurrency": "USD",
   "note": "Daily breakfast & cleaning included",
-  "sleeps": "up to 8 guests · 3–4 bedrooms",
+  "sleeps": "up to 8 guests · 3 bedrooms",
   "blurb": "A contemporary beachfront villa set directly on a private white-sand beach in a gated Plai Laem community — three sea-facing queen suites, a full-width infinity pool with 180-degree Gulf views, and steps straight down to the sand and the estate's kayaks.",
-  "detail": "The experience of this beachfront villa is one of absolute luxury, where the sea is always in view. Descend the dramatic staircase to your seaside oasis with several comfortable seating areas, and lounge in a private sala no more than three steps from the shores of the Gulf of Thailand. The villa sits directly on a private beach within an exclusive gated community with 24-hour security, with kayaks waiting on the sand and a fully equipped gym a short stroll away.\n\nThe large infinity pool is framed by a broad deck, luxurious sunbeds and a sofa; alternatively, relax in the great room with designer Meridiani furnishings imported from Italy, opening through a wall of glass doors to a full 180-degree sea view. A large interior movie room offers a quiet retreat with Netflix and PlayStation, and converts into a fourth queen bedroom for extra guests.\n\nUpstairs, three large queen bedrooms each provide a private sanctuary, fully soundproofed with black-out blinds and a private sea-facing balcony, finished with natural-latex mattress toppers and 100% cotton sheets. The stay includes daily cleaning and turndown, free breakfast made to order, airport transfers and an on-demand concierge — with a private chef available on request.",
+  "detail": "The experience of this beachfront villa is one of absolute luxury, where the sea is always in view. Descend the dramatic staircase to your seaside oasis with several comfortable seating areas, and lounge in a private sala no more than three steps from the shores of the Gulf of Thailand. The villa sits directly on a private beach within an exclusive gated community with 24-hour security, with kayaks waiting on the sand and a fully equipped gym a short stroll away.\n\nThe large infinity pool is framed by a broad deck, luxurious sunbeds and a sofa; alternatively, relax in the great room with designer Meridiani furnishings imported from Italy, opening through a wall of glass doors to a full 180-degree sea view. A large interior movie room offers a quiet retreat with Netflix and PlayStation.\n\nUpstairs, three large queen bedrooms each provide a private sanctuary, fully soundproofed with black-out blinds and a private sea-facing balcony, finished with natural-latex mattress toppers and 100% cotton sheets.\n\nIncluded in the price:\n• Airport pick-up and drop-off\n• Made-to-order breakfast\n• Welcome drink, coffee and tea, and a daily fruit selection\n• Daily housekeeping with turndown service\n• Personal concierge\n• Access to our private beach and a fully equipped gym\n• Electricity and water\n\nAvailable at extra cost:\n• Private chef\n• Massage\n• Personal trainer or yoga\n• Car, motorbike or bicycle rental\n• Babysitting\n• Event or BBQ planning\n\nOur concierge Jean arranges these and gives the details and prices directly.",
   "features": [
     {
       "l": "Beachfront infinity pool",
@@ -54,15 +61,15 @@
       "i": "view"
     },
     {
-      "l": "Movie room (converts to 4th bedroom)",
+      "l": "Movie room with Netflix & PlayStation",
       "i": "music"
     },
     {
-      "l": "Shared gym & kayaks",
+      "l": "Private beach access & fully equipped gym",
       "i": "gym"
     },
     {
-      "l": "Breakfast, cleaning & concierge",
+      "l": "Breakfast, transfers, housekeeping & concierge",
       "i": "users"
     }
   ],
