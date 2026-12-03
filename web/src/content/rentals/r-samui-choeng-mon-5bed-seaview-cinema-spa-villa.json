@@ -1,0 +1,94 @@
+{
+  "id": "r-samui-choeng-mon-5bed-seaview-cinema-spa-villa",
+  "image": "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/01.jpg",
+  "gallery": [
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/01.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/02.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/03.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/04.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/05.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/06.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/07.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/08.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/09.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/10.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/11.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/12.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/13.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/14.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/15.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/16.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/17.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/18.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/19.jpg",
+    "/assets/listings/r-samui-choeng-mon-5bed-seaview-cinema-spa-villa/20.jpg"
+  ],
+  "location": "Choeng Mon · Koh Samui · Thailand",
+  "place": "Choeng Mon, Koh Samui, Thailand",
+  "title": "Five-Bedroom Hillside Villa with Infinity Pool, Cinema & Spa Room, Choeng Mon",
+  "view": [
+    "Sea View"
+  ],
+  "beds": 5,
+  "bedsLabel": "5",
+  "baths": 6,
+  "guests": 10,
+  "guestsLabel": "10",
+  "occupancy": "up to 10 guests",
+  "nightlyOriginalNum": 1300,
+  "nightlyCurrency": "USD",
+  "note": "Breakfast daily · Thai chef for lunch & dinner · Airport transfers included",
+  "sleeps": "up to 10 guests · 5 king bedrooms",
+  "blurb": "A contemporary hillside villa above Chaweng Bay, set over three levels with a 180° sea view from almost every room. An infinity pool runs along the terrace, and the house adds a private cinema, gym and spa room. Five king bedrooms sleep ten, with a villa manager and a Thai chef on hand.",
+  "detail": "The villa sits on the hillside at Choeng Mon, on Koh Samui's north-east tip, looking across Chaweng Bay and out to the islands off the coast. Chaweng's restaurants, markets and nightlife are around ten minutes away by car, and the quieter beaches at Choeng Mon, Samrong and Thongson Bay are closer still.\n\nThe house is laid out over three levels. Wide glass doors open the main living room onto the terraces, so the sofas, the dining table for ten and the guest kitchen all face the water. Outside, the infinity pool runs along the edge of the terrace, with sun loungers, shaded seating and a built-in barbecue for evenings outdoors.\n\nThere are five bedrooms, all with king beds and their own bathrooms. The two main suites have sea views, walk-in wardrobes, and bathrooms with both indoor and outdoor rain showers. Of the three guest rooms, one is a suite with its own sitting area.\n\nBeyond the main rooms there is a private cinema with a projector and surround sound, a gym, and a spa room with massage beds where treatments can be booked. A separate staff kitchen lets the chef cook without taking over the guest kitchen, and there is a small office space for anyone who needs to work.\n\nThe rate includes continental breakfast every day, a Thai chef for lunch and dinner, daily housekeeping, fresh fruit, one round-trip airport transfer and an English-speaking villa manager on call. Linen is changed every three nights, and a baby cot is available free of charge. The villa is gated, with 24-hour security and parking on site.\n\nRates depend on the season and on how many bedrooms are opened, with minimum stays from two nights in low season to seven nights over Christmas and New Year. The rate shown is the low-season rate with all five bedrooms open.",
+  "features": [
+    {
+      "l": "Infinity pool with 180° view over Chaweng Bay",
+      "i": "pool"
+    },
+    {
+      "l": "Hillside in Choeng Mon · 10 min to Chaweng",
+      "i": "view"
+    },
+    {
+      "l": "Five king bedrooms, two sea-view master suites",
+      "i": "bed"
+    },
+    {
+      "l": "Six bathrooms, incl. indoor & outdoor rain showers",
+      "i": "bath"
+    },
+    {
+      "l": "Private cinema with surround sound",
+      "i": "music"
+    },
+    {
+      "l": "Gym and spa room with massage beds",
+      "i": "gym"
+    },
+    {
+      "l": "Outdoor dining terrace with built-in barbecue",
+      "i": "terrace"
+    },
+    {
+      "l": "Daily breakfast & Thai chef for lunch and dinner",
+      "i": "utensils"
+    },
+    {
+      "l": "Villa manager & daily housekeeping",
+      "i": "users"
+    },
+    {
+      "l": "Round-trip airport transfer included",
+      "i": "car"
+    },
+    {
+      "l": "Gated, 24-hour security & parking",
+      "i": "shield"
+    }
+  ],
+  "created": 1796315041000,
+  "internalName": "Villa Natha - Inspiring Living Solutions",
+  "imageFocal": "",
+  "focals": {}
+}
