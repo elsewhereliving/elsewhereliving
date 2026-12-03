@@ -1,12 +1,42 @@
 {
   "id": "angsana-oceanview-laguna",
-  "image": "/assets/listings/angsana-oceanview-laguna/ext-001.jpg",
+  "image": "/assets/listings/angsana-oceanview-laguna/01.jpg",
   "gallery": [
-    "/assets/listings/angsana-oceanview-laguna/ext-001.jpg",
-    "/assets/listings/angsana-oceanview-laguna/ext-002.jpg",
-    "/assets/listings/angsana-oceanview-laguna/ext-003.jpg",
-    "/assets/listings/angsana-oceanview-laguna/ext-004.jpg",
-    "/assets/listings/angsana-oceanview-laguna/ext-005.jpg"
+    "/assets/listings/angsana-oceanview-laguna/01.jpg",
+    "/assets/listings/angsana-oceanview-laguna/02.jpg",
+    "/assets/listings/angsana-oceanview-laguna/03.jpg",
+    "/assets/listings/angsana-oceanview-laguna/04.jpg",
+    "/assets/listings/angsana-oceanview-laguna/05.jpg",
+    "/assets/listings/angsana-oceanview-laguna/06.jpg",
+    "/assets/listings/angsana-oceanview-laguna/07.jpg",
+    "/assets/listings/angsana-oceanview-laguna/08.jpg",
+    "/assets/listings/angsana-oceanview-laguna/09.jpg",
+    "/assets/listings/angsana-oceanview-laguna/10.jpg",
+    "/assets/listings/angsana-oceanview-laguna/11.jpg",
+    "/assets/listings/angsana-oceanview-laguna/12.jpg",
+    "/assets/listings/angsana-oceanview-laguna/13.jpg",
+    "/assets/listings/angsana-oceanview-laguna/14.jpg",
+    "/assets/listings/angsana-oceanview-laguna/15.jpg",
+    "/assets/listings/angsana-oceanview-laguna/16.jpg",
+    "/assets/listings/angsana-oceanview-laguna/17.jpg",
+    "/assets/listings/angsana-oceanview-laguna/18.jpg",
+    "/assets/listings/angsana-oceanview-laguna/19.jpg",
+    "/assets/listings/angsana-oceanview-laguna/20.jpg",
+    "/assets/listings/angsana-oceanview-laguna/21.jpg",
+    "/assets/listings/angsana-oceanview-laguna/22.jpg",
+    "/assets/listings/angsana-oceanview-laguna/23.jpg",
+    "/assets/listings/angsana-oceanview-laguna/24.jpg",
+    "/assets/listings/angsana-oceanview-laguna/25.jpg",
+    "/assets/listings/angsana-oceanview-laguna/26.jpg",
+    "/assets/listings/angsana-oceanview-laguna/27.jpg",
+    "/assets/listings/angsana-oceanview-laguna/28.jpg",
+    "/assets/listings/angsana-oceanview-laguna/29.jpg",
+    "/assets/listings/angsana-oceanview-laguna/30.jpg",
+    "/assets/listings/angsana-oceanview-laguna/31.jpg",
+    "/assets/listings/angsana-oceanview-laguna/32.jpg",
+    "/assets/listings/angsana-oceanview-laguna/33.jpg",
+    "/assets/listings/angsana-oceanview-laguna/34.jpg",
+    "/assets/listings/angsana-oceanview-laguna/35.jpg"
   ],
   "location": "Choeng Thale · Phuket · Thailand",
   "place": "Angsana Oceanview Residences, Choeng Thale, Phuket, Thailand",
@@ -16,6 +46,7 @@
   "type": "Condominium",
   "view": [
     "Waterfront",
+    "Sea View",
     "Lake View"
   ],
   "status": "Move-In Ready",
@@ -29,11 +60,15 @@
   "added": 10,
   "ownership": "Freehold",
   "blurb": "A refined beachfront residence within the iconic Laguna Phuket community — a sea-facing penthouse with its own infinity pool, steps from the soft sands of Bang Tao Beach and wrapped in resort-class service.",
-  "detail": "Angsana Oceanview Residences is a refined beachfront condominium offering 149 exclusive apartments across seven elegant floors. Developed by Laguna Property — creator of Laguna Seaside and Laguna Lakeside — this residence brings a new level of resort-style sophistication to the iconic Laguna Phuket community. The architecture blends contemporary elegance with distinctive Thai design, and every residence is designed as a secluded sanctuary: private, tranquil, and seamlessly connected to nature.\n\nThis sea-facing penthouse spans 304 m² with two bedrooms and two bathrooms, a private infinity pool, and a terrace framing uninterrupted ocean views. Floor-to-ceiling glass, an open kitchen and generous outdoor living space make it equally suited to unforgettable holidays or refined long-term living, just steps from Bang Tao Beach.\n\nSet within Laguna Phuket — awarded \"Asia's Best Integrated Resort\" — ownership opens onto world-class golf, spas, fine dining and beach clubs. A professionally managed rental program by Angsana Laguna Phuket offers strong income potential alongside a complimentary 60-day owner stay each year, while exclusive Sanctuary Club privileges extend special rates across Banyan Tree resorts, spas and boutiques worldwide.",
+  "detail": "Angsana Oceanview Residences is a refined beachfront condominium offering 149 exclusive apartments across seven elegant floors. Developed by Laguna Property — creator of Laguna Seaside and Laguna Lakeside — this residence brings a new level of resort-style sophistication to the iconic Laguna Phuket community. The architecture blends contemporary elegance with distinctive Thai design, and every residence is designed as a secluded sanctuary: private, tranquil, and seamlessly connected to nature.\n\nThis sea-facing penthouse sits on the sixth and top floor of Building 2, with 304 m² in total: 150 m² of interior living space and 154 m² of terrace and private infinity pool. It has two bedrooms and two bathrooms and comes fully furnished, with built-in appliances, fixtures, equipment and loose furniture included. Floor-to-ceiling glass, an open kitchen and generous outdoor living space make it equally suited to unforgettable holidays or refined long-term living, just steps from Bang Tao Beach.\n\nSet within Laguna Phuket — awarded \"Asia's Best Integrated Resort\" — ownership opens onto world-class golf, spas, fine dining and beach clubs. A professionally managed rental program by Angsana Laguna Phuket offers strong income potential alongside a complimentary 60-day owner stay each year, while exclusive Sanctuary Club privileges extend special rates across Banyan Tree resorts, spas and boutiques worldwide.\n\nThe residence is held freehold and is move-in ready, so the purchase is paid in full rather than in stages. A reservation fee of ฿500,000 secures the unit when the reservation form is signed, and the balance is then settled in a single payment.",
   "features": [
     {
       "l": "Private infinity pool",
       "i": "pool"
+    },
+    {
+      "l": "Fully furnished",
+      "i": "sofa"
     },
     {
       "l": "Beachfront · steps to Bang Tao",
@@ -80,5 +115,6 @@
       "i": "users"
     }
   ],
-  "created": 1781523729000
+  "created": 1781523729000,
+  "internalName": "Angsana Oceanview Residences - Unit 261"
 }
