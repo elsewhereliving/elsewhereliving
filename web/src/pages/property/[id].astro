@@ -61,7 +61,9 @@ if (l.plot && l.plot !== "—") specs.push(["Plot size", l.plot]);
 if (l.frontage) specs.push(["Frontage", l.frontage]);
 if (l.year) specs.push(["Completion", String(l.year)]);
 if (l.ownership) specs.push(["Ownership", l.ownership]);
-if (l.yield) specs.push([isLand ? "Status" : (/roi/i.test(l.yield) ? "Projected ROI" : "Projected yield"), l.yield]);
+// A land plot's `yield` field holds its status ("Ready to build"), unless it
+// carries a return figure (a leasehold lot in a resort profit pool).
+if (l.yield) specs.push([isLand && !/%/.test(l.yield) ? "Status" : (/roi/i.test(l.yield) ? "Projected ROI" : "Projected yield"), l.yield]);
 
 const priceTooltip = l.priceOriginal
   ? `Shown in USD — originally ${l.priceOriginal}${l.priceCurrency ? ` (${l.priceCurrency})` : ""}`

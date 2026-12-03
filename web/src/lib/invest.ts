@@ -56,7 +56,7 @@ export interface HubUnit {
   market: string;
   area: string;
   country: string;
-  kind: "condo" | "villa";
+  kind: "condo" | "villa" | "land";
   /** Tenures the project offers, from the listing's ownership field — a
    *  project sold as "Freehold or Leasehold" carries both. */
   tenure: Tenure[];
@@ -152,7 +152,10 @@ function parseBeds(l: Listing): { min: number; max: number; text: string } {
 
 export function toHubUnit(l: Listing): HubUnit {
   const country = (l.location || "").split(" · ").pop() || "";
-  const kind = l.type === "Villa" ? "villa" : "condo";
+  // A land lot (e.g. a leasehold lot in a resort profit pool) has no bedrooms
+  // and no built size: it shows "—" for bedrooms, never matches a bedroom
+  // filter, and its lot size stands in for the size row.
+  const kind = l.type === "Villa" ? "villa" : l.type === "Land" ? "land" : "condo";
   // The hub speaks to foreign buyers, and the only freehold a foreigner can hold
   // here is a Thai condo unit (within the foreign quota). A villa listed
   // "Freehold" is held through a Thai company or by a Thai buyer — for an
@@ -160,8 +163,8 @@ export function toHubUnit(l: Listing): HubUnit {
   const foreignFreehold = kind === "condo" && country === "Thailand";
   const listed = (["Freehold", "Leasehold"] as Tenure[]).filter((t) => (l.ownership || "").includes(t));
   const tenure: Tenure[] = foreignFreehold ? listed : ["Leasehold"];
-  const beds = parseBeds(l);
-  const size = (l.interior || "").match(/\d[\d,.]*/);
+  const beds = kind === "land" ? { min: -1, max: -1, text: "—" } : parseBeds(l);
+  const size = kind === "land" ? null : (l.interior || "").match(/\d[\d,.]*/);
   const views = viewList(l.view);
   const beachfront = views.some((t) => t === "Beachfront" || t === "Waterfront" || t === "Beachside");
   // A condo's "from" price buys its entry unit, not its best view — rank it on
@@ -189,7 +192,7 @@ export function toHubUnit(l: Listing): HubUnit {
     bedsMin: beds.min,
     bedsMax: beds.max,
     bedsText: beds.text,
-    interior: l.interior || undefined,
+    interior: (kind === "land" ? l.plot : l.interior) || undefined,
     sizeMin: size ? num(size[0]) : null,
     views,
     beachfront,

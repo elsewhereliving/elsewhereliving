@@ -153,7 +153,7 @@ function reasons(list: HubUnit[]): Record<string, string> {
   if (soonest) take(soonest, "soon", `Earliest handover in your shortlist — ${soonest.completion}.`);
   for (const u of list) {
     if (u.freehold) take(u, "fh-" + u.id, `Freehold available in ${u.area}, ${u.market}.`);
-    take(u, "f-" + u.id, `${u.kind === "villa" ? "A villa" : "A condo"} in ${u.area}, ${u.market}.`);
+    take(u, "f-" + u.id, `${u.kind === "villa" ? "A villa" : u.kind === "land" ? "A land lot" : "A condo"} in ${u.area}, ${u.market}.`);
   }
   return out;
 }

@@ -176,7 +176,7 @@ const jsonLd = [
             {g.items.map((u) => (
               <li>
                 <a href={u.href}>{u.title}</a>
-                <span>{u.area} · {u.kind === "condo" ? "Condominium" : "Villa"} · {u.bedsText} bed{u.completion ? ` · Completion ${u.completion}` : ""}</span>
+                <span>{u.area} · {u.kind === "condo" ? "Condominium" : u.kind === "land" ? "Land lot" : "Villa"}{u.kind === "land" ? "" : ` · ${u.bedsText} bed`}{u.completion ? ` · Completion ${u.completion}` : ""}</span>
                 <span class="ew-iv-list__own">{u.tenure.join(" or ")}</span>
                 <strong>{u.price}</strong>
               </li>
