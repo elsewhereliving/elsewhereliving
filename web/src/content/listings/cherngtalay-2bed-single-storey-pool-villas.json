@@ -1,0 +1,93 @@
+{
+  "id": "cherngtalay-2bed-single-storey-pool-villas",
+  "internalName": "Proxima Villas Phase 2 - Sun Hills",
+  "image": "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/04.jpg",
+  "gallery": [
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/04.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/01.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/02.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/03.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/05.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/06.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/07.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/08.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/09.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/10.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/11.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/12.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/13.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/14.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/15.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/16.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/17.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/18.jpg",
+    "/assets/listings/cherngtalay-2bed-single-storey-pool-villas/19.jpg"
+  ],
+  "market": "Phuket",
+  "status": "Off-Plan",
+  "priceCurrency": "THB",
+  "priceFrom": true,
+  "location": "Cherngtalay · Phuket · Thailand",
+  "place": "Cherngtalay, Thalang District, Phuket 83110, Thailand",
+  "mapQuery": "8.0011784,98.3230355",
+  "title": "Single-Storey Two-Bedroom Pool Villas, Cherngtalay",
+  "type": "Villa",
+  "view": [
+    "Garden / Pool View"
+  ],
+  "beds": 2,
+  "bedsLabel": "2",
+  "baths": 2,
+  "interior": "151 m²",
+  "plot": "210–247 m²",
+  "year": "Mar 2027",
+  "priceOriginalNum": 14000000,
+  "ownership": "Leasehold",
+  "unitsLeft": 5,
+  "highlight": "A small street of 16 private pool villas, with five two-bedroom homes still available.",
+  "blurb": "Single-storey pool villas on a small private street of 16 homes in Cherngtalay, inland from Bang Tao. Each has two en-suite bedrooms, a living room with a pitched ceiling, a walled pool terrace and its own parking. Five villas in the second phase are available from ฿14,000,000, with completion scheduled for March 2027.",
+  "detail": "This is a small development of 16 villas on either side of one private lane in Cherngtalay, inland from Bang Tao. The first phase has seven three-bedroom homes. The second has nine two-bedroom villas, all on one level.\n\nThe plan is simple and easy to live in. A 39 m² living, dining and kitchen space sits in the middle, under a pitched ceiling, with glass along the pool side. The bedrooms are at opposite ends of the house, each with its own bathroom, so guests and owners have some distance between them. Outside, high white walls enclose a 16 m² pool, a terrace with space for loungers, and planting. There is off-street parking for one car.\n\nEach villa has 151.18 m² of usable area on the price list. That figure includes the pool, terrace and parking.\n\nAvailable villas, from the developer's current price list:\nVilla 11 · 2 bed · 151.18 m² · plot 210 m² — ฿14,000,000\nVilla 12 · 2 bed · 151.18 m² · plot 210 m² — ฿14,000,000\nVilla 15 · 2 bed · 151.18 m² · plot 210 m² — ฿14,000,000\nVilla 8 · 2 bed · 151.18 m² · plot 244 m² — ฿15,250,000\nVilla 16 · 2 bed · 151.18 m² · plot 247 m² — ฿15,250,000\nVilla 10 is reserved; villas 9, 13 and 14 are sold. One three-bedroom villa from the first phase is also offered as a resale: villa 6, 227.5 m² on a 272.5 m² plot, at ฿19,500,000.\n\nThe furniture package is ฿750,000. Payment is a ฿200,000 reservation deposit and a 35% down payment, with the remaining 65% due by September 2027.\n\nUnder the developer's draft contract, the buyer owns the villa building and holds the land on a long-term lease. The draft sets a common-area fee of ฿50 per m² per month and a one-time sinking fund of ฿500 per m². Images are developer renders. Availability should be confirmed before reserving.",
+  "features": [
+    {
+      "l": "Private pool and walled terrace",
+      "i": "pool"
+    },
+    {
+      "l": "Two en-suite bedrooms at opposite ends",
+      "i": "bed"
+    },
+    {
+      "l": "All on one level",
+      "i": "home"
+    },
+    {
+      "l": "39 m² living, dining & kitchen",
+      "i": "sofa"
+    },
+    {
+      "l": "Pitched ceiling & full-height glass",
+      "i": "sun"
+    },
+    {
+      "l": "Plots of 210–247 m²",
+      "i": "plot"
+    },
+    {
+      "l": "Private parking",
+      "i": "car"
+    },
+    {
+      "l": "Private lane of 16 villas",
+      "i": "users"
+    },
+    {
+      "l": "5 two-bedroom villas available",
+      "i": "key"
+    },
+    {
+      "l": "Optional furniture package",
+      "i": "sparkles"
+    }
+  ],
+  "created": 1797250271548
+}
