@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import Label from "../../components/Label.astro";
 import ListingsBrowser from "../../components/react/ListingsBrowser.tsx";
 import { getListings, getSiteContent } from "../../lib/content";
+import { slimListing } from "../../lib/browse";
 import { VIEW_TAGS } from "../../lib/format";
 import { optImg, optImgSrcset } from "../../lib/img";
 import { saleMarketHref } from "../../lib/seo";
@@ -75,7 +76,7 @@ const HERO_IMAGE = "/assets/imagery/c-deck-sea.jpg";
   >
     <div style="max-width:1320px; margin:0 auto;">
       <ListingsBrowser
-        items={listings}
+        items={listings.map((l) => slimListing(l))}
         markets={marketNames}
         types={types}
         statuses={statuses}

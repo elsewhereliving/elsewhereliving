@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Listing, Rental } from "../../lib/types";
+import type { ListingItem as Listing, RentalSlim as Rental } from "../../lib/browse";
 import { viewBadges, viewText, statusList } from "../../lib/format";
 import { optImg, optImgSrcset, CARD_SIZES } from "../../lib/img";
 import { useSaved } from "./useSaved";

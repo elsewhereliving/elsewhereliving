@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Rental } from "../../lib/types";
+import type { RentalSlim as Rental } from "../../lib/browse";
 import { viewBadges, viewList, VIEW_TAGS, bedsMax } from "../../lib/format";
 import { optImg, optImgSrcset, CARD_SIZES } from "../../lib/img";
 import { matchesTerms, parseQuery } from "../../lib/search";
@@ -35,8 +35,7 @@ function haystack(r: Rental): string {
     r.occupancy,
     r.sleeps,
     r.blurb,
-    r.detail,
-    (r.features || []).map((f) => f.l).join(" "),
+    r.search,
   ]
     .filter(Boolean)
     .join(" ");

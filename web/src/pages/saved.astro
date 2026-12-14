@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Label from "../components/Label.astro";
 import SavedBrowser from "../components/react/SavedBrowser.tsx";
 import { getListings, getRentals, getSiteContent } from "../lib/content";
+import { slimListing, slimRental } from "../lib/browse";
 
 const listings = await getListings();
 const rentals = await getRentals();
@@ -53,7 +54,7 @@ const HERO_IMAGE = "/assets/imagery/c-villa-pool.jpg";
 
   <section style="background:var(--paper); padding:clamp(64px, 9vw, 120px) clamp(20px, 4vw, 56px); min-height:40vh;">
     <div style="max-width:1320px; margin:0 auto;">
-      <SavedBrowser listings={listings} rentals={rentals} contact={contact} client:load />
+      <SavedBrowser listings={listings.map((l) => slimListing(l, false))} rentals={rentals.map((r) => slimRental(r, false))} contact={contact} client:load />
     </div>
   </section>
 </Base>

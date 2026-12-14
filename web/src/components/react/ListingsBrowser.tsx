@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Listing } from "../../lib/types";
+import type { ListingItem as Listing } from "../../lib/browse";
 import { viewBadges, viewList, viewText, statusList, bedsMax } from "../../lib/format";
 import { optImg, optImgSrcset, CARD_SIZES } from "../../lib/img";
 import { matchesTerms, parseQuery } from "../../lib/search";
@@ -41,8 +41,7 @@ function haystack(l: Listing): string {
     statusList(l.status).join(" "),
     l.ownership,
     l.blurb,
-    l.detail,
-    (l.features || []).map((f) => f.l).join(" "),
+    l.search,
   ]
     .filter(Boolean)
     .join(" ");
