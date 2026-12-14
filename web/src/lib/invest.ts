@@ -113,7 +113,7 @@ function parseRoi(y: string | undefined): Roi | null {
   let projected: RoiProjection | null = null;
   let guaranteed: RoiGuarantee | null = null;
   let last: "p" | "g" | null = null;
-  for (const seg of y.split(/\s*·\s*/)) {
+  for (const seg of y.split(/\s*·\s*|\s+\/\s+/)) {
     const low = seg.toLowerCase();
     const m = seg.match(PCT);
     const yrs = low.match(/(\d+)\s*(?:years?|yrs?)/);
