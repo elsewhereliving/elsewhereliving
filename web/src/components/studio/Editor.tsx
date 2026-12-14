@@ -239,6 +239,7 @@ export default function Editor({ collection, id, onClose, onSaved }: { collectio
           <FormSection eyebrow="Pricing">
             <PriceEditor isRental={isRental} rec={rec} set={set} />
             {isRental && <TextField label="Rate note" value={rec.note} onChange={(v) => set({ note: v })} placeholder="Fully staffed · private chef available" />}
+            {!isRental && <TextField label="Lease term" value={rec.leaseTerm} onChange={(v) => set({ leaseTerm: v || undefined })} hint="optional — only if the lease can be extended or is very long; ranks it above plain leaseholds for capital growth on /invest/" placeholder="30 years, extendable by 30" />}
             {!isRental && <TextField label="Yield / ROI" value={rec.yield} onChange={(v) => set({ yield: v })} hint="optional — shows beside the price on the card; use · to split lines" placeholder="10% ROI guaranteed · first 5 years" />}
             {!isRental && <TextField label="Investment highlight" value={rec.highlight} onChange={(v) => set({ highlight: v })} hint="optional — one line on the property page and the /invest/ card; facts true at the starting price" placeholder="One of only nine resort-run villas — 10% guaranteed for the first five years." />}
             {!isRental && <NumberField label="Units left" value={rec.unitsLeft ?? ""} onChange={(v) => set({ unitsLeft: v === "" ? undefined : v } as Partial<Rec>)} hint="optional — projects with several units; shows as Availability on /invest/" />}

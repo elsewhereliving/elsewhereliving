@@ -62,6 +62,8 @@ export interface HubUnit {
   tenure: Tenure[];
   /** Freehold is one of the options. */
   freehold: boolean;
+  /** Extendable or unusually long lease, e.g. "30 years, renewable". */
+  leaseTerm: string | null;
   priceNum: number;
   price: string;
   priceOriginal?: string;
@@ -186,6 +188,7 @@ export function toHubUnit(l: Listing): HubUnit {
     kind,
     tenure,
     freehold: tenure.includes("Freehold"),
+    leaseTerm: l.leaseTerm || null,
     priceNum: l.priceNum,
     price: l.price,
     priceOriginal: l.priceOriginal,

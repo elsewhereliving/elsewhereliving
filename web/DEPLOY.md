@@ -109,13 +109,17 @@ The "Be the first to know" form on `/development/` saves each sign-up as a row i
 
 ## Part 5 — Investor shortlist leads (~5 min, once)
 
-The "Email me this shortlist" form on `/invest/` saves each lead as a row in its own Google Sheet: name, email, WhatsApp, country of residence, budget, purpose, strategy, filters, the shortlist they saw (with links) and the Instagram/TikTok/YouTube source from the link. You then reply to them by email. Until this is set up, the form says "that didn't go through" and offers WhatsApp instead, so no lead is lost.
+The "Email me this shortlist" form on `/invest/` saves each lead as a row in its own Google Sheet: name, email, WhatsApp, country of residence, budget, purpose, strategy, filters, the shortlist they saw (with links) and the Instagram/TikTok/YouTube source from the link. The script then emails the shortlist to the visitor straight away, from the Google account that deployed it, with replies going to contact@elsewhere.living. Until this is set up, the form says "that didn't go through" and offers WhatsApp instead, so no lead is lost.
 
 1. **Make the Sheet.** At sheets.google.com create a blank sheet, for example "Investor shortlist leads". Leave it empty: the headers are added with the first lead.
-2. **Add the script.** In the Sheet → **Extensions → Apps Script**. Delete what's in the editor, paste in the whole of `web/google-apps-script/invest-lead.gs`, and click **Save**.
-3. **Deploy it.** **Deploy → New deployment** → gear icon → **Web app** → **Execute as:** Me, **Who has access:** Anyone → **Deploy**, allow the permissions, and **copy the Web app URL** (ends in `/exec`).
+2. **Add the script.** In the Sheet → **Extensions → Apps Script**. Delete what's in the editor, paste in the whole of `web/google-apps-script/invest-lead.gs`, and click **Save**. Then choose `sendTestEmail` in the toolbar, click **Run** and allow the permissions: a sample shortlist arrives in your own inbox.
+3. **Deploy it.** **Deploy → New deployment** → gear icon → **Web app** → **Execute as:** Me, **Who has access:** Anyone → **Deploy**, and **copy the Web app URL** (ends in `/exec`).
 4. **Give the URL to Cloudflare.** Cloudflare Pages → your project → **Settings → Variables and Secrets** → **Add** (Production): **Name** `INVEST_LEAD_SHEET_URL`, **Value** the `/exec` URL, **Encrypt**.
-5. **Redeploy**, then send yourself a shortlist from `/invest/` and check the row appears.
+5. **Redeploy**, then send yourself a shortlist from `/invest/` and check the row and the email both arrive.
+
+**Updating a script that is already live:** paste the new code, **Save**, run `sendTestEmail` once to allow email, then **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. That keeps the same URL; a *New deployment* would create a different one.
+
+The Sheet's last column, "Shortlist emailed", says Yes, or why not. Google limits how many emails a script can send per day (about 100 on a free Gmail account). Past that the lead is still saved and the visitor is told you'll email them.
 
 > Tip: in the Sheet, **Tools → Notification settings → Notify me… → Any changes are made → Email – right away** sends you an email for every new lead.
 

@@ -45,6 +45,10 @@ export interface Listing {
   /** Epoch ms the property was added — the recency key for the "Newest" sort. */
   created?: number;
   ownership?: string;
+  /** Lease term, only when it can be extended or is unusually long, e.g.
+   *  "30 years, extendable by 30". Ranks the project above plain leaseholds for
+   *  capital growth on /invest/ and shows as the Lease row there. */
+  leaseTerm?: string;
   /** Frontage, shown as its own spec row under Plot size, e.g. "149 m beach · 192 m road". */
   frontage?: string;
   yield?: string;

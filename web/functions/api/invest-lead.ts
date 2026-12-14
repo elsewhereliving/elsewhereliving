@@ -10,6 +10,12 @@
 // the visitor's mail app: the lead is stored server-side, with every filter
 // answer and the shortlist they saw, so the first reply can start from it.
 
+// After storing the lead, the same script emails the shortlist to the visitor.
+// The email is built from the hub's own data by listing id — nothing the browser
+// sends ends up in it except the first name — so the form can't be used to send
+// someone else's text or links from our address.
+import units from "../../src/data/invest-units.json";
+
 interface Env {
   INVEST_LEAD_SHEET_URL?: string;
 }
@@ -39,6 +45,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     ? body.shortlist.slice(0, 20).map((s) => clean(s, 300)).filter(Boolean)
     : [];
   const budget = Number(body.budget);
+  const ids: unknown[] = Array.isArray(body.ids) ? body.ids.slice(0, 40) : [];
+  const items = [...new Set(ids)]
+    .map((id) => units.find((u) => u.id === id))
+    .filter((u) => u !== undefined);
 
   const row = {
     name: clean(body.name),
@@ -64,21 +74,24 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // Never claim success without storing it — a lost lead is worse than a retry.
   if (!env.INVEST_LEAD_SHEET_URL) return json({ ok: false, error: "Lead storage not configured" }, 503);
 
+  let emailed = false;
   try {
     const res = await fetch(env.INVEST_LEAD_SHEET_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...row,
+        items,
         received: new Date().toISOString(),
         ip_country: request.headers.get("cf-ipcountry") || "",
       }),
     });
-    const out = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+    const out = (await res.json().catch(() => null)) as { ok?: boolean; emailed?: boolean } | null;
     if (!res.ok || !out?.ok) return json({ ok: false, error: `Sheet rejected the row (${res.status})` }, 502);
+    emailed = out.emailed === true;
   } catch (err) {
     return json({ ok: false, error: `Sheet error: ${(err as Error).message}` }, 502);
   }
 
-  return json({ ok: true });
+  return json({ ok: true, emailed });
 };

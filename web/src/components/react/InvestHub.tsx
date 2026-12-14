@@ -2,10 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { HubUnit } from "../../lib/invest";
 
 // Off-Plan Investment Hub — purpose → budget → ranked shortlist → email or
-// WhatsApp. The shortlist is fully visible before any form. Like every enquiry
-// on the site, "Email me this shortlist" composes a pre-drafted email the
-// visitor sends from their own mail app (no backend), with WhatsApp offered
-// as loudly in case no mail app opens.
+// WhatsApp. The shortlist is fully visible before any form. "Email me this
+// shortlist" posts to functions/api/invest-lead.ts, which saves the lead and has
+// the Google script email the shortlist to the visitor straight away.
 
 interface Props {
   units: HubUnit[];
@@ -28,7 +27,7 @@ const MARKETS = ["Phuket", "Koh Samui", "Bangkok", "Bali"];
 const BEDS = [0, 1, 2, 3];
 const STRATEGIES: { k: Strategy; l: string; n: string }[] = [
   { k: "yield", l: "Highest yield", n: "Ranked by projected or guaranteed return" },
-  { k: "growth", l: "Capital growth", n: "Scored on freehold, beach, sea view and a listed developer" },
+  { k: "growth", l: "Capital growth", n: "Freehold first, then extendable leases — each scored on beach, sea view and a listed developer" },
   { k: "guaranteed", l: "Guaranteed income", n: "Only projects with a guaranteed return, highest first" },
   { k: "trusted", l: "Trusted developer", n: "Only developers listed on the stock exchange — audited, published accounts you can check" },
   { k: "soonest", l: "Soonest completion", n: "Earliest handover first — projects without a date go last" },
@@ -74,8 +73,12 @@ const roiScore = (u: HubUnit) => {
   return Math.max(p, g);
 };
 const guarRate = (u: HubUnit) => u.roi?.guaranteed?.rate ?? -1;
-// Capital growth: what holds value. Freehold +3, leasehold-only −2 (its value
-// runs down with the lease); on the beach +3 or walkable
+// Capital growth: tenure decides the order before anything else. Freehold comes
+// first; a lease that can be extended (or is very long) next; a plain lease
+// last, because its value runs down with the years left.
+const tenureTier = (u: HubUnit) => (u.freehold ? 0 : u.leaseTerm ? 1 : 2);
+// Within a tier — what holds value. Freehold +3, leasehold-only −2 (this part
+// matters to the "Trusted developer" ranking); on the beach +3 or walkable
 // to it +2; sea view +2; a stock-exchange-listed developer +2.
 const growthScore = (u: HubUnit) =>
   (u.freehold ? 3 : -2) +
@@ -103,7 +106,7 @@ function rank(list: HubUnit[], s: Strategy) {
   const cmp =
     s === "yield" ? byRoi
     : s === "growth" ? (a: HubUnit, b: HubUnit) =>
-        growthScore(b) - growthScore(a) || soon(a, b) || valueCmp(a, b)
+        tenureTier(a) - tenureTier(b) || growthScore(b) - growthScore(a) || soon(a, b) || valueCmp(a, b)
     : s === "soonest" ? (a: HubUnit, b: HubUnit) => soon(a, b) || byRoi(a, b)
     : s === "trusted" ? (a: HubUnit, b: HubUnit) => growthScore(b) - growthScore(a) || byRoi(a, b)
     : (a: HubUnit, b: HubUnit) =>
@@ -189,6 +192,7 @@ function UnitCard({ u, why, budget, lead, strategy }: { u: HubUnit; why: string;
       : <span className="ew-iv-muted">On request</span>],
     ["Completion", u.completion || <span className="ew-iv-muted">To be confirmed</span>],
   ];
+  if (u.leaseTerm && !u.freehold) rows.push(["Lease", u.leaseTerm]);
   if (u.listedDeveloper) rows.push(["Developer", `Listed on the stock exchange (${u.listedDeveloper})`]);
   if (u.unitsLeft != null) rows.push(["Availability", u.unitsLeft === 0 ? "Sold out" : `${u.unitsLeft}${u.unitsTotal ? ` of ${u.unitsTotal}` : ""} unit${u.unitsLeft === 1 && !u.unitsTotal ? "" : "s"} left`]);
   if (left < 0) rows.push(["Stretch", `${Math.round((-left / budget) * 100)}% over budget`]);
@@ -238,6 +242,8 @@ export default function InvestHub({ units, countries, email, whatsapp }: Props) 
   const [form, setForm] = useState(false);
   // "" = not sent; otherwise the email the shortlist will go to.
   const [sent, setSent] = useState("");
+  // True when the shortlist was emailed on the spot; false = we send it by hand.
+  const [emailed, setEmailed] = useState(false);
   const [sending, setSending] = useState(false);
   // Set when saving fails: the lead as text, so it can go by WhatsApp instead.
   const [failed, setFailed] = useState("");
@@ -337,6 +343,8 @@ export default function InvestHub({ units, countries, email, whatsapp }: Props) 
       ownership: freeholdOnly ? "Freehold only" : "Leasehold OK",
       completion: completion === "any" ? "Any" : completion === "2028" ? "2028+" : "By end " + completion,
       shortlist: shown.map((u, i) => `${i + 1}. ${u.title} — ${u.area}, ${u.market} · from ${money(u.priceNum)} · ${location.origin}${u.href}`),
+      // The email is built server-side from these ids, never from text sent here.
+      ids: shown.map((u) => u.id),
       source,
       page: location.pathname + location.search,
     };
@@ -350,6 +358,7 @@ export default function InvestHub({ units, countries, email, whatsapp }: Props) 
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.ok) throw new Error(out.error || "Request failed");
+      setEmailed(out.emailed === true);
       setSent(lead.email);
     } catch {
       setFailed(
@@ -533,8 +542,10 @@ export default function InvestHub({ units, countries, email, whatsapp }: Props) 
             )}
             {sent && (
               <div className="ew-iv-sent" role="status">
-                <p className="ew-iv-sent__t">Thank you — your shortlist is with us.</p>
-                <p>We'll email it to {sent} with prices, payment plans and floor plans for each project. Want to talk sooner?</p>
+                <p className="ew-iv-sent__t">{emailed ? "Your shortlist is on its way." : "Thank you — your shortlist is with us."}</p>
+                <p>{emailed
+                  ? <>We've emailed it to {sent}. If it isn't there in a few minutes, check your spam folder. Reply to that email for payment plans and floor plans, or talk to us now.</>
+                  : <>We'll email it to {sent} with prices, payment plans and floor plans for each project. Want to talk sooner?</>}</p>
                 <div className="ew-iv-cta">
                   <a className="ew-btn ew-iv-btn ew-iv-btn--ghost" href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer">WhatsApp us now</a>
                 </div>
