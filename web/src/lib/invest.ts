@@ -19,11 +19,13 @@ const BEDS_CAP = 3;
 
 export type Tenure = "Freehold" | "Leasehold";
 
-/** A developer projection — never shown as a bare number. */
+/** A projection — never shown as a bare number, always with whose it is. */
 export interface RoiProjection {
   /** Midpoint of the stated rate (6–13% → 9.5), used for ranking. */
   rate: number;
   kind: "net" | "gross" | null;
+  /** Our own estimate ("… · Elsewhere estimate"), not the developer's figure. */
+  estimate: boolean;
   /** "11–13% net · developer projection" */
   text: string;
 }
@@ -62,6 +64,10 @@ export interface HubUnit {
   tenure: Tenure[];
   /** Freehold is one of the options. */
   freehold: boolean;
+  /** A Thai villa also sold freehold. A foreigner can't hold the land directly,
+   *  so it isn't badged or filtered as freehold, but the project can be resold
+   *  freehold — it ranks with the freehold group for capital growth. */
+  freeholdOption: boolean;
   /** Extendable or unusually long lease, e.g. "30 years, renewable". */
   leaseTerm: string | null;
   priceNum: number;
@@ -115,6 +121,7 @@ function parseRoi(y: string | undefined): Roi | null {
   let projected: RoiProjection | null = null;
   let guaranteed: RoiGuarantee | null = null;
   let last: "p" | "g" | null = null;
+  const estimate = /elsewhere estimate/i.test(y);
   for (const seg of y.split(/\s*·\s*|\s+\/\s+/)) {
     const low = seg.toLowerCase();
     const m = seg.match(PCT);
@@ -125,7 +132,7 @@ function parseRoi(y: string | undefined): Roi | null {
       last = "g";
     } else if (m && !projected) {
       const kind = /\bnet\b/.test(low) ? "net" : /\bgross\b/.test(low) ? "gross" : null;
-      projected = { rate: midRate(m[0]), kind, text: `${m[0]}${kind ? ` ${kind}` : ""} · developer projection` };
+      projected = { rate: midRate(m[0]), kind, estimate, text: `${m[0]}${kind ? ` ${kind}` : ""} · ${estimate ? "our estimate" : "developer projection"}` };
       last = "p";
     } else if (!m && last === "g" && guaranteed) {
       if (yrs) guaranteed.years = Number(yrs[1]);
@@ -188,6 +195,7 @@ export function toHubUnit(l: Listing): HubUnit {
     kind,
     tenure,
     freehold: tenure.includes("Freehold"),
+    freeholdOption: country === "Thailand" && listed.includes("Freehold") && !tenure.includes("Freehold"),
     leaseTerm: l.leaseTerm || null,
     priceNum: l.priceNum,
     price: l.price,

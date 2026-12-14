@@ -27,7 +27,7 @@ const MARKETS = ["Phuket", "Koh Samui", "Bangkok", "Bali"];
 const BEDS = [0, 1, 2, 3];
 const STRATEGIES: { k: Strategy; l: string; n: string }[] = [
   { k: "yield", l: "Highest yield", n: "Ranked by projected or guaranteed return" },
-  { k: "growth", l: "Capital growth", n: "Freehold first, then extendable leases — each scored on beach, sea view and a listed developer" },
+  { k: "growth", l: "Capital growth", n: "Freehold first, then extendable leases — each scored on beach, sea view, early-stage pricing and a listed developer" },
   { k: "guaranteed", l: "Guaranteed income", n: "Only projects with a guaranteed return, highest first" },
   { k: "trusted", l: "Trusted developer", n: "Only developers listed on the stock exchange — audited, published accounts you can check" },
   { k: "soonest", l: "Soonest completion", n: "Earliest handover first — projects without a date go last" },
@@ -72,19 +72,29 @@ const roiScore = (u: HubUnit) => {
   const g = u.roi.guaranteed ? u.roi.guaranteed.rate + 0.01 : -1;
   return Math.max(p, g);
 };
+const estimated = (u: HubUnit) => !!u.roi?.projected?.estimate && !u.roi.guaranteed;
 const guarRate = (u: HubUnit) => u.roi?.guaranteed?.rate ?? -1;
 // Capital growth: tenure decides the order before anything else. Freehold comes
-// first; a lease that can be extended (or is very long) next; a plain lease
+// first, including villas also sold freehold; a lease that can be extended (or is very long) next; a plain lease
 // last, because its value runs down with the years left.
-const tenureTier = (u: HubUnit) => (u.freehold ? 0 : u.leaseTerm ? 1 : 2);
+const tenureTier = (u: HubUnit) => (u.freehold || u.freeholdOption ? 0 : u.leaseTerm ? 1 : 2);
 // Within a tier — what holds value. Freehold +3, leasehold-only −2 (this part
 // matters to the "Trusted developer" ranking); on the beach +3 or walkable
 // to it +2; sea view +2; a stock-exchange-listed developer +2.
 const growthScore = (u: HubUnit) =>
-  (u.freehold ? 3 : -2) +
+  (u.freehold || u.freeholdOption ? 3 : -2) +
   (u.views.some((v) => v === "Beachfront" || v === "Waterfront") ? 3 : u.views.includes("Beachside") ? 2 : 0) +
   (u.views.includes("Sea View") ? 2 : 0) +
   (u.listedDeveloper ? 2 : 0);
+
+// Newer projects still sell at early prices, with more of the rise ahead. Years
+// to handover stand in for how new a project is: two or more +2, one or more +1.
+// No stated date scores nothing.
+const yearsLeft = (u: HubUnit) => {
+  const d = new Date();
+  return u.completionKey == null ? -1 : u.completionKey - (d.getFullYear() + d.getMonth() / 12);
+};
+const newness = (u: HubUnit) => (yearsLeft(u) >= 2 ? 2 : yearsLeft(u) >= 1 ? 1 : 0);
 
 const soon = (a: HubUnit, b: HubUnit) => (a.completionKey ?? 9999) - (b.completionKey ?? 9999);
 
@@ -98,6 +108,9 @@ function valueCmp(a: HubUnit, b: HubUnit) {
 
 function rank(list: HubUnit[], s: Strategy) {
   const byRoi = (a: HubUnit, b: HubUnit) => {
+    // A developer's published figure ranks ahead of our own estimate.
+    const ea = estimated(a), eb = estimated(b);
+    if (a.roi && b.roi && ea !== eb) return ea ? 1 : -1;
     const ra = roiScore(a), rb = roiScore(b);
     // Close on return (within a point, or neither published) → value decides.
     if ((ra < 0 && rb < 0) || (ra >= 0 && rb >= 0 && Math.abs(ra - rb) <= 1)) return valueCmp(a, b);
@@ -106,7 +119,7 @@ function rank(list: HubUnit[], s: Strategy) {
   const cmp =
     s === "yield" ? byRoi
     : s === "growth" ? (a: HubUnit, b: HubUnit) =>
-        tenureTier(a) - tenureTier(b) || growthScore(b) - growthScore(a) || soon(a, b) || valueCmp(a, b)
+        tenureTier(a) - tenureTier(b) || growthScore(b) + newness(b) - growthScore(a) - newness(a) || yearsLeft(b) - yearsLeft(a) || valueCmp(a, b)
     : s === "soonest" ? (a: HubUnit, b: HubUnit) => soon(a, b) || byRoi(a, b)
     : s === "trusted" ? (a: HubUnit, b: HubUnit) => growthScore(b) - growthScore(a) || byRoi(a, b)
     : (a: HubUnit, b: HubUnit) =>
@@ -132,7 +145,7 @@ function reasons(list: HubUnit[]): Record<string, string> {
   const cheapest = [...list].sort((a, b) => a.priceNum - b.priceNum)[0];
   const roomiest = [...list].sort((a, b) => perK(b) - perK(a))[0];
   const bestView = [...list].sort((a, b) => a.viewRank - b.viewRank)[0];
-  const bestRoi = [...list].filter((u) => u.roi?.projected).sort((a, b) => b.roi!.projected!.rate - a.roi!.projected!.rate)[0];
+  const bestRoi = [...list].filter((u) => u.roi?.projected && !u.roi.projected.estimate).sort((a, b) => b.roi!.projected!.rate - a.roi!.projected!.rate)[0];
   const soonest = [...list].filter((u) => u.completionKey).sort(soon)[0];
 
   for (const u of list.filter((x) => x.highlight)) take(u, "h-" + u.id, u.highlight!);
@@ -192,6 +205,7 @@ function UnitCard({ u, why, budget, lead, strategy }: { u: HubUnit; why: string;
       : <span className="ew-iv-muted">On request</span>],
     ["Completion", u.completion || <span className="ew-iv-muted">To be confirmed</span>],
   ];
+  if (u.freeholdOption) rows.push(["Freehold", "Also sold freehold, to Thai buyers or through a Thai company"]);
   if (u.leaseTerm && !u.freehold) rows.push(["Lease", u.leaseTerm]);
   if (u.listedDeveloper) rows.push(["Developer", `Listed on the stock exchange (${u.listedDeveloper})`]);
   if (u.unitsLeft != null) rows.push(["Availability", u.unitsLeft === 0 ? "Sold out" : `${u.unitsLeft}${u.unitsTotal ? ` of ${u.unitsTotal}` : ""} unit${u.unitsLeft === 1 && !u.unitsTotal ? "" : "s"} left`]);
@@ -555,7 +569,7 @@ export default function InvestHub({ units, countries, email, whatsapp }: Props) 
         )}
 
         <p className="ew-iv-fine">
-          Prices are each project's lowest current unit, converted to US$ at today's rate. Returns are the developer's own projections or guarantees, not ours — we'll walk you through the numbers behind every one. Transfer fees, taxes and furniture come on top.
+          Prices are each project's lowest current unit, converted to US$ at today's rate. Returns are the developer's own projections or guarantees, except where marked "our estimate", which is a general guide for the area and not a promise — we'll walk you through the numbers behind every one. Transfer fees, taxes and furniture come on top.
         </p>
       </div>
     </div>

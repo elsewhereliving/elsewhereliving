@@ -68,7 +68,7 @@ function emailShortlist(d) {
     var intro = "Here is the shortlist you put together on Elsewhere Living" +
       (Number(d.budget) ? ", for a budget of about US$" + Number(d.budget).toLocaleString("en-US") : "") + ".";
     var outro = "Reply to this email for payment plans, floor plans or current availability, or message us on WhatsApp: " + WHATSAPP + ".";
-    var small = "Prices are each project's lowest current unit, converted to US$ at the day's rate. Returns are the developers' own figures, not ours.";
+    var small = "Prices are each project's lowest current unit, converted to US$ at the day's rate. Returns are the developers' own figures unless marked as our estimate, and are not guaranteed unless stated.";
 
     var plain = [hello, "", intro, ""];
     var html = "";
