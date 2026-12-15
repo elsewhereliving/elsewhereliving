@@ -1,0 +1,106 @@
+{
+  "id": "bophut-hill-4bed-roof-deck-seaview-pool-villas",
+  "internalName": "Pacific Riva - Villa Venice",
+  "image": "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/01.jpg",
+  "gallery": [
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/01.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/02.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/03.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/04.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/05.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/06.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/07.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/08.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/09.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/10.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/11.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/12.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/13.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/14.jpg",
+    "/assets/listings/bophut-hill-4bed-roof-deck-seaview-pool-villas/15.jpg"
+  ],
+  "market": "Koh Samui",
+  "location": "Bophut · Koh Samui · Thailand",
+  "place": "Bophut Hill, Bo Phut, Ko Samui District, Surat Thani, Thailand",
+  "mapQuery": "9.550932,100.02367",
+  "type": "Villa",
+  "view": [
+    "Sea View"
+  ],
+  "status": "Off-Plan",
+  "year": "12–18 months",
+  "priceCurrency": "THB",
+  "priceFrom": false,
+  "ownership": "Freehold or Leasehold",
+  "title": "Four-Bedroom Sea-View Villas with Roof Deck & Lift, Bophut Hill",
+  "beds": 4,
+  "bedsLabel": "4",
+  "baths": 4.5,
+  "interior": "489 m²",
+  "plot": "888+ m²",
+  "priceOriginalNum": 40700000,
+  "highlight": "One of only two villas of this design, with a roof deck, private lift and 10 m pool facing the sea.",
+  "blurb": "Two villas of this design are planned on Bophut Hill, each spread across separate pavilions with a 10 x 4 m pool, a planted roof deck and a private lift. Four en-suite bedrooms, a shaded pool house and wide terraces look out to sea. Sold off-plan and fully furnished at ฿40,700,000.",
+  "detail": "The villa follows the slope, with the living spaces at the top and most of the bedrooms below. It belongs to a hillside community of 19 homes. Bophut Beach and Fisherman's Village are close by, the airport is minutes away, and the ring road gives easy access to Chaweng.\n\nThe living room, dining area and open kitchen sit beside the pool, with full-height glass on the sea side. A covered lounge stands at one end of the water. At the other, a short walkway leads to a roof deck with a dining table, fire pit and planted edges.\n\nThe main suite is on the pool level and has a walk-in wardrobe and an outdoor bathtub. Three more en-suite bedrooms are on the lower level in two separate pavilions, each with a balcony. This gives guests real privacy. A lift and stairs connect the levels, and there is covered parking for two cars.\n\nSizes:\nLiving area · 489 m², made up of 288 m² indoors and 201 m² outdoors\nBuilt area · 599 m²\nLand · from 888 m²\nPool · 10 x 4 m\n\nPrice:\n฿40,700,000, fully furnished and decorated\n\nPayment plan:\nReservation — 10%\nFoundations and structure — 25%\nMasonry and roofing — 30%\nCeilings, tiling and cabling — 15%\nDoors, windows and equipment — 15%\nCompletion — 5%\n\nOwnership is leasehold for foreign buyers and freehold for Thai buyers. Construction takes 12 to 18 months.\n\nResidence fees are ฿8,500 a month. With optional pool, garden and pest-control services, the total is ฿23,200 a month, plus VAT and utilities. Property and guest management are available for owners.\n\nFloor plans are at the end of the gallery. Prices are valid until July 2027. Images are developer renders, and final details may differ.",
+  "features": [
+    {
+      "l": "Panoramic sea views",
+      "i": "view"
+    },
+    {
+      "l": "10 x 4 m infinity pool",
+      "i": "pool"
+    },
+    {
+      "l": "Roof deck with fire pit",
+      "i": "terrace"
+    },
+    {
+      "l": "Private lift",
+      "i": "key"
+    },
+    {
+      "l": "Four en-suite bedrooms",
+      "i": "bed"
+    },
+    {
+      "l": "Main suite with outdoor bathtub",
+      "i": "bath"
+    },
+    {
+      "l": "Guest bedrooms in separate pavilions",
+      "i": "home"
+    },
+    {
+      "l": "Shaded pool house",
+      "i": "sun"
+    },
+    {
+      "l": "Sold fully furnished",
+      "i": "sofa"
+    },
+    {
+      "l": "Plots from 888 m²",
+      "i": "plot"
+    },
+    {
+      "l": "Parking for two cars",
+      "i": "car"
+    },
+    {
+      "l": "Near Fisherman's Village",
+      "i": "waves"
+    },
+    {
+      "l": "Only two villas of this design",
+      "i": "building"
+    },
+    {
+      "l": "Built in 12–18 months",
+      "i": "year"
+    }
+  ],
+  "created": 1797347546643,
+  "imageFocal": "",
+  "focals": {}
+}
