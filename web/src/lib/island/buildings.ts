@@ -37,7 +37,8 @@ export const buildings: Record<string, Building> = {
   "r-phuket-laguna-oceanview-2bed-deluxe": oceanview,
   "r-phuket-laguna-oceanview-2bed-penthouse": oceanview,
   "anava-samui": { style: "anava", floors: 4, count: 14, width: 35, depth: 14, heading: 3.12 },
-  "the-astra-samui-bophut": { style: "astra", floors: 4, count: 3, width: 118, depth: 72, heading: 1.57 },
+  // The drive exits on local +X. The road runs ~28° south of east at the pin.
+  "the-astra-samui-bophut": { style: "astra", floors: 4, count: 3, width: 118, depth: 72, heading: 1.08 },
   "address-bali-pererenan-beachfront-residences": {
     style: "ocean",
     floors: 4,

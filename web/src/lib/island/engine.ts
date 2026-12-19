@@ -162,7 +162,7 @@ export async function engine(
           ? new vec(mobile() ? 0 : -1600, 0, -900)
           : new vec(0, 0, region === "phuket" ? 2400 : 0),
       offset = new vec(-0.12, 1, city ? 0.53 : 0.96).setLength(overview());
-    lagoonButton.hidden = true;
+    viewButton.hidden = true;
     if (current) {
       fly(target, offset, true);
       return;
@@ -171,20 +171,30 @@ export async function engine(
     pose(target, offset);
     orbit.update();
   }
-  const lagoonButton = document.querySelector<HTMLButtonElement>("#lagoon")!;
-  const astraId = "the-astra-samui-bophut";
-  let lagoonView = false;
+  const viewButton = document.querySelector<HTMLButtonElement>("#lagoon")!;
+  const views = new Map<
+    string,
+    { label: string; target: [number, number, number]; offset: [number, number, number] }
+  >([
+    ["the-astra-samui-bophut", { label: "Lagoon view", target: [1.5, 2.3, 7.5], offset: [-25, 8.4, 2] }],
+    [
+      "bang-rak-4bed-designer-pool-villa-large-garden",
+      { label: "Garden view", target: [0, 3.35, -1.2], offset: [0.9, 6.45, 26] },
+    ],
+  ]);
+  let alternateView = false;
   function closePose(p: Place) {
     const design = designFor(p.id);
-    if (lagoonView && design && p.id === astraId) {
+    const view = views.get(p.id);
+    if (alternateView && design && view) {
       const localVector = (x: number, y: number, z: number) =>
         new vec(x, y, z).applyAxisAngle(new vec(0, 1, 0), design.heading);
       return {
         end: positions
           .get(p)!
           .clone()
-          .add(localVector(1.5, 2.3, 7.5)),
-        finish: localVector(-25, 8.4, 2),
+          .add(localVector(...view.target)),
+        finish: localVector(...view.offset).multiplyScalar(mobile() && design.build === "bangRak" ? 1.65 : 1),
       };
     }
     const a = design ? design.heading + design.angle : 0;
@@ -198,26 +208,26 @@ export async function engine(
       finish: new vec(Math.sin(a), design ? (design.pitch ?? 0.49) : 1.56, Math.cos(a)).setLength(dist),
     };
   }
-  function setLagoon(value: boolean) {
-    lagoonView = value;
-    lagoonButton.textContent = value ? "Aerial view" : "Lagoon view";
+  function setAlternateView(value: boolean, p: Place) {
+    alternateView = value;
+    viewButton.textContent = value ? "Aerial view" : (views.get(p.id)?.label ?? "");
   }
-  lagoonButton.onclick = () => {
+  viewButton.onclick = () => {
     if (
       !current ||
-      current.id !== astraId ||
+      !views.has(current.id) ||
       flight?.returning ||
       (flight?.destination && flight.destination !== current)
     )
       return;
-    setLagoon(!lagoonView);
+    setAlternateView(!alternateView, current);
     const { end, finish } = closePose(current);
     fly(end, finish, false, current);
   };
   function select(p: Place) {
     if (current === p && !flight) return;
-    setLagoon(false);
-    lagoonButton.hidden = current !== p || p.id !== astraId;
+    setAlternateView(false, p);
+    viewButton.hidden = current !== p || !views.has(p.id);
     restoreMap();
     const { end, finish } = closePose(p);
     if (current) {
@@ -259,9 +269,9 @@ export async function engine(
     local = site(field, terrain, at, p.id, () => (dirty = true));
     island.add(local.group);
     orbit.enablePan = orbit.zoomToCursor = false;
-    const isAstra = p.id === astraId;
-    lagoonButton.hidden = !isAstra;
-    orbit.minDistance = isAstra ? 8 : p.model ? Math.max(10, (designFor(p.id)?.span ?? 30) * 0.4) : 165;
+    const hasView = views.has(p.id);
+    viewButton.hidden = !hasView;
+    orbit.minDistance = hasView ? 8 : p.model ? Math.max(10, (designFor(p.id)?.span ?? 30) * 0.4) : 165;
     orbit.maxDistance = overview() * 1.45;
   }
   // Replace the overview with local satellite detail after zooming in.

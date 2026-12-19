@@ -58,6 +58,10 @@ export function site(
   const colour = new T.Color(),
     colours = [];
   const pad = design?.pad ?? 13;
+  // Keep the road just beyond Astra's entrance clear of turf and generated trees.
+  const frontage = id === "the-astra-samui-bophut" ? design?.heading : undefined;
+  const alongDrive = (dx: number, dz: number) =>
+    frontage === undefined ? 0 : dx * Math.cos(frontage) - dz * Math.sin(frontage);
   const ungraded = new T.Color(0xffffff);
   const height = (dx: number, dz: number) => {
     const h = field.h(x + dx, z + dz);
@@ -83,7 +87,12 @@ export function site(
         T.MathUtils.smoothstep(edge, 0, 2),
       ),
     );
-    const t = house ? T.MathUtils.smoothstep(Math.hypot(dx, dz), pad + 1, pad + 26) : 1;
+    const t = house
+      ? Math.max(
+          T.MathUtils.smoothstep(Math.hypot(dx, dz), pad + 1, pad + 26),
+          T.MathUtils.smoothstep(alongDrive(dx, dz), 52, 58),
+        )
+      : 1;
     colour.set(0x587440).lerp(ungraded, t);
     if (house) colour.multiplyScalar(1 - (1 - t) * (0.17 + 0.08 * Math.sin(i * 178.94 + dx * dz * 0.07)));
     colours.push(colour.r, colour.g, colour.b);
@@ -112,8 +121,18 @@ export function site(
         const fade = ctx.createRadialGradient(cx, cy, (pad - 1) * r, cx, cy, (pad + 32) * r);
         fade.addColorStop(0, "#ebefdb");
         fade.addColorStop(1, "rgba(235,239,219,0)");
+        ctx.save();
+        if (frontage !== undefined) {
+          ctx.translate(cx, cy);
+          ctx.rotate(-frontage);
+          ctx.beginPath();
+          ctx.rect(-120 * r, -120 * r, 177 * r, 240 * r);
+          ctx.clip();
+          ctx.resetTransform();
+        }
         ctx.fillStyle = fade;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
       }
       mat.map = texture;
       mat.color.set(0xffffff);
@@ -178,6 +197,7 @@ export function site(
       const dx = Math.sin(a) * r,
         dz = Math.cos(a) * r,
         base = height(dx, dz);
+      if (Math.abs(alongDrive(dx, dz) - 62) < 13) continue;
       if (base < 1 || (Math.cos(a - design.heading - design.angle) > 0.59 && r < Math.max(55, pad * 3.6)))
         continue;
       if (i < 54) {

@@ -208,19 +208,6 @@ export const plans: Record<string, Plan> = {
     wings: [[4.4, 5.8, 1]],
     features: ["pergolaLeft"],
   },
-  "bang-rak-4bed-designer-pool-villa-large-garden": {
-    heading: -2.72,
-    roof: "hip",
-    finish: "sand",
-    lower: 0,
-    main: [13, 7, 1],
-    pool: [5, 10, 0],
-    wings: [
-      [-6, 9, 1, true],
-      [6, 7, 1, true],
-    ],
-    features: ["lawn", "salaLeft"],
-  },
   "bang-rak-9bed-sunset-seaview-villa": {
     heading: -2.72,
     roof: "flat",

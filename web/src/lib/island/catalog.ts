@@ -2,6 +2,16 @@
 // coordinates anchor the site. Heading (radians from south toward east)
 // and dimensions are visual estimates from the gallery, not survey data.
 export const designs = {
+  "bang-rak-4bed-designer-pool-villa-large-garden": {
+    name: "",
+    build: "bangRak",
+    heading: -2.72,
+    span: 34,
+    pad: 31.5,
+    angle: -0.29,
+    pitch: 0.45,
+    target: 3.45,
+  },
   "r-lombok-circular": {
     name: "",
     build: "courtyard",

@@ -1,3 +1,4 @@
+import { bangRak } from "./bangRak";
 import { courtyard, circles, arched, twinwing } from "./lombok";
 import { kerem, beachfront, seaview } from "./kerem";
 import { mansion } from "./mansion";
@@ -191,6 +192,7 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  bangRak,
   courtyard,
   circles,
   arched,
