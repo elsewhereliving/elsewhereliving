@@ -19,10 +19,12 @@ export async function start() {
   };
   let queue = false,
     ready = true;
+  let selected: Place | undefined;
   function close() {
     if (location.hash) history.replaceState(null, "", location.pathname);
     pending = undefined;
-    if (atlas.classList.contains("selected")) map?.reset();
+    if (selected) map?.reset();
+    selected = undefined;
     atlas.classList.remove("selected");
     panel.hidden = true;
   }
@@ -34,6 +36,7 @@ export async function start() {
     img.src = p.photo;
   }
   function select(p: Place) {
+    selected = p;
     atlas.classList.add("selected");
     panel.hidden = detail.hidden = false;
     results.hidden = true;
@@ -107,7 +110,9 @@ export async function start() {
   function list(items: Place[], asQueue = false) {
     queue = asQueue;
     el("#queue").hidden = !queue;
-    close();
+    // Browsing changes the panel only. Keep the current camera pose and
+    // active site until a destination is chosen.
+    atlas.classList.remove("selected");
     subset = items;
     search.value = "";
     detail.hidden = true;
@@ -118,8 +123,8 @@ export async function start() {
   search.oninput = render;
   el("#browse").onclick = () => list(filtered);
   el("#home").onclick = () => {
+    if (!selected) map?.reset();
     close();
-    map?.reset();
   };
   el("#close").onclick = close;
   el("#plus").onclick = () => map?.zoom(0.7);

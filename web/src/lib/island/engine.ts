@@ -105,9 +105,11 @@ export async function engine(
     end: T.Vector3;
     finish: T.Vector3;
     returning: boolean;
+    destination?: Place;
+    routeLength: number;
   };
   let flight: Flight | undefined;
-  function fly(end: T.Vector3, finish: T.Vector3, returning = false) {
+  function fly(end: T.Vector3, finish: T.Vector3, returning = false, destination?: Place) {
     orbit.enabled = false;
     flight = {
       start: performance.now(),
@@ -116,6 +118,8 @@ export async function engine(
       end,
       finish,
       returning,
+      destination,
+      routeLength: Math.hypot(end.x - orbit.target.x, end.z - orbit.target.z),
     };
   }
   function clearSite() {
@@ -164,15 +168,26 @@ export async function engine(
     };
   }
   function select(p: Place) {
-    if (current) {
-      clearSite();
-      reset();
-    }
+    if (current === p && !flight) return;
     restoreMap();
+    const { end, finish } = closePose(p);
+    if (current) {
+      fly(end, finish, false, p);
+    } else {
+      activate(p);
+      fly(end, finish);
+    }
+  }
+
+  function activate(p: Place) {
+    if (local) {
+      island.remove(local.group);
+      local.dispose();
+      renderer.shadowMap.enabled = false;
+    }
     current = p;
     pins.hidden = true;
     const at = positions.get(p)!;
-    const { end, finish } = closePose(p);
     if (p.model && !island.environment) {
       const generator = new T.PMREMGenerator(renderer),
         room = new RoomEnvironment();
@@ -188,7 +203,6 @@ export async function engine(
     orbit.enablePan = orbit.zoomToCursor = false;
     orbit.minDistance = p.model ? 13 : 165;
     orbit.maxDistance = overview() * 1.45;
-    fly(end, finish);
   }
   // Replace the overview with local satellite detail after zooming in.
   // Reuse the same geometry so the coast and markers stay registered.
@@ -289,12 +303,27 @@ export async function engine(
   function frame(now: number) {
     requestAnimationFrame(frame);
     if (flight) {
-      const { start, from, end, offset, finish, returning } = flight;
-      const t = reduced ? 1 : Math.min(1, (now - start) / (returning ? 1550 : 2550));
+      const { start, from, end, offset, finish, returning, destination, routeLength } = flight;
+      const duration = destination
+        ? 850 + Math.min(2350, 25 * Math.sqrt(routeLength))
+        : returning
+          ? 1550
+          : 2550;
+      const t = reduced ? 1 : Math.min(1, (now - start) / duration);
       const f = t * t * (3 - 2 * t);
       const dir = offset.clone().normalize().lerp(finish.clone().normalize(), f).normalize();
       const distance = offset.length() ** (1 - f) * finish.length() ** f;
-      pose(from.clone().lerp(end, returning ? f ** 4 : 1 - (1 - f) ** 4), dir.multiplyScalar(distance));
+      const delta = dir.multiplyScalar(distance);
+      let progress = returning ? f ** 4 : 1 - (1 - f) ** 4;
+      if (destination) {
+        // Rise before crossing the ridge and descend over the destination.
+        // Coincident pins only need a change of framing, with no climb.
+        progress = f * f * (3 - 2 * f);
+        const lift = routeLength * 0.34 * Math.sin(Math.PI * f);
+        delta.y += lift;
+        if (f >= 0.5 && current !== destination) activate(destination);
+      }
+      pose(from.clone().lerp(end, progress), delta);
       if (t === 1) {
         flight = undefined;
         if (returning) clearSite();
