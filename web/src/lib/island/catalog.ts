@@ -231,6 +231,17 @@ export function designFor(id: string): Design | undefined {
     const b = buildings[id],
       [w, d] = campus(b),
       height = b.floors * (b.floors > 14 ? 4 : 3.35);
+    if (b.style === "astra")
+      return {
+        name: "The Astra Samui",
+        build: "development",
+        heading: b.heading,
+        span: 115,
+        pad: 70,
+        target: 4,
+        angle: -1.27,
+        pitch: 0.94,
+      };
     return {
       name: "",
       build: "development",

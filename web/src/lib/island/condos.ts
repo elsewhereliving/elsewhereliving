@@ -1,6 +1,7 @@
+import { astra } from "./astra";
 import * as T from "three";
-import { box, finish, glass, mesh, white, stone, teak, pool, water, terrace } from "./architecture";
-import { palmPot, grass, slate, sand, deck, room, shade, walnut } from "./estates";
+import { box, finish, glass, mesh, white, stone, pool, water, terrace } from "./architecture";
+import { palmPot, grass, slate, sand, shade, walnut } from "./estates";
 import { campus, type Building } from "./buildings";
 
 const bronze = finish("#856447", 0.45, 0.35);
@@ -21,7 +22,7 @@ function block(
   g.position.set(x, 0, z);
   g.rotation.y = angle;
   const { style } = b;
-  const frame = style === "bronze" || style === "astra" ? bronze : style === "frames" ? slate : white;
+  const frame = style === "bronze" ? bronze : style === "frames" ? slate : white;
   const rise = levels > 14 ? 4 : 3.35;
   const rounded = ["curves", "forest", "orla", "bridge"].includes(style);
   let slab: T.BufferGeometry | undefined;
@@ -114,24 +115,6 @@ function anava(g: T.Group, b: Building) {
     );
   for (let j = -2; j <= 2; j++) box(g, stone, 1.7, 0.27, 19, j * 1.7, 0, 4);
 }
-function astra(g: T.Group, b: Building) {
-  block(g, b, -33, 0, Math.PI / 2);
-  block(g, b, 33, 0, -Math.PI / 2);
-  block(g, b, 0, -33, 0, 43, 14);
-  box(g, pool, 36, 0.14, 70, 0, 0, 7);
-  for (const [x, z, r] of [
-    [-15, -12, 7],
-    [14, 22, 8],
-    [4, 3, 10],
-    [-5, 32, 5],
-  ]) {
-    mesh(g, new T.CylinderGeometry(r, r, 0.48, 32), grass, x, 0.15, z);
-    palmPot(g, x, 0.42, z, 2);
-  }
-  deck(g, 3, 0.55, 2, 19, 12);
-  room(g, 3, 0.55, 6, 16, 9, bronze, 4.5);
-  box(g, teak, 8, 0.35, 30, 3, 0.22, -12);
-}
 function opus(g: T.Group) {
   // A sculpted opening through the glazed envelope.
   const outside = new T.Shape();
@@ -188,8 +171,8 @@ export function development(g: T.Group, b: Building) {
   const [w, d] = campus(b);
   terrace(g, 0, 0, w, d, stone);
   box(g, grass, w - 0.5, 0.06, d - 0.5, 0, 0, 0);
+  if (b.style === "astra") return astra(g);
   if (b.style === "anava") anava(g, b);
-  else if (b.style === "astra") astra(g, b);
   else if (b.style === "opus") opus(g);
   else if (b.style === "bridge") {
     for (const s of [-1, 1]) block(g, b, s * 32, 0, 0, 40, 27, s === 1 ? 45 : 35);

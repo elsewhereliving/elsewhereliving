@@ -404,3 +404,20 @@ input {
     padding-bottom: 110px;
   }
 }
+
+#lagoon {
+  background: var(--lemon);
+  color: var(--ink);
+}
+#lagoon:hover {
+  background: white;
+}
+@media (max-width: 440px) {
+  #controls:has(#lagoon:not([hidden])) {
+    gap: 5px;
+  }
+  #lagoon, #lagoon:not([hidden]) + #home {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+}

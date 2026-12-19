@@ -37,7 +37,7 @@ export const buildings: Record<string, Building> = {
   "r-phuket-laguna-oceanview-2bed-deluxe": oceanview,
   "r-phuket-laguna-oceanview-2bed-penthouse": oceanview,
   "anava-samui": { style: "anava", floors: 4, count: 14, width: 35, depth: 14, heading: 3.12 },
-  "the-astra-samui-bophut": { style: "astra", floors: 4, count: 3, width: 74, depth: 15, heading: 2.95 },
+  "the-astra-samui-bophut": { style: "astra", floors: 4, count: 3, width: 118, depth: 72, heading: 1.57 },
   "address-bali-pererenan-beachfront-residences": {
     style: "ocean",
     floors: 4,
@@ -243,7 +243,7 @@ export const buildings: Record<string, Building> = {
 
 export function campus(b: Building) {
   if (b.style === "anava") return [146, 134];
-  if (b.style === "astra") return [105, 89];
+  if (b.style === "astra") return [b.width, b.depth];
   if (b.style === "orla") return [156, 82];
   if (b.style === "bridge") return [122, 65];
   if (b.count === 1) return [b.width + 14, b.depth + 22];
