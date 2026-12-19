@@ -57,14 +57,26 @@ export function tour(id: string, offPlan = false): View[] {
             view("Sky lounge", [0, 202, d / 2 - 4], [17, 9, 28]),
           ]
         : [entry, view("Crown", [0, h, 0], [w * 0.9, 17, 41])];
-    case "terraced":
-      return [view("Infinity pool", [0, 2, 46], [16, 11, 26]), view("Hillside", [0, 17, -6], [46, 26, 35])];
-    case "steps":
+    case "eden":
       return [
-        b.wrapPool ? view("Sky pool", [9, h - 7, d / 2 - 4], [14, 12, 22]) : entry,
-        view("Upper floors", [0, h - 10, 0], [29, 12, 39]),
+        view("Sky bar", [-78, 7, 0], [-30, 10, 3]),
+        view("Garden", [20, 4, 0], [-34, 11, 2]),
+        view("Roof pool", [-26, 16, -19], [-14, 10, 15]),
       ];
+    case "peylaa":
+      return [view("Courtyard", [-1, 5, 9], [-32, 12, 7]), view("Tennis", [-24, 25, -27], [17, 18, 25])];
+    case "terraced":
+      return [
+        view("Pool terraces", [12, 21, -12], [23, 19, 46]),
+        view("Sky bar", [28, 30, -32], [31, 10, 11]),
+      ];
+    case "vela":
+      return [view("Sky pool", [16, 120, 10], [22, 10, 20]), view("Podium", [0, 10, 10], [-22, 11, 38])];
+    case "langsuan":
+    case "steps":
+      return [entry, view("Upper floors", [0, h - 10, 0], [29, 12, 39])];
     case "bands":
+      if (floors > 35) return [entry, view("Crown", [0, h, 0], [22, 15, 34])];
       return [roof, entry];
   }
   if (b.count === 1)
@@ -74,11 +86,7 @@ export function tour(id: string, offPlan = false): View[] {
   const views = [view("Pool deck", [0, 2, 0], [7, 9, 27])];
   if (["ocean", "forest", "curves", "bronze"].includes(style) || b.lakeside)
     views.push(
-      view(
-        style === "bronze" && b.count === 3 ? "Tennis" : "Roof pool",
-        [d / 2 + 17, h + 1, Math.ceil(b.count / 2) % 2 ? 0 : -(w + 6) / 2],
-        [-18, 12, 15],
-      ),
+      view("Roof pool", [d / 2 + 17, h + 1, Math.ceil(b.count / 2) % 2 ? 0 : -(w + 6) / 2], [-18, 12, 15]),
     );
   return views;
 }

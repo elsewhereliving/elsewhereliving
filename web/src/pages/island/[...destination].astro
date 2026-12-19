@@ -102,7 +102,7 @@ const places = records.map((p) => {
             {["All", "Buy", "Stay"]
               .filter((kind) => kind === "All" || places.some((p) => p.kind === kind))
               .map((s, i) => (
-                <button aria-pressed={i === 0 ? "true" : "false"}>{s}</button>
+                <button data-kind={s} aria-pressed={i === 0 ? "true" : "false"}>{s}</button>
               ))}
           </div>
           <button id="browse">☰ &nbsp; List</button>
@@ -133,6 +133,7 @@ const places = records.map((p) => {
         <button id="move" aria-pressed="false" title="Drag to pan. Switch off to rotate.">✥ Move</button>
       </nav>
       <div id="controls">
+        <button id="nearby" hidden>Explore nearby</button>
         <button id="home">↖ &nbsp; {city ? "City" : "Island"} view</button>
         <button id="plus" aria-label="Zoom in">
           +

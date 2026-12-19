@@ -163,6 +163,28 @@ export async function engine(
     sun.position.set(-4, 4, 2);
     dirty = true;
   }
+  function distances(p: Place) {
+    const centre = positions.get(p)!;
+    return visible
+      .filter((q) => q !== p)
+      .map((q) => {
+        const at = positions.get(q)!;
+        return { place: q, metres: Math.hypot(at.x - centre.x, at.z - centre.z) };
+      })
+      .sort((a, b) => a.metres - b.metres);
+  }
+  function nearby(p: Place) {
+    const centre = positions.get(p)!.clone();
+    const neighbors = distances(p).filter((q) => q.metres > 25);
+    const range = neighbors[Math.min(4, neighbors.length - 1)]?.metres ?? 580;
+    const distance = T.MathUtils.clamp(
+      (range * 3.1) / Math.min(camera.aspect, 1),
+      1550,
+      Math.min(4800, overview() * 0.48),
+    );
+    tools.hidden = true;
+    fly(centre, new vec(0, 1, 0.45).setLength(distance), true);
+  }
   function reset() {
     resize();
     const target =
@@ -354,7 +376,16 @@ export async function engine(
         const b = document.createElement("button");
         b.style.left = x + "px";
         b.style.top = y + "px";
-        b.title = items.length > 1 ? items.length + " properties near " + items[0].area : items[0].title;
+        const stays = items.filter((item) => item.kind === "Stay").length;
+        b.dataset.kind = !stays ? "Buy" : stays === items.length ? "Stay" : "Mixed";
+        b.title =
+          items.length === 1
+            ? items[0].kind + " · " + items[0].title
+            : [items.length - stays && items.length - stays + " to buy", stays && stays + " to stay"]
+                .filter(Boolean)
+                .join(", ") +
+              " near " +
+              items[0].area;
         b.setAttribute("aria-label", b.title);
         if (items.length > 1) b.textContent = String(items.length);
         b.onclick = () => choose(items);
@@ -364,9 +395,9 @@ export async function engine(
   }
   reset();
   window.addEventListener("resize", () => {
-    if (!current) return reset();
+    if (!current && !canvas.closest(".nearby")) return reset();
     resize();
-    if (!flight) {
+    if (current && !flight) {
       const { end, finish } = closePose(current);
       pose(end, finish);
       orbit.update();
@@ -481,6 +512,8 @@ export async function engine(
   loadMap();
   return {
     select,
+    nearby,
+    distances,
     reset,
     filter(items: Place[]) {
       visible = items;

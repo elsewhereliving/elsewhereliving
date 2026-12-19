@@ -21,6 +21,35 @@ export async function start() {
   let queue = false,
     tab = "ready";
   let selected: Place | undefined;
+  let origin: Place | undefined;
+  const nearby = el<HTMLButtonElement>("#nearby");
+  function leaveArea() {
+    origin = undefined;
+    atlas.classList.remove("nearby");
+    nearby.hidden = true;
+  }
+  function localList() {
+    if (!origin || !map) return;
+    list(
+      map
+        .distances(origin)
+        .slice(0, 12)
+        .map((n) => n.place),
+    );
+  }
+  nearby.onclick = () => {
+    if (!map) return;
+    if (origin) return localList();
+    if (!selected) return;
+    origin = selected;
+    selected = undefined;
+    panel.hidden = true;
+    atlas.classList.remove("selected");
+    atlas.classList.add("nearby");
+    history.replaceState(null, "", location.pathname);
+    nearby.textContent = "Nearby homes";
+    map.nearby(origin);
+  };
   function dismiss() {
     if (selected && !results.hidden) {
       results.hidden = true;
@@ -34,7 +63,10 @@ export async function start() {
   function close() {
     if (location.hash) history.replaceState(null, "", location.pathname);
     pending = undefined;
-    if (selected) map?.reset();
+    if (selected) {
+      leaveArea();
+      map?.reset();
+    }
     selected = undefined;
     atlas.classList.remove("selected");
     panel.hidden = true;
@@ -105,6 +137,9 @@ export async function start() {
         el(id).onclick = () => select(target, true);
       }
     }
+    leaveArea();
+    nearby.hidden = !map;
+    nearby.textContent = "Explore nearby";
     selected = p;
     atlas.classList.add("selected");
     panel.hidden = detail.hidden = false;
@@ -143,7 +178,11 @@ export async function start() {
     const matches = subset.filter((p) =>
       [p.area, p.title, p.type, p.kind, p.model].join(" ").toLowerCase().includes(query),
     );
-    el("#results h2").textContent = queue ? "3D homes" : matches.length + " properties";
+    el("#results h2").textContent = queue
+      ? "3D homes"
+      : origin && subset !== filtered
+        ? "Nearby homes"
+        : matches.length + " properties";
     el("#rows").replaceChildren(
       ...matches.map((p) => {
         const row = document.createElement("button"),
@@ -154,7 +193,13 @@ export async function start() {
         image.alt = "";
         photo(image, p);
         label.textContent =
-          (p.model ? "3D · " : "") + (p.type === "Condominium" ? "Condo · " : "") + p.area + " · " + p.price;
+          p.kind +
+          " · " +
+          (p.model ? "3D · " : "") +
+          (p.type === "Condominium" ? "Condo · " : "") +
+          p.area +
+          " · " +
+          p.price;
         text.append(label, p.model || p.title);
         row.append(image, text);
         row.onclick = () => {
@@ -226,6 +271,7 @@ export async function start() {
   search.oninput = render;
   el("#browse").onclick = () => list(filtered);
   el("#home").onclick = () => {
+    leaveArea();
     if (!selected) map?.reset();
     close();
   };
@@ -243,7 +289,7 @@ export async function start() {
         filtered = places.filter((p) => button.textContent === "All" || p.kind === button.textContent);
         count();
         map?.filter(filtered);
-        if (!panel.hidden) list(filtered);
+        if (!panel.hidden) origin ? localList() : list(filtered);
       }),
   );
   window.addEventListener("hashchange", () => {

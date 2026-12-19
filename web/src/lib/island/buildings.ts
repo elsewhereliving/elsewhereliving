@@ -8,6 +8,7 @@ export type Building = {
     | "bands"
     | "frames"
     | "steps"
+    | "langsuan"
     | "curves"
     | "opus"
     | "orla"
@@ -15,10 +16,13 @@ export type Building = {
     | "garden"
     | "bronze"
     | "forest"
+    | "eden"
+    | "peylaa"
+    | "vela"
     | "terraced"
     | "anava"
     | "astra";
-  wrapPool?: boolean;
+
   poolLevel?: number;
   lakeside?: boolean;
   floors: number;
@@ -58,7 +62,7 @@ export const buildings: Record<string, Building> = {
     depth: 18,
     heading: 0.35,
   },
-  "mo-residences-bangkok": { style: "riverside", floors: 51, count: 1, width: 38, depth: 30, heading: 0.33 },
+  "mo-residences-bangkok": { style: "riverside", floors: 52, count: 1, width: 38, depth: 30, heading: 0.33 },
   "noble-emmerse-phrom-phong": {
     poolLevel: 4,
     style: "crown",
@@ -76,7 +80,7 @@ export const buildings: Record<string, Building> = {
     depth: 26,
     heading: 0.33,
   },
-  "one89-wireless-bangkok": { style: "crown", floors: 37, count: 1, width: 39, depth: 32, heading: 0.33 },
+  "one89-wireless-bangkok": { style: "crown", floors: 52, count: 1, width: 39, depth: 32, heading: 0.33 },
   "porsche-design-tower-bangkok": {
     style: "frames",
     floors: 21,
@@ -87,7 +91,7 @@ export const buildings: Record<string, Building> = {
   },
   "porsche-duplex-thonglor": { style: "frames", floors: 21, count: 1, width: 39, depth: 30, heading: 0.33 },
   "scope-langsuan-1bed-29th-floor-residence": {
-    style: "steps",
+    style: "langsuan",
     floors: 34,
     count: 1,
     width: 33,
@@ -95,14 +99,14 @@ export const buildings: Record<string, Building> = {
     heading: 0.33,
   },
   "scope-langsuan-2bed-29th-floor-residence": {
-    style: "steps",
+    style: "langsuan",
     floors: 34,
     count: 1,
     width: 33,
     depth: 27,
     heading: 0.33,
   },
-  "scope-thonglor-triplex": { style: "steps", floors: 30, count: 1, width: 26, depth: 23, heading: 0.33 },
+  "scope-thonglor-triplex": { style: "steps", floors: 32, count: 1, width: 26, depth: 23, heading: 0.33 },
   "strand-thonglor-2bed-20th-floor-residence": {
     style: "bands",
     floors: 30,
@@ -117,18 +121,10 @@ export const buildings: Record<string, Building> = {
   "orla-nova-penthouse": { style: "orla", floors: 11, count: 3, width: 44, depth: 23, heading: -0.64 },
   "orla-seaview-penthouse": { style: "orla", floors: 11, count: 3, width: 44, depth: 23, heading: -0.64 },
   "orla-sol-penthouse": { style: "orla", floors: 11, count: 3, width: 44, depth: 23, heading: -0.64 },
-  "vela-pool-penthouse": {
-    wrapPool: true,
-    style: "steps",
-    floors: 32,
-    count: 1,
-    width: 39,
-    depth: 25,
-    heading: -0.64,
-  },
-  "vela-viento-2br-study": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
-  "vela-viento-4br-duplex": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
-  "vela-viento-dubai": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
+  "vela-pool-penthouse": { style: "vela", floors: 30, count: 1, width: 64, depth: 45, heading: -0.64 },
+  "vela-viento-2br-study": { style: "bridge", floors: 41, count: 2, width: 40, depth: 27, heading: -0.64 },
+  "vela-viento-4br-duplex": { style: "bridge", floors: 41, count: 2, width: 40, depth: 27, heading: -0.64 },
+  "vela-viento-dubai": { style: "bridge", floors: 41, count: 2, width: 40, depth: 27, heading: -0.64 },
   "angsana-oceanview-laguna": oceanview,
   "ao-yon-three-bed-pool-suite-condo": {
     style: "ocean",
@@ -163,12 +159,12 @@ export const buildings: Record<string, Building> = {
     heading: -1.6,
   },
   "bang-tao-garden-courtyard-residences": {
-    style: "bronze",
-    floors: 6,
+    style: "peylaa",
+    floors: 7,
     count: 3,
-    width: 48,
-    depth: 17,
-    heading: -1.6,
+    width: 156,
+    depth: 110,
+    heading: 0,
   },
   "bang-tao-lakeside-condominium-residences": {
     lakeside: true,
@@ -181,28 +177,28 @@ export const buildings: Record<string, Building> = {
   },
   "banyan-tree-oceanus": { style: "ocean", floors: 5, count: 1, width: 34, depth: 19, heading: -1.6 },
   "eden-residences-4bed-penthouse-gardens-of-eden-c403": {
-    style: "bronze",
+    style: "eden",
     floors: 4,
-    count: 5,
-    width: 43,
-    depth: 16,
-    heading: -1.6,
+    count: 7,
+    width: 198,
+    depth: 72,
+    heading: 0,
   },
   "eden-residences-phuket-gardens-of-eden": {
-    style: "bronze",
+    style: "eden",
     floors: 4,
-    count: 5,
-    width: 43,
-    depth: 16,
-    heading: -1.6,
+    count: 7,
+    width: 198,
+    depth: 72,
+    heading: 0,
   },
   "etro-residences-phuket-gardens-of-eden": {
-    style: "bronze",
+    style: "eden",
     floors: 4,
-    count: 1,
-    width: 39,
-    depth: 17,
-    heading: -1.6,
+    count: 7,
+    width: 198,
+    depth: 72,
+    heading: 0,
   },
   "garrya-residences-bangtao-beachfront": {
     style: "curves",
@@ -214,7 +210,7 @@ export const buildings: Record<string, Building> = {
   },
   "kiara-reserve-residences-layan": {
     style: "garden",
-    floors: 4,
+    floors: 5,
     count: 4,
     width: 35,
     depth: 15,
@@ -231,7 +227,7 @@ export const buildings: Record<string, Building> = {
   "layan-forest-eco-residences-resort-amenities": {
     style: "forest",
     floors: 7,
-    count: 7,
+    count: 15,
     width: 43,
     depth: 18,
     heading: -1.6,
@@ -239,17 +235,17 @@ export const buildings: Record<string, Building> = {
   "layan-verde-4bed-seaview-penthouse-a4-101": {
     style: "forest",
     floors: 7,
-    count: 7,
+    count: 15,
     width: 43,
     depth: 18,
     heading: -1.6,
   },
   "layan-hillside-infinity-pool-residences": {
     style: "terraced",
-    floors: 6,
+    floors: 8,
     count: 3,
-    width: 58,
-    depth: 23,
+    width: 168,
+    depth: 132,
     heading: -1.6,
   },
   "the-standard-residences-bang-tao": {
@@ -265,7 +261,8 @@ export const buildings: Record<string, Building> = {
 export function campus(b: Building) {
   if (b.style === "anava") return [146, 134];
   if (b.style === "astra") return [b.width, b.depth];
-  if (b.style === "terraced") return [b.width + 12, 114];
+  if (["eden", "peylaa", "vela", "terraced"].includes(b.style)) return [b.width, b.depth];
+  if (b.style === "forest") return [158, 200];
   if (b.style === "orla") return [156, 82];
   if (b.style === "bridge") return [122, 65];
   if (b.count === 1) return [b.width + 14, b.depth + 22];

@@ -1,3 +1,4 @@
+import { buildings, campus } from "./buildings";
 import * as T from "three";
 import { gridGeometry, HeightField, imageryTexture } from "./world";
 import { designFor } from "./catalog";
@@ -59,13 +60,24 @@ export function site(
     colours = [];
   const pad = design?.pad ?? 13;
   // Keep the road just beyond Astra's entrance clear of turf and generated trees.
+  // Rotate terrain samples into the development's local footprint.
+  const footprint = design?.build === "development" ? campus(buildings[id]) : undefined;
+  const sin = Math.sin(design?.heading ?? 0),
+    cos = Math.cos(design?.heading ?? 0);
+  const campusEdge = (dx: number, dz: number) =>
+    footprint
+      ? Math.max(
+          Math.abs(dx * cos - dz * sin) - footprint[0] / 2,
+          Math.abs(dx * sin + dz * cos) - footprint[1] / 2,
+        )
+      : Math.hypot(dx, dz) - pad;
   const frontage = id === "the-astra-samui-bophut" ? design?.heading : undefined;
   const alongDrive = (dx: number, dz: number) =>
     frontage === undefined ? 0 : dx * Math.cos(frontage) - dz * Math.sin(frontage);
   const ungraded = new T.Color(0xffffff);
   const height = (dx: number, dz: number) => {
     const h = field.h(x + dx, z + dz);
-    const blend = T.MathUtils.smoothstep(Math.hypot(dx, dz), pad, pad + 30);
+    const blend = T.MathUtils.smoothstep(campusEdge(dx, dz), 0, 30);
     return T.MathUtils.lerp(y - 0.35, h > 0 ? h : -6, blend);
   };
   for (let i = 0; i < pos.count; i++) {
@@ -89,7 +101,7 @@ export function site(
     );
     const t = house
       ? Math.max(
-          T.MathUtils.smoothstep(Math.hypot(dx, dz), pad + 1, pad + 26),
+          T.MathUtils.smoothstep(campusEdge(dx, dz), 1, footprint ? 7 : 26),
           T.MathUtils.smoothstep(alongDrive(dx, dz), 52, 58),
         )
       : 1;
@@ -112,7 +124,7 @@ export function site(
         texture.dispose();
         return;
       }
-      if (house) {
+      if (house && !footprint) {
         const canvas = texture.image as HTMLCanvasElement,
           ctx = canvas.getContext("2d")!;
         const r = canvas.width / (bounds[2] - bounds[0]),

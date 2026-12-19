@@ -1,3 +1,4 @@
+import { eden, peylaa, layan, vela } from "./complexes";
 import { astra, palms } from "./astra";
 import * as T from "three";
 import { box, paving, rail, finish, glass, mesh, white, stone, pool, water, terrace } from "./architecture";
@@ -36,8 +37,13 @@ function block(
   g.rotation.y = angle;
   const { style } = b;
   const frame = style === "bronze" ? bronze : style === "frames" ? slate : white;
-  const rise = levels > 14 ? 4 : 3.35;
-  const rounded = b.lakeside || ["curves", "forest", "orla", "bridge"].includes(style);
+  const rise = style === "bridge" ? 180 / 41 : levels > 14 ? 4 : 3.35;
+  const rounded =
+    (style === "garden" && (b.count === 3 || b.count === 6)) ||
+    (style === "ocean" && levels === 5) ||
+    style === "frames" ||
+    b.lakeside ||
+    ["curves", "forest", "orla", "bridge"].includes(style);
   let slab: T.BufferGeometry | undefined;
   if (rounded) {
     const r = 3,
@@ -60,7 +66,7 @@ function block(
     style === "anava" ? new T.TorusGeometry((w / Math.round(w / 5.5)) * 0.46, 0.23, 5, 16, Math.PI) : null;
   for (let i = 0; i < levels; i++) {
     const y = i * rise;
-    const setback = style === "steps" ? Math.floor(i / 5) * 0.7 : style === "terraced" ? 2.3 * i : 0;
+    const setback = style === "steps" ? Math.floor(i / 5) * 0.7 : 0;
     const shift = style === "curves" ? Math.sin(i * 0.9) * 1.55 : style === "frames" && i % 4 < 2 ? 1.24 : 0;
     const depth = d - setback;
     const pane = levels > 14 ? blue : glass;
@@ -112,10 +118,28 @@ function block(
       for (const side of [-1, 1]) box(g, bronze, 1.8, rise, d + 0.8, side * w * 0.49, y, 0);
   }
   const top = levels * rise;
+  if (style === "langsuan" || style === "riverside") {
+    const spacing = style === "langsuan" ? 2.2 : 4.2;
+    for (let j = 0; j <= Math.floor(w / spacing); j++) {
+      const x = w * (j / Math.floor(w / spacing) - 0.5);
+      for (const side of [-1, 1])
+        box(g, style === "langsuan" ? slate : bronze, 0.34, top + 2, 1.45, x, 0, side * (d / 2 + 0.8));
+    }
+  }
+  if (style === "steps")
+    for (let i = 0; i < 3; i++) box(g, blue, w - 4 * i, 2.5, d - 8 - 3 * i, 0, top + 2.5 * i, -3);
+  if (style === "bands" && levels > 35) {
+    for (let i = 0; i < 4; i++) box(g, slate, w - 5 * i, 2.1, d - 4 * i, 2 * i, top + 2.1 * i, 0);
+  }
+  if (style === "bands" && levels === 30) {
+    for (let i = -3; i <= 3; i++) box(g, white, 0.72, top, 1.6, (i * w) / 6, 0, d / 2 + 0.8);
+  }
+  if (style === "bridge") for (const side of [-1, 1]) box(g, bronze, 1.3, top, 3, (side * w) / 2, 0, d / 2);
+
   if (
     (style === "ocean" && levels > 3) ||
-    ["bands", "forest", "curves"].includes(style) ||
-    (style === "bronze" && b.count === 5) ||
+    (style === "bands" && levels === 30) ||
+    ["forest", "curves"].includes(style) ||
     (style === "orla" && levels === 11) ||
     b.lakeside
   ) {
@@ -131,23 +155,6 @@ function block(
     shade(g, 0, y, -d * 0.32, 7, 3.5);
     table(g, 0, y, -d * 0.32, 4);
   }
-  if (style === "bronze" && b.count === 3 && x > 0 && z < 0) {
-    // Illustrated rooftop court above the three garden pools.
-    const y = top + 0.1;
-    box(g, blue, 32, 0.1, 16, 0, top, 0);
-    const court = new T.Group();
-    court.rotation.y = Math.PI / 2;
-    g.add(court);
-    for (const s of [-1, 1]) {
-      box(court, white, 0.09, 0.03, 23.78, s * 5.48, y, 0);
-      box(court, white, 0.09, 0.03, 23.78, s * 4.11, y, 0);
-      box(court, white, 11, 0.03, 0.09, 0, y, s * 11.89);
-      box(court, white, 8.22, 0.03, 0.09, 0, y, s * 6.4);
-    }
-    box(court, white, 0.09, 0.03, 12.8, 0, y, 0);
-    box(court, slate, 12, 0.94, 0.06, 0, y, 0);
-    box(court, white, 12, 0.04, 0.07, 0, y + 0.94, 0);
-  }
   if (style === "frames") {
     for (let i = 1; i < levels; i += 2) {
       const y = i * rise;
@@ -157,14 +164,6 @@ function block(
     }
     box(g, slate, w + 4, 3, d + 3, 0, top, 0);
     box(g, signal, w + 4.2, 0.36, d + 3.2, 0, top + 3, 0);
-  }
-  if (b.wrapPool) {
-    const y = top - 8;
-    box(g, paving, w + 8, 0.55, d + 6, 2, y - 0.55, 2);
-    water(g, 0, d / 2 + 1, w, 4, y);
-    water(g, w / 2 + 2, -1, 4, d + 8, y);
-    guard(g, 0, y, d / 2 + 4, w + 8);
-    sunbeds(g, -7, y, d / 2 - 2.3, 4);
   }
   if (style === "crown") box(g, bronze, w * 0.72, 6, d * 0.76, 0, top, 0);
 }
@@ -296,12 +295,16 @@ function poolDeck(g: T.Group, z: number, width: number) {
 export function development(g: T.Group, b: Building) {
   const [w, d] = campus(b);
   terrace(g, 0, 0, w, d, stone);
-  box(g, grass, w - 0.5, 0.06, d - 0.5, 0, 0, 0);
+  box(g, b.floors > 14 ? paving : grass, w - 0.5, 0.06, d - 0.5, 0, 0, 0);
+  if (b.style === "eden") return eden(g);
+  if (b.style === "peylaa") return peylaa(g);
+  if (b.style === "terraced") return layan(g);
+  if (b.style === "vela") return vela(g);
   if (b.style === "astra") return astra(g);
   if (b.style === "anava") anava(g, b);
   else if (b.style === "opus") opus(g);
   else if (b.style === "bridge") {
-    for (const s of [-1, 1]) block(g, b, s * 32, 0, 0, 40, 27, s === 1 ? 45 : 35);
+    for (const s of [-1, 1]) block(g, b, s * 32, 0, 0, 40, 27, s === 1 ? b.floors : 32);
     poolDeck(g, 22, 34);
     for (const y of [58, 108]) {
       box(g, white, 27, 1.3, 13, 0, y, 0);
@@ -311,19 +314,12 @@ export function development(g: T.Group, b: Building) {
   } else if (b.style === "orla") {
     for (const s of [-1, 0, 1])
       block(g, b, s * 49, s === 0 ? -12 : 3, -s * 0.22, 42, 24, 11 - Math.abs(s) * 2);
-    poolDeck(g, 28, 78);
-  } else if (b.style === "terraced") {
-    // The Layan terraces step uphill behind one another, facing the same sea view.
-    for (let i = 0; i < 3; i++) {
-      const bench = new T.Group();
-      bench.position.set(0, 6 * i, 29 - 35 * i);
-      g.add(bench);
-      if (i) box(bench, stone, w - 2, 6 * i, 35, 0, -6 * i, 2);
-      block(bench, b, 0, 0, 0);
-      box(bench, paving, b.width, 0.19, 10, 0, 0, 16.5);
-      water(bench, 0, 17, b.width - 5, 6, 0.19);
-      for (const side of [-1, 1]) palmPot(bench, side * (b.width / 2 - 1), 0.19, 16, 2);
+    for (const side of [-1, 1]) {
+      box(g, white, 16, 1, 6, side * 24, 19, -4);
+      box(g, glass, 16, 3, 5, side * 24, 20, -4);
+      box(g, white, 16, 1, 6, side * 24, 23, -4);
     }
+    poolDeck(g, 28, 78);
   } else if (b.count === 1) {
     block(g, b, 0, -4, 0);
     const z = b.depth / 2;
@@ -352,24 +348,26 @@ export function development(g: T.Group, b: Building) {
       }
     }
   } else {
-    const n = Math.ceil(b.count / 2);
-    const forest = b.style === "forest",
-      eden = b.style === "bronze" && b.count === 5;
+    const forest = b.style === "forest";
+    const n = Math.ceil(b.count / (forest ? 4 : 2));
     const ayana = b.count === 8;
-    const resort = b.style === "curves" || forest || ayana || eden;
+    const resort = b.style === "curves" || forest || ayana;
     const standard = b.style === "garden" && b.count === 6;
     for (let i = 0; i < b.count; i++) {
       const side = i % 2 === 0 ? 1 : -1;
-      const z = (Math.floor(i / 2) - (n - 1) / 2) * (b.width + 6);
+      const z = (Math.floor(i / (forest ? 4 : 2)) - (n - 1) / 2) * (b.width + 6);
       block(
         g,
         b,
-        side * (b.depth / 2 + 17 + (ayana ? Math.sin(i * 1.2) * 2 : 0)),
+        side *
+          (b.depth / 2 +
+            17 +
+            (ayana ? Math.abs(z) * 0.065 : forest && i % 4 >= 2 ? 34 + Math.sin(i) * 2 : 0)),
         z,
         (-side * Math.PI) / 2 + (ayana || forest ? Math.sin(i + 1) * 0.095 : 0),
         b.width,
         b.depth,
-        b.count === 8 ? 4 + (i % 3) : b.floors,
+        ayana ? 4 + (i % 3) : forest && i % 4 >= 2 ? b.floors + 2 : b.floors,
       );
     }
     const trees: number[][] = [];
@@ -377,9 +375,7 @@ export function development(g: T.Group, b: Building) {
       for (const s of [-1, 1]) trees.push([s * 14, -d / 2 + 6 + 12 * i, 6 + Math.sin(i) * 2]);
     palms(g, trees);
     box(g, resort ? grass : paving, 26, 0.11, d - 3, 0, 0, 0);
-    if (b.style === "bronze" && b.count === 3) {
-      for (const z of [-30, 0, 30]) water(g, 0, z, 12, 25, 0.11);
-    } else if (standard) {
+    if (standard) {
       water(g, 0, -32, 10, 25, 0.11);
       water(g, 0, 8, 14, 36, 0.11);
       shade(g, 0, 0.11, 38, 12, 9);

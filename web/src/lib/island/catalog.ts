@@ -240,7 +240,27 @@ export function designFor(id: string): Design | undefined {
   if (Object.hasOwn(buildings, id)) {
     const b = buildings[id],
       [w, d] = campus(b),
-      height = b.floors * (b.floors > 14 ? 4 : 3.35);
+      height = b.style === "bridge" ? 180 : b.floors * (b.floors > 14 ? 4 : 3.35);
+    if (["eden", "peylaa", "terraced", "vela"].includes(b.style)) {
+      const [span, angle, pitch, target] =
+        b.style === "eden"
+          ? [159, -0.59, 1.36, 5]
+          : b.style === "peylaa"
+            ? [139, -0.12, 2.3, 6]
+            : b.style === "terraced"
+              ? [149, -0.45, 1.1, 14]
+              : [154, -0.39, 0.33, 74];
+      return {
+        name: "",
+        build: "development",
+        heading: b.heading,
+        span,
+        pad: Math.hypot(w, d) / 2 + 1,
+        target,
+        angle,
+        pitch,
+      };
+    }
     if (b.style === "astra")
       return {
         name: "The Astra Samui",
