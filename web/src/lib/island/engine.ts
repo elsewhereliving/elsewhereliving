@@ -2,9 +2,12 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { HeightField, gridGeometry, imageryTexture, seaMaterial } from "./world";
-import { buildHome, type HomeSpec } from "./villa";
+import { site } from "./site";
+import { designFor } from "./catalog";
 
-export type Place = HomeSpec & {
+export type Place = {
+  id: string;
+  type: string;
   coords: [number, number];
   approximate: boolean;
   area: string;
@@ -39,13 +42,14 @@ export async function engine(
   const field = new HeightField(meta, new Int16Array(data));
   const island = new T.Scene();
   island.background = new T.Color("#bcdae4");
-  island.fog = new T.FogExp2(0xb2d5dd, 0.000004);
+  const fog = new T.FogExp2(0xbcdae4, 0.000004);
+  island.fog = fog;
   const sun = new T.DirectionalLight(0xfff2d6, 2.6);
   sun.position.set(-4, 4, 2);
   island.add(sun, new T.HemisphereLight(0xeafaff, 0x759680, 1.45));
   const bounds = [-field.halfX, -field.halfZ, field.halfX, field.halfZ] as const;
   const terrain = gridGeometry(field, ...bounds, innerWidth <= 740 ? 48 : 29);
-  const ground = new T.MeshStandardMaterial({ color: 0x60874a });
+  const ground = new T.MeshStandardMaterial({ color: 0x60874a, envMapIntensity: 0 });
   const land = new T.Mesh(terrain, ground);
   island.add(land);
   const water = seaMaterial(field, field.depthTexture(), sun.position);
@@ -66,162 +70,122 @@ export async function engine(
   orbit.cursor.set(0, 0, 0);
   orbit.maxTargetRadius = 14000;
   orbit.zoomToCursor = true;
-  const studio = new T.Scene();
-  studio.background = new T.Color(0xebe8dc);
-  const light = new T.DirectionalLight(0xffefd5, 2.45);
-  light.position.set(-60, 85, 45);
-  light.castShadow = true;
-  light.shadow.mapSize.set(2048, 2048);
-  light.shadow.normalBias = 0.025;
-  light.shadow.bias = -0.00015;
-  const floor = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.ShadowMaterial({ opacity: 0.23 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  studio.add(light, floor, new T.HemisphereLight(0xe0f3ff, 0xcebb9d, 1.1));
+
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  let current: Place | undefined,
-    model: T.Group | undefined,
-    showing = false;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.bias = -0.0001;
+  Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, far: 210 });
+  sun.shadow.camera.updateProjectionMatrix();
+  island.add(sun.target);
+  const locationPin = document.getElementById("locationPin")!;
+  let current: Place | undefined, local: ReturnType<typeof site> | undefined;
   let visible = places,
-    dirty = true,
-    radius = 1,
-    center = new vec();
+    dirty = true;
   const mobile = () => innerWidth <= 740;
   const overview = () => Math.max(33900, 32600 / camera.aspect);
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
-    camera.clearViewOffset();
-    if (showing) {
-      const dx = mobile() ? 0 : Math.min(195, innerWidth * 0.19);
-      camera.setViewOffset(
-        innerWidth,
-        innerHeight,
-        -dx,
-        mobile() ? innerHeight * 0.16 : 0,
-        innerWidth,
-        innerHeight,
-      );
-    }
     camera.updateProjectionMatrix();
     dirty = true;
   }
-  function setPose(target: T.Vector3, offset: T.Vector3) {
+  function pose(target: T.Vector3, offset: T.Vector3) {
     orbit.target.copy(target);
     camera.position.copy(target).add(offset);
     camera.lookAt(target);
     dirty = true;
   }
-  function fit() {
-    resize();
-    const distance =
-      (radius * 1.12) / Math.tan(T.MathUtils.degToRad(21)) / Math.min(1, mobile() ? camera.aspect : 0.96);
-    orbit.minDistance = radius * 0.65;
-    orbit.maxDistance = distance * 2;
-    setPose(center, new vec(0.54, 0.66, 1).setLength(distance));
-    orbit.update();
-  }
-  let flight: undefined | { start: number; from: T.Vector3; offset: T.Vector3; end: T.Vector3 };
-  function reset() {
-    flight = undefined;
-    current = undefined;
-    showing = false;
-    if (model) {
-      studio.remove(model);
-      if (model.userData.generated) model.userData.pad?.dispose();
-      else disposeModel(model);
-      model = undefined;
-    }
-    renderer.shadowMap.enabled = false;
-    camera.near = 10;
-    camera.far = 250000;
-    resize();
-    orbit.enabled = orbit.enablePan = orbit.zoomToCursor = true;
-    orbit.minDistance = 1350;
-    orbit.maxDistance = overview() * 1.45;
-    setPose(new vec(mobile() ? 0 : -1600, 0, -900), new vec(-0.12, 1, 0.96).setLength(overview()));
-    orbit.update();
-    pins.hidden = false;
-  }
-  function disposeModel(group: T.Group) {
-    group.traverse((obj) => {
-      if (!(obj instanceof T.Mesh)) return;
-      obj.geometry.dispose();
-      for (const m of [obj.material].flat()) {
-        for (const t of Object.values(m)) if (t instanceof T.Texture) t.dispose();
-        m.dispose();
-      }
-    });
-  }
-  function display(group: T.Group) {
-    if (model) studio.remove(model);
-    model = group;
-    if (!studio.environment) {
-      const generator = new T.PMREMGenerator(renderer);
-      const room = new RoomEnvironment();
-      studio.environment = generator.fromScene(room).texture;
-      studio.environmentIntensity = 0.48;
-      room.dispose();
-      generator.dispose();
-    }
-    const box = new T.Box3().setFromObject(group);
-    center = box.getCenter(new vec());
-    radius = box.getSize(new vec()).length() / 2;
-    floor.position.y = box.min.y - 0.01;
-    const span = radius * 1.25;
-    light.position.copy(center).add(new vec(-0.7, 1, 0.5).multiplyScalar(span * 3));
-    light.target.position.copy(center);
-    studio.add(light.target);
-    Object.assign(light.shadow.camera, { left: -span, right: span, top: span, bottom: -span, far: span * 7 });
-    light.shadow.camera.updateProjectionMatrix();
-    renderer.shadowMap.enabled = renderer.shadowMap.needsUpdate = true;
-    studio.add(group);
-    showing = true;
-    orbit.enabled = true;
-    orbit.enablePan = orbit.zoomToCursor = false;
-    camera.near = 0.1;
-    camera.far = 5000;
-    fit();
-    if (!reduced)
-      canvas.animate(
-        [
-          { opacity: 0.1, transform: "scale(.84)" },
-          { opacity: 1, transform: "scale(1)" },
-        ],
-        { duration: 550, easing: "ease-out" },
-      );
-  }
-  function enter(p: Place) {
-    const illustration = buildHome(p);
-    illustration.userData.generated = true;
-    display(illustration);
-    if (p.model)
-      import("three/addons/loaders/GLTFLoader.js")
-        .then(async ({ GLTFLoader }) => {
-          const { scene } = await new GLTFLoader().loadAsync(p.model!);
-          if (current !== p || model !== illustration) return disposeModel(scene);
-          scene.traverse((obj) => {
-            if (obj instanceof T.Mesh) obj.castShadow = obj.receiveShadow = true;
-          });
-          illustration.userData.pad?.dispose();
-          display(scene);
-          document.querySelector("#detail p")!.textContent = "Property model · Drag to orbit";
-        })
-        .catch(() => console.warn("Using illustrative model"));
-  }
-  function select(p: Place) {
-    if (current) reset();
-    restoreMap();
-    current = p;
-    pins.hidden = true;
+  type Flight = {
+    start: number;
+    from: T.Vector3;
+    offset: T.Vector3;
+    end: T.Vector3;
+    finish: T.Vector3;
+    returning: boolean;
+  };
+  let flight: Flight | undefined;
+  function fly(end: T.Vector3, finish: T.Vector3, returning = false) {
     orbit.enabled = false;
     flight = {
       start: performance.now(),
       from: orbit.target.clone(),
       offset: camera.position.clone().sub(orbit.target),
-      end: positions.get(p)!,
+      end,
+      finish,
+      returning,
     };
+  }
+  function clearSite() {
+    if (local) {
+      island.remove(local.group);
+      local.dispose();
+      local = undefined;
+    }
+    locationPin.hidden = true;
+    current = undefined;
+    flight = undefined;
+    renderer.shadowMap.enabled = false;
+    orbit.enabled = orbit.enablePan = orbit.zoomToCursor = true;
+    orbit.minDistance = 1350;
+    orbit.maxDistance = overview() * 1.45;
+    pins.hidden = false;
+    land.visible = true;
+    camera.clearViewOffset();
+    sun.target.position.set(0, 0, 0);
+    sun.position.set(-4, 4, 2);
+    dirty = true;
+  }
+  function reset() {
+    resize();
+    const target = new vec(mobile() ? 0 : -1600, 0, -900),
+      offset = new vec(-0.12, 1, 0.96).setLength(overview());
+    if (current) {
+      fly(target, offset, true);
+      return;
+    }
+    clearSite();
+    pose(target, offset);
+    orbit.update();
+  }
+  function closePose(p: Place) {
+    const design = designFor(p.id);
+    const a = design ? design.heading + design.angle : 0;
+    const dist = design
+      ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
+      : 420;
+    const end = positions.get(p)!.clone();
+    end.y += design ? 2.5 : 0;
+    return { end, finish: new vec(Math.sin(a), design ? 0.49 : 1.56, Math.cos(a)).setLength(dist) };
+  }
+  function select(p: Place) {
+    if (current) {
+      clearSite();
+      reset();
+    }
+    restoreMap();
+    current = p;
+    pins.hidden = true;
+    const at = positions.get(p)!;
+    const { end, finish } = closePose(p);
+    if (p.model && !island.environment) {
+      const generator = new T.PMREMGenerator(renderer),
+        room = new RoomEnvironment();
+      island.environment = generator.fromScene(room).texture;
+      island.environmentIntensity = 0.32;
+      generator.dispose();
+      room.dispose();
+    }
+    sun.target.position.copy(at);
+    sun.position.copy(at).add(new vec(-75, 85, 46));
+    local = site(field, terrain, at, p.id, () => (dirty = true));
+    island.add(local.group);
+    orbit.enablePan = orbit.zoomToCursor = false;
+    orbit.minDistance = p.model ? 13 : 165;
+    orbit.maxDistance = overview() * 1.45;
+    fly(end, finish);
   }
   // Replace the overview with local satellite detail after zooming in.
   // Reuse the same geometry so the coast and markers stay registered.
@@ -302,7 +266,15 @@ export async function engine(
     );
   }
   reset();
-  window.addEventListener("resize", () => (showing ? fit() : current ? resize() : reset()));
+  window.addEventListener("resize", () => {
+    if (!current) return reset();
+    resize();
+    if (!flight) {
+      const { end, finish } = closePose(current);
+      pose(end, finish);
+      orbit.update();
+    }
+  });
   let idle: number;
   orbit.addEventListener("change", () => {
     dirty = true;
@@ -314,27 +286,56 @@ export async function engine(
   function frame(now: number) {
     requestAnimationFrame(frame);
     if (flight) {
-      const { start, from, end, offset } = flight;
-      const t = reduced ? 1 : Math.min(1, (now - start) / 1650);
-      const ease = t * t * (3 - 2 * t);
-      setPose(
-        from.clone().lerp(end, 1 - (1 - ease) ** 3),
-        offset.clone().setLength(offset.length() ** (1 - ease) * 140 ** ease),
-      );
+      const { start, from, end, offset, finish, returning } = flight;
+      const t = reduced ? 1 : Math.min(1, (now - start) / (returning ? 1550 : 2550));
+      const f = t * t * (3 - 2 * t);
+      const dir = offset.clone().normalize().lerp(finish.clone().normalize(), f).normalize();
+      const distance = offset.length() ** (1 - f) * finish.length() ** f;
+      pose(from.clone().lerp(end, returning ? f ** 4 : 1 - (1 - f) ** 4), dir.multiplyScalar(distance));
       if (t === 1) {
         flight = undefined;
-        enter(current!);
+        if (returning) clearSite();
+        orbit.enabled = true;
+        orbit.update();
       }
     }
-    if (!dirty && (showing || reduced || orbit.getDistance() > 9000 || now - last < 65)) return;
-    if (!showing && dirty) {
-      // Keep distant water and seabed distinct in the depth buffer.
-      camera.near = Math.max(1, camera.position.distanceTo(orbit.target) * 0.05);
-      camera.updateProjectionMatrix();
-      if (!current) markers();
+    const distance = orbit.getDistance();
+    if (!dirty && (current || reduced || distance > 9000 || now - last < 65)) return;
+    if (current && local) {
+      const close = current.model ? 1 - T.MathUtils.smoothstep(distance, 110, 560) : 0;
+      const dx = mobile() ? 0 : Math.min(195, innerWidth * 0.19);
+      const framing = 1 - T.MathUtils.smoothstep(distance, 450, 1800);
+      camera.setViewOffset(
+        innerWidth,
+        innerHeight,
+        -dx * framing,
+        mobile() ? innerHeight * 0.16 * framing : 0,
+        innerWidth,
+        innerHeight,
+      );
+      fog.density = 0.000004 + close * (mobile() ? 0.0039 : 0.0053);
+      locationPin.hidden = !!current.model || !!flight;
+      if (!locationPin.hidden) {
+        locationPin.style.left = innerWidth / 2 + dx * framing + "px";
+        locationPin.style.top = innerHeight * (mobile() ? 0.5 - 0.16 * framing : 0.5) + "px";
+      }
+      sun.intensity = 2.6 - close * 0.92;
+      // Beyond the fog, skip the entire coarse mesh and its materials.
+      land.visible = !current.model || distance > 145;
+      local.show(distance < 1600);
+      if (current.model && distance < 1600 && !renderer.shadowMap.enabled) {
+        renderer.shadowMap.enabled = renderer.shadowMap.needsUpdate = true;
+      }
+    } else {
+      fog.density = 0.000004;
+      sun.intensity = 2.6;
     }
+    camera.near = Math.max(0.12, distance * 0.017);
+    camera.far = land.visible ? 250000 : 1400;
+    camera.updateProjectionMatrix();
+    if (!current && dirty) markers();
     water.uniforms.uTime.value = now / 1000;
-    renderer.render(showing ? studio : island, camera);
+    renderer.render(island, camera);
     last = now;
     dirty = false;
   }

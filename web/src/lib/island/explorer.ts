@@ -17,7 +17,10 @@ export async function start() {
     el("#status").textContent = message;
     el("#status").hidden = !message;
   };
+  let queue = false,
+    ready = true;
   function close() {
+    if (location.hash) history.replaceState(null, "", location.pathname);
     pending = undefined;
     if (atlas.classList.contains("selected")) map?.reset();
     atlas.classList.remove("selected");
@@ -38,11 +41,17 @@ export async function start() {
     photo(el("#detail img"), p);
     el("#detail small").textContent =
       p.area + " · " + p.kind + (p.bedrooms ? " · " + p.bedrooms + " beds" : "");
-    el("#detail h2").textContent = p.title;
+    el("#detail h2").textContent = p.model || p.title;
+    el("#backQueue").hidden = !queue;
+    history.replaceState(null, "", "#" + encodeURIComponent(p.id));
     el("#detail strong").textContent = p.price;
     el("#detail p").textContent =
       (p.approximate ? "Neighborhood location only. " : "Approximate pin. ") +
-      (map ? "Illustrative 3D model based on listing details." : "");
+      (p.model
+        ? "Exterior study based on listing photos. Dimensions estimated."
+        : p.type === "Villa"
+          ? "Queued for 3D modeling."
+          : "Satellite view.");
     el<HTMLAnchorElement>("#detail a").href = p.href;
     if (map) map.select(p);
     else {
@@ -54,9 +63,9 @@ export async function start() {
   function render() {
     const query = search.value.trim().toLowerCase();
     const matches = subset.filter((p) =>
-      [p.area, p.title, p.type, p.kind].join(" ").toLowerCase().includes(query),
+      [p.area, p.title, p.type, p.kind, p.model].join(" ").toLowerCase().includes(query),
     );
-    el("#results h2").textContent = matches.length + " properties";
+    el("#results h2").textContent = queue ? "3D villas" : matches.length + " properties";
     el("#rows").replaceChildren(
       ...matches.map((p) => {
         const row = document.createElement("button"),
@@ -66,8 +75,8 @@ export async function start() {
         image.loading = "lazy";
         image.alt = "";
         photo(image, p);
-        label.textContent = p.area + " · " + p.price;
-        text.append(label, p.title);
+        label.textContent = (p.model ? "3D · " : "") + p.area + " · " + p.price;
+        text.append(label, p.model || p.title);
         row.append(image, text);
         row.onclick = () => select(p);
         return row;
@@ -75,7 +84,29 @@ export async function start() {
     );
     if (!matches.length) el("#rows").textContent = "Try another name or area.";
   }
-  function list(items: Place[]) {
+  function modelList(done: boolean) {
+    ready = done;
+    el("#ready").setAttribute("aria-pressed", String(done));
+    el("#waiting").setAttribute("aria-pressed", String(!done));
+    list(
+      places
+        .filter((p) => p.type === "Villa" && Boolean(p.model) === done)
+        .sort(
+          (a, b) =>
+            Number(a.approximate) - Number(b.approximate) ||
+            a.area.localeCompare(b.area) ||
+            a.title.localeCompare(b.title),
+        ),
+      true,
+    );
+  }
+  el("#models").onclick = () => modelList(true);
+  el("#ready").onclick = () => modelList(true);
+  el("#waiting").onclick = () => modelList(false);
+  el("#backQueue").onclick = () => modelList(ready);
+  function list(items: Place[], asQueue = false) {
+    queue = asQueue;
+    el("#queue").hidden = !queue;
     close();
     subset = items;
     search.value = "";
@@ -107,6 +138,14 @@ export async function start() {
         if (!panel.hidden) list(filtered);
       }),
   );
+  window.addEventListener("hashchange", () => {
+    const target = places.find((p) => p.id === location.hash.slice(1));
+    if (target) {
+      queue = !!target.model;
+      ready = true;
+      select(target);
+    } else close();
+  });
   count();
   try {
     const { engine } = await import("./engine");
@@ -119,7 +158,11 @@ export async function start() {
     );
     map.filter(filtered);
     status("");
-    if (pending) select(pending);
+    const initial = pending || places.find((p) => p.id === location.hash.slice(1));
+    if (initial) {
+      queue = !!initial.model;
+      select(initial);
+    }
   } catch (error) {
     console.error(error);
     status("3D unavailable · Browse the property list");

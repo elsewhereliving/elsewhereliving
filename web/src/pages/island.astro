@@ -1,5 +1,5 @@
 ---
-import { existsSync } from "node:fs";
+import { designFor } from "../lib/island/catalog";
 import { getListings, getRentals } from "../lib/content";
 import { optImg } from "../lib/img";
 import "../styles/island.css";
@@ -15,16 +15,16 @@ const records = [
     pair?.length === 2 && pair[0] > 9.33 && pair[0] < 9.64 && pair[1] > 99.86 && pair[1] < 100.14
       ? pair
       : null;
-  const model = `/assets/listings/${p.id}/model.glb`;
+  const model = designFor(p.id)?.name ?? null;
   return {
     id: p.id,
     title: p.title,
     area: p.location.split(" ·")[0],
     coords,
     type: sale ? p.type : "Villa",
-    beds: p.beds,
+
     bedrooms: p.bedsLabel || p.beds,
-    plot: sale ? p.plot : null,
+
     kind: sale ? "Buy" : "Stay",
     price: sale
       ? p.price
@@ -34,7 +34,7 @@ const records = [
     href: `/${sale ? "property" : "rentals"}/${p.id}/`,
     photo: optImg(p.image, "small"),
     original: p.image,
-    model: existsSync("public" + model) ? model : null,
+    model,
   };
 });
 // Missing coordinates share the nearest published pin to their neighborhood centroid.
@@ -64,6 +64,7 @@ const places = records.map((p) => {
     <main id="atlas" data-places={JSON.stringify(places)}>
       <canvas aria-label="3D map of Koh Samui"></canvas>
       <div id="pins"></div>
+      <div id="locationPin" hidden aria-hidden="true"></div>
       <header>
         <a href="/">
           <img width="134" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" />
@@ -82,6 +83,7 @@ const places = records.map((p) => {
         <h1>
           Koh <i>Samui</i>
         </h1>
+        <button id="models">Explore 3D villas &nbsp; ↗</button>
         <span id="count"></span> · Drag to orbit, scroll or pinch to zoom
       </section>
       <div id="status" role="status">
@@ -102,6 +104,14 @@ const places = records.map((p) => {
         </button>
         <section id="results">
           <h2></h2>
+          <div id="queue" hidden>
+            <button id="ready" aria-pressed="true">
+              Modeled · {places.filter((p) => p.model).length}
+            </button>
+            <button id="waiting" aria-pressed="false">
+              Queued · {places.filter((p) => p.type === "Villa" && !p.model).length}
+            </button>
+          </div>
           <input type="search" placeholder="Search by area or property" aria-label="Search properties" />
           <div id="rows"></div>
         </section>
@@ -112,7 +122,10 @@ const places = records.map((p) => {
             <h2></h2>
             <strong></strong>
             <p></p>
-            <a>View listing &nbsp; ↗</a>
+            <a>View listing &nbsp; ↗</a>{" "}
+            <button id="backQueue" hidden>
+              Villa queue
+            </button>
           </div>
         </section>
       </aside>

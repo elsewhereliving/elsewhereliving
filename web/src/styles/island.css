@@ -251,8 +251,7 @@ input {
   background: var(--ink);
   color: white;
 }
-#atlas:has(aside:not([hidden])) #intro,
-.selected footer {
+#atlas:has(aside:not([hidden])) #intro {
   display: none;
 }
 .selected #controls {
@@ -323,12 +322,6 @@ input {
 [hidden] {
   display: none !important;
 }
-.selected {
-  background: #ebe8dc;
-}
-.selected header img {
-  filter: brightness(0.18);
-}
 .selected #status {
   display: none;
 }
@@ -342,4 +335,59 @@ input {
   #intro {
     padding: 25px 8px 90px var(--gap);
   }
+}
+
+#models {
+  display: block;
+  pointer-events: auto;
+  background: var(--lemon);
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+#queue {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 12px;
+}
+#queue button,
+#backQueue {
+  padding: 0 12px;
+  font-size: 13px;
+  min-height: 37px;
+}
+#backQueue {
+  color: var(--ink);
+  background: transparent;
+  text-decoration: underline;
+}
+.selected header img {
+  filter: drop-shadow(0 1px 5px #1239);
+}
+@media (max-width: 740px) {
+  #models {
+    min-height: 36px;
+    margin: 0 0 5px;
+  }
+  #intro {
+    padding-bottom: 78px;
+  }
+  #detail a,
+  #backQueue {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+
+#locationPin {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lemon);
+  border: 3px solid white;
+  box-shadow:
+    0 0 0 18px #faf3a433,
+    0 2px 9px #001e2b66;
 }

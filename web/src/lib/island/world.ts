@@ -168,6 +168,7 @@ export function gridGeometry(
   g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
   g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.userData.grid = { nx, nz };
   g.computeBoundingSphere();
   return g;
 }
