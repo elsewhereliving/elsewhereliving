@@ -1,21 +1,36 @@
 ---
-import { designFor } from "../lib/island/catalog";
-import { getListings, getRentals } from "../lib/content";
-import { optImg } from "../lib/img";
-import "../styles/island.css";
+import { designFor } from "../../lib/island/catalog";
+import { getListings, getRentals } from "../../lib/content";
+import { optImg } from "../../lib/img";
+import "../../styles/island.css";
 
+import destinations from "../../data/destinations.json";
+export function getStaticPaths() {
+  return destinations.map((place) => ({
+    params: { destination: place.id === "samui" ? undefined : place.id },
+    props: { place },
+  }));
+}
+const { place } = Astro.props;
+const { bbox, name, id, country } = place;
+const city = id === "bangkok" || id === "dubai";
 const tokens = "/_ds/design-system-abef38a9-b4ec-454e-999b-5c22fa6c925a/tokens";
 const records = [
-  ...(await getListings()).filter((p) => p.market === "Koh Samui"),
-  ...(await getRentals()).filter((p) => p.location.includes("Koh Samui")),
+  ...(await getListings()).filter((p) => p.market === name),
+  ...(await getRentals()).filter((p) => p.location.includes(name)),
 ].map((p) => {
   const sale = "price" in p;
   const pair = p.mapQuery?.split(",").map(Number);
   const coords =
-    pair?.length === 2 && pair[0] > 9.33 && pair[0] < 9.64 && pair[1] > 99.86 && pair[1] < 100.14
+    pair?.length === 2 &&
+    pair[0] > bbox.south &&
+    pair[0] < bbox.north &&
+    pair[1] > bbox.west &&
+    pair[1] < bbox.east
       ? pair
       : null;
-  const model = designFor(p.id)?.name ?? null;
+  const design = designFor(p.id);
+  const model = design ? design.name || p.title : null;
   return {
     id: p.id,
     title: p.title,
@@ -42,7 +57,12 @@ const places = records.map((p) => {
   if (p.coords) return { ...p, approximate: false };
   const nearby = records.filter((q) => q.area === p.area && q.coords).map((q) => q.coords!);
   if (!nearby.length)
-    return { ...p, approximate: true, coords: [9.51, 100], area: p.area + " (island only)" };
+    return {
+      ...p,
+      approximate: true,
+      coords: [(bbox.north + bbox.south) / 2, (bbox.east + bbox.west) / 2],
+      area: p.area + " (region only)",
+    };
   const mean = [0, 1].map((i) => nearby.reduce((s, c) => s + c[i], 0) / nearby.length);
   const distance = (c: number[]) => Math.hypot(c[0] - mean[0], c[1] - mean[1]);
   return { ...p, approximate: true, coords: nearby.sort((a, b) => distance(a) - distance(b))[0] };
@@ -56,41 +76,53 @@ const places = records.map((p) => {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Koh Samui in 3D · Elsewhere Living</title>
+    <title>{name} in 3D · Elsewhere Living</title>
     <link rel="stylesheet" href={tokens + "/fonts.css"} />
     <link rel="stylesheet" href={tokens + "/typography.css"} />
   </head>
   <body>
-    <main id="atlas" data-places={JSON.stringify(places)}>
-      <canvas aria-label="3D map of Koh Samui"></canvas>
+    <main id="atlas" data-region={id} data-places={JSON.stringify(places)}>
+      <canvas aria-label={`3D map of ${name}`}></canvas>
       <div id="pins"></div>
       <div id="locationPin" hidden aria-hidden="true"></div>
       <header>
-        <a href="/">
+        <a href="/#destinations">
           <img width="134" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" />
         </a>
         <div id="tools">
           <div id="filters">
-            {["All", "Buy", "Stay"].map((s, i) => (
-              <button aria-pressed={i === 0 ? "true" : "false"}>{s}</button>
-            ))}
+            {["All", "Buy", "Stay"]
+              .filter((kind) => kind === "All" || places.some((p) => p.kind === kind))
+              .map((s, i) => (
+                <button aria-pressed={i === 0 ? "true" : "false"}>{s}</button>
+              ))}
           </div>
           <button id="browse">☰ &nbsp; List</button>
         </div>
       </header>
       <section id="intro">
-        <small>Thailand &nbsp; / &nbsp; Island explorer</small>
+        <small>
+          {country} &nbsp; / &nbsp; {city ? "City" : "Island"} explorer
+        </small>
         <h1>
-          Koh <i>Samui</i>
+          {id === "samui" ? (
+            <>
+              Koh <i>Samui</i>
+            </>
+          ) : (
+            name
+          )}
         </h1>
-        <button id="models">Explore 3D villas &nbsp; ↗</button>
+        <button id="models">
+          {places.some((p) => p.model) ? "Explore 3D homes" : "Explore stays"} &nbsp; ↗
+        </button>
         <span id="count"></span> · Drag to orbit, scroll or pinch to zoom
       </section>
       <div id="status" role="status">
-        Building the island…
+        Loading {name}…
       </div>
       <div id="controls">
-        <button id="home">↖ &nbsp; Island view</button>
+        <button id="home">↖ &nbsp; {city ? "City" : "Island"} view</button>
         <button id="plus" aria-label="Zoom in">
           +
         </button>
@@ -105,12 +137,9 @@ const places = records.map((p) => {
         <section id="results">
           <h2></h2>
           <div id="queue" hidden>
-            <button id="ready" aria-pressed="true">
-              Modeled · {places.filter((p) => p.model).length}
-            </button>
-            <button id="waiting" aria-pressed="false">
-              Queued · {places.filter((p) => p.type === "Villa" && !p.model).length}
-            </button>
+            <button id="ready">Villas</button>
+            <button id="condos">Condos</button>
+            <button id="waiting">Queued</button>
           </div>
           <input type="search" placeholder="Search by area or property" aria-label="Search properties" />
           <div id="rows"></div>
@@ -124,7 +153,7 @@ const places = records.map((p) => {
             <p></p>
             <a>View listing &nbsp; ↗</a>{" "}
             <button id="backQueue" hidden>
-              Villa queue
+              3D homes
             </button>
           </div>
         </section>
@@ -137,7 +166,7 @@ const places = records.map((p) => {
       </footer>
     </main>
     <script>
-      import { start } from "../lib/island/explorer";
+      import { start } from "../../lib/island/explorer";
       start();
     </script>
   </body>

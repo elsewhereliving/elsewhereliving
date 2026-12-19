@@ -104,7 +104,47 @@ export const designs = {
     pitch: 0.63,
   },
 } as const;
-type Design = (typeof designs)[keyof typeof designs] & { pad?: number; target?: number; pitch?: number };
+import { plans, plot } from "./plans";
+import { buildings, campus } from "./buildings";
+type Design = {
+  name: string;
+  build: (typeof designs)[keyof typeof designs]["build"] | "plan" | "development";
+  heading: number;
+  span: number;
+  angle: number;
+  pad?: number;
+  pitch?: number;
+  target?: number;
+};
 export function designFor(id: string): Design | undefined {
-  return Object.hasOwn(designs, id) ? designs[id as keyof typeof designs] : undefined;
+  if (Object.hasOwn(designs, id)) return designs[id as keyof typeof designs];
+  if (Object.hasOwn(plans, id)) {
+    const p = plans[id],
+      { totalWidth: w, totalDepth: d, height, left, right } = plot(p);
+    return {
+      name: "",
+      build: "plan",
+      heading: p.heading,
+      span: Math.max(w * 1.06, d, height * 1.35, 16),
+      pad: Math.hypot(w, d) / 2 + 1,
+      target: height * 0.43,
+      angle: left >= right ? 0.42 : -0.42,
+      pitch: 0.62,
+    };
+  }
+  if (Object.hasOwn(buildings, id)) {
+    const b = buildings[id],
+      [w, d] = campus(b),
+      height = b.floors * (b.floors > 14 ? 4 : 3.35);
+    return {
+      name: "",
+      build: "development",
+      heading: b.heading,
+      span: Math.max(w * 1.08, d, height * 1.1),
+      pad: Math.hypot(w, d) / 2 + 1,
+      target: height * 0.47,
+      angle: 0.34,
+      pitch: b.floors > 14 ? 0.34 : 0.78,
+    };
+  }
 }

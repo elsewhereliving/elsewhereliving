@@ -415,3 +415,21 @@ export function spa(g: Group) {
   skyGarden(g, -12.47, 6.38, 9.34, 10.74);
   deck(g, -12.03, level, -0.87, 2.2, 4.84);
 }
+export {
+  room,
+  guard,
+  shade,
+  table,
+  lounge,
+  sunbeds,
+  border,
+  deck,
+  palmPot,
+  parasol,
+  walnut,
+  sand,
+  slate,
+  grass,
+  straw,
+  cedar,
+};

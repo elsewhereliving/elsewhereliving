@@ -1,3 +1,7 @@
+import { plans } from "./plans";
+import { buildings } from "./buildings";
+import { buildPlan } from "./residences";
+import { development } from "./condos";
 import * as T from "three";
 import { designFor } from "./catalog";
 
@@ -188,12 +192,36 @@ export function buildHome(id: string) {
   if (!design) return;
   const group = new T.Group();
   group.name = id;
-  builders[design.build](group);
+  if (design.build === "plan") buildPlan(group, plans[id]);
+  else if (design.build === "development") development(group, buildings[id]);
+  else builders[design.build](group);
+  // Bake repeated facade and garden parts in local coordinates before site placement.
+  group.updateMatrixWorld(true);
+  for (const geometry of [cube, sphere]) {
+    const batches = new Map<T.Material, T.Mesh[]>();
+    group.traverse((obj) => {
+      if (!(obj instanceof T.Mesh) || obj.geometry !== geometry || obj.material.transparent) return;
+      if (!batches.has(obj.material)) batches.set(obj.material, []);
+      batches.get(obj.material)!.push(obj);
+    });
+    for (const [material, items] of batches) {
+      if (items.length < 3) continue;
+      const batch = new T.InstancedMesh(geometry, material, items.length);
+      items.forEach((item, i) => {
+        batch.setMatrixAt(i, item.matrixWorld);
+        item.removeFromParent();
+      });
+      batch.castShadow = items[0].castShadow;
+      batch.receiveShadow = items[0].receiveShadow;
+      group.add(batch);
+    }
+  }
   group.rotation.y = design.heading;
   return group;
 }
 export function disposeHome(group: T.Group) {
   group.traverse((obj) => {
+    if (obj instanceof T.InstancedMesh) obj.dispose();
     if (obj instanceof T.Mesh && obj.geometry !== cube && obj.geometry !== sphere) obj.geometry.dispose();
   });
 }

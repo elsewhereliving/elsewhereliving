@@ -53,7 +53,7 @@ export function site(
     }
     index.needsUpdate = true;
   }
-  const geo = gridGeometry(field, ...bounds, sx / 8);
+  const geo = gridGeometry(field, ...bounds, sx / Math.max(8, Math.ceil(sx / 3.5)));
   const pos = geo.getAttribute("position");
   const colour = new T.Color(),
     colours = [];
@@ -84,7 +84,10 @@ export function site(
     );
     const t = house ? T.MathUtils.smoothstep(Math.hypot(dx, dz), pad + 1, pad + 26) : 1;
     colour.set(0x587440).lerp(new T.Color(0xffffff), t);
-    if (house) colour.multiplyScalar(1 - (1 - t) * (0.17 + 0.18 * Math.sin(dx * 37 + dz * 71)));
+    if (house)
+      colour.multiplyScalar(
+        1 - (1 - t) * (0.17 + 0.18 * Math.sin(dx * 37 + dz * 71) * Math.cos(dx * 13 - dz * 19)),
+      );
     colours.push(colour.r, colour.g, colour.b);
   }
   geo.setAttribute("color", new T.Float32BufferAttribute(colours, 3));

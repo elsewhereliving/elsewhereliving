@@ -1,0 +1,17 @@
+{
+  "zoom": 12,
+  "px0": 684428,
+  "py0": 447948,
+  "width": 1312,
+  "height": 1192,
+  "unit": "decimetre",
+  "min": -188,
+  "max": 195,
+  "bbox": {
+    "west": 54.98,
+    "east": 55.43,
+    "south": 24.97,
+    "north": 25.34
+  },
+  "source": "AWS Terrain Tiles (Terrarium): SRTM, GEBCO, ETOPO1 — see registry.opendata.aws/terrain-tiles"
+}

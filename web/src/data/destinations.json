@@ -1,0 +1,110 @@
+[
+  {
+    "id": "samui",
+    "name": "Koh Samui",
+    "country": "Thailand",
+    "zoom": 13,
+    "bbox": {
+      "west": 99.86,
+      "east": 100.14,
+      "south": 9.33,
+      "north": 9.64
+    },
+    "preview": [
+      100,
+      9.508,
+      0.253,
+      11
+    ]
+  },
+  {
+    "id": "phuket",
+    "name": "Phuket",
+    "country": "Thailand",
+    "zoom": 12,
+    "bbox": {
+      "west": 98.16,
+      "east": 98.56,
+      "south": 7.69,
+      "north": 8.33
+    },
+    "preview": [
+      98.367,
+      7.993,
+      0.538,
+      10
+    ]
+  },
+  {
+    "id": "bangkok",
+    "name": "Bangkok",
+    "country": "Thailand",
+    "zoom": 13,
+    "bbox": {
+      "west": 100.43,
+      "east": 100.67,
+      "south": 13.64,
+      "north": 13.83
+    },
+    "preview": [
+      100.528,
+      13.73,
+      0.126,
+      12
+    ]
+  },
+  {
+    "id": "bali",
+    "name": "Bali",
+    "country": "Indonesia",
+    "zoom": 10,
+    "bbox": {
+      "west": 114.32,
+      "east": 115.78,
+      "south": -8.94,
+      "north": -8
+    },
+    "preview": [
+      115.07,
+      -8.425,
+      1.417,
+      9
+    ]
+  },
+  {
+    "id": "lombok",
+    "name": "Lombok",
+    "country": "Indonesia",
+    "zoom": 11,
+    "bbox": {
+      "west": 115.79,
+      "east": 116.84,
+      "south": -9.02,
+      "north": -8.14
+    },
+    "preview": [
+      116.32,
+      -8.56,
+      0.987,
+      9
+    ]
+  },
+  {
+    "id": "dubai",
+    "name": "Dubai",
+    "country": "UAE",
+    "zoom": 12,
+    "bbox": {
+      "west": 54.98,
+      "east": 55.43,
+      "south": 24.97,
+      "north": 25.34
+    },
+    "preview": [
+      55.179,
+      25.143,
+      0.318,
+      11
+    ]
+  }
+]

@@ -32,23 +32,28 @@ export async function engine(
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const region = canvas.closest<HTMLElement>("#atlas")!.dataset.region!;
+  const city = region === "bangkok" || region === "dubai";
   const [meta, data] = await Promise.all(
     ["json", "bin"].map(async (ext) => {
-      const response = await fetch("/island/samui-height." + ext);
+      const response = await fetch("/island/" + region + "-height." + ext);
       if (!response.ok) throw Error("Missing elevation data");
       return ext === "json" ? response.json() : response.arrayBuffer();
     }),
   );
   const field = new HeightField(meta, new Int16Array(data));
+  const scale = Math.max(field.halfX, field.halfZ) / 17250;
+  const haze = 0.000004 / Math.max(1, scale);
+  const farPlane = Math.max(250000, field.halfX * 17);
   const island = new T.Scene();
   island.background = new T.Color("#bcdae4");
-  const fog = new T.FogExp2(0xbcdae4, 0.000004);
+  const fog = new T.FogExp2(0xbcdae4, haze);
   island.fog = fog;
   const sun = new T.DirectionalLight(0xfff2d6, 2.6);
   sun.position.set(-4, 4, 2);
   island.add(sun, new T.HemisphereLight(0xeafaff, 0x759680, 1.45));
   const bounds = [-field.halfX, -field.halfZ, field.halfX, field.halfZ] as const;
-  const terrain = gridGeometry(field, ...bounds, innerWidth <= 740 ? 48 : 29);
+  const terrain = gridGeometry(field, ...bounds, (innerWidth <= 740 ? 48 : 29) * scale);
   const ground = new T.MeshStandardMaterial({ color: 0x60874a, envMapIntensity: 0 });
   const land = new T.Mesh(terrain, ground);
   island.add(land);
@@ -56,6 +61,7 @@ export async function engine(
   const ocean = new T.Mesh(new T.PlaneGeometry(400000, 400000), water);
   ocean.rotation.x = -Math.PI / 2;
   ocean.position.y = 0.35;
+  ocean.visible = !city;
   island.add(ocean);
   const positions = new Map(
     places.map((p) => {
@@ -68,7 +74,7 @@ export async function engine(
   orbit.screenSpacePanning = false;
   orbit.maxPolarAngle = 1.28;
   orbit.cursor.set(0, 0, 0);
-  orbit.maxTargetRadius = 14000;
+  orbit.maxTargetRadius = Math.hypot(field.halfX, field.halfZ);
   orbit.zoomToCursor = true;
 
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -85,7 +91,14 @@ export async function engine(
   let visible = places,
     dirty = true;
   const mobile = () => innerWidth <= 740;
-  const overview = () => Math.max(33900, 32600 / camera.aspect);
+  const overview = () => {
+    if (region === "samui") return Math.max(33900, 32600 / camera.aspect);
+    if (city)
+      return region === "dubai"
+        ? Math.max(23700, 24000 / camera.aspect)
+        : Math.max(11500, 9600 / camera.aspect);
+    return Math.max(field.halfZ * 2.42, (field.halfX * 2.82) / camera.aspect);
+  };
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
@@ -144,8 +157,11 @@ export async function engine(
   }
   function reset() {
     resize();
-    const target = new vec(mobile() ? 0 : -1600, 0, -900),
-      offset = new vec(-0.12, 1, 0.96).setLength(overview());
+    const target =
+        region === "samui"
+          ? new vec(mobile() ? 0 : -1600, 0, -900)
+          : new vec(0, 0, region === "phuket" ? 2400 : 0),
+      offset = new vec(-0.12, 1, city ? 0.53 : 0.96).setLength(overview());
     if (current) {
       fly(target, offset, true);
       return;
@@ -196,12 +212,21 @@ export async function engine(
       generator.dispose();
       room.dispose();
     }
-    sun.target.position.copy(at);
-    sun.position.copy(at).add(new vec(-75, 85, 46));
+    const radius = Math.max(32, designFor(p.id)?.span ?? 32);
+    Object.assign(sun.shadow.camera, {
+      left: -radius,
+      right: radius,
+      top: radius,
+      bottom: -radius,
+      far: radius * 7,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.target.position.copy(closePose(p).end);
+    sun.position.copy(sun.target.position).add(new vec(-75, 85, 46).multiplyScalar(radius / 32));
     local = site(field, terrain, at, p.id, () => (dirty = true));
     island.add(local.group);
     orbit.enablePan = orbit.zoomToCursor = false;
-    orbit.minDistance = p.model ? 13 : 165;
+    orbit.minDistance = p.model ? Math.max(10, (designFor(p.id)?.span ?? 30) * 0.4) : 165;
     orbit.maxDistance = overview() * 1.45;
   }
   // Replace the overview with local satellite detail after zooming in.
@@ -345,7 +370,8 @@ export async function engine(
         innerWidth,
         innerHeight,
       );
-      fog.density = 0.000004 + close * (mobile() ? 0.0039 : 0.0053);
+      fog.density =
+        haze + close * (mobile() ? 0.0039 : 0.0053) * Math.min(1, 38 / (designFor(current.id)?.span ?? 38));
       locationPin.hidden = !!current.model || !!flight;
       if (!locationPin.hidden) {
         locationPin.style.left = innerWidth / 2 + dx * framing + "px";
@@ -359,11 +385,11 @@ export async function engine(
         renderer.shadowMap.enabled = renderer.shadowMap.needsUpdate = true;
       }
     } else {
-      fog.density = 0.000004;
+      fog.density = haze;
       sun.intensity = 2.6;
     }
     camera.near = Math.max(0.12, distance * 0.017);
-    camera.far = land.visible ? 250000 : 1400;
+    camera.far = land.visible ? farPlane : 1400;
     camera.updateProjectionMatrix();
     if (!current && dirty) markers();
     water.uniforms.uTime.value = now / 1000;
@@ -373,8 +399,8 @@ export async function engine(
   }
   requestAnimationFrame(frame);
   async function loadMap() {
-    for (const zoom of [13, 14]) {
-      if (zoom === 14 && (mobile() || renderer.capabilities.maxTextureSize < 4096)) break;
+    for (const zoom of [meta.zoom - 1, meta.zoom, meta.zoom + 1]) {
+      if (zoom > meta.zoom && (mobile() || renderer.capabilities.maxTextureSize < 4096)) break;
       try {
         const { texture } = await imageryTexture(field, ...bounds, zoom, 4);
         restoreMap();

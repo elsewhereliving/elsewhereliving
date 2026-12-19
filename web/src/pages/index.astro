@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Label from "../components/Label.astro";
 import Button from "../components/Button.astro";
 import Icon from "../components/Icon.astro";
 import SectionHead from "../components/SectionHead.astro";
@@ -8,10 +7,11 @@ import PropertyCard from "../components/PropertyCard.astro";
 import TestimonialCarousel from "../components/react/TestimonialCarousel.tsx";
 import { getListings, getFeaturedListings, getHomeFeaturedCount, getSiteContent } from "../lib/content";
 import { optImg, optImgSrcset, CARD_SIZES } from "../lib/img";
-import { saleMarketHref, rentMarketHref } from "../lib/seo";
+import DestinationRail from "../components/DestinationRail.astro";
+import { rentMarketHref } from "../lib/seo";
 
 const all = await getListings();
-const { markets, pillars, testimonials } = getSiteContent();
+const { pillars, testimonials } = getSiteContent();
 
 // Featured row is chosen in /admin (the Studio's Featured tab): how many to show
 // (home.json count) + which listings, in order. Falls back to the newest.
@@ -37,18 +37,19 @@ const SECTION = "clamp(72px, 10vw, 130px) clamp(20px, 4vw, 56px)";
     <img class="ew-kenburns" src={optImg("/assets/imagery/hero-wave-grain.jpg", "main")} srcset={optImgSrcset("/assets/imagery/hero-wave-grain.jpg")} sizes="100vw" fetchpriority="high" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0;" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/assets/imagery/hero-wave-grain.jpg'" />
     <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,12,16,0.55) 0%, rgba(10,12,16,0) 22%, rgba(10,12,16,0) 45%, rgba(10,12,16,0.5) 100%); z-index:1;"></div>
     <div class="ew-hero-inner" style="position:relative; z-index:2; width:100%; max-width:1320px; margin:0 auto; padding:0 clamp(20px,4vw,56px) clamp(56px,8vh,104px);">
-      <h1 class="reveal is-in" style="display:flex; flex-wrap:wrap; column-gap:1.4em; margin:0 0 22px; font-family:var(--font-sans); font-weight:400; font-size:12px; line-height:1.6; letter-spacing:0.2em; text-transform:uppercase; color:var(--butter);"><span>Villas &amp; homes for sale &amp; rent</span> <span>Koh Samui · Phuket · Bali</span></h1>
-      <p style="margin:0; max-width:1000px; color:var(--white); font-family:var(--font-serif); font-weight:300; font-size:clamp(2.7rem,6.4vw,6rem); line-height:0.98; letter-spacing:-0.02em;">Your next chapter<br />begins <span style="font-style:italic; font-weight:200;">elsewhere</span>.</p>
+      <h1 style="margin:0; max-width:1000px; color:var(--white); font-family:var(--font-serif); font-weight:300; font-size:clamp(2.7rem,6.4vw,6rem); line-height:0.98; letter-spacing:-0.02em;">Your next chapter<br />begins <span style="font-style:italic; font-weight:200;">elsewhere</span>.</h1>
       <p style="margin:28px 0 0; max-width:560px; color:rgba(255,255,255,0.84); font-family:var(--font-sans); font-weight:300; font-size:18px; line-height:1.65;">A boutique agency across Koh Samui, Phuket, Bangkok, Bali, Lombok and Dubai. Buy a villa, condo or plot, invest in an off-plan project, rent a home for a stay, or have us design and build your own.</p>
       <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:38px;">
         <Button href="/properties/" variant="accent" size="lg" shape="pill" class="ew-cta-browse">Properties for sale</Button>
         <Button href="/rentals/" variant="outline-light" size="lg" shape="pill" class="ew-cta-stay">Book a stay</Button>
-        <Button href="/island/" variant="outline-light" size="lg" shape="pill">Explore Samui in 3D</Button>
+        <Button href="#destinations" variant="outline-light" size="lg" shape="pill">Explore in 3D</Button>
       </div>
       <a href="https://www.instagram.com/sofia.elsewhere/" target="_blank" rel="noopener" class="reveal is-in ew-hero-proof" style="display:inline-block; margin-top:26px; font-family:var(--font-sans); font-weight:300; font-size:13px; letter-spacing:0.02em;">20M+ views across all social media channels · Trusted by 40K+ followers · <span style="text-decoration:underline; text-underline-offset:3px;">@sofia.elsewhere</span></a>
     </div>
     <div class="ew-scroll-hint" style="position:absolute; right:clamp(20px,4vw,56px); bottom:clamp(56px,8vh,104px); z-index:2; display:flex; align-items:center; gap:12px; color:rgba(255,255,255,0.7); font-family:var(--font-sans); font-size:10.5px; letter-spacing:0.22em; text-transform:uppercase; writing-mode:vertical-rl;">Scroll<span style="width:1px; height:44px; background:rgba(255,255,255,0.5);"></span></div>
   </section>
+
+  <DestinationRail />
 
   <!-- Featured listings -->
   <section style={`background:var(--paper); padding:${SECTION};`}>
@@ -59,28 +60,6 @@ const SECTION = "clamp(72px, 10vw, 130px) clamp(20px, 4vw, 56px)";
       </div>
       <div class="reveal" data-grid="3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:26px;">
         {featured.map((item) => <PropertyCard item={item} />)}
-      </div>
-    </div>
-  </section>
-
-  <!-- Destinations -->
-  <section style={`background:var(--navy); color:var(--white); padding:${SECTION};`}>
-    <div style="max-width:1320px; margin:0 auto;">
-      <div class="reveal" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:54px;">
-        <SectionHead onDark eyebrow="Where we sell" title="The most sought-after places to own." max={620} />
-        <p style="margin:0; max-width:320px; font-family:var(--font-sans); font-weight:300; font-size:15px; line-height:1.7; color:var(--text-on-dark-mut);">We specialise deeply in five markets — enough to know every street, not so many that we lose the thread.</p>
-      </div>
-      <div class="reveal" style="border-top:1px solid var(--border-on-dark);">
-        {markets.map((m, i) => (
-          <a href={saleMarketHref(m.name)} class="ew-dest-row" style="width:100%; text-align:left; border-bottom:1px solid var(--border-on-dark); color:var(--white); padding:26px 6px; display:grid; grid-template-columns:auto 1fr auto; gap:24px; align-items:center;">
-            <span style="font-family:var(--font-sans); font-size:12px; letter-spacing:0.16em; color:var(--navy-60);">0{i + 1}</span>
-            <span style="display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px;">
-              <span style="font-family:var(--font-serif); font-weight:300; font-size:clamp(1.7rem,3.4vw,2.7rem); letter-spacing:-0.01em;">{m.name}</span>
-              <span style="font-family:var(--font-sans); font-size:12.5px; letter-spacing:0.06em; color:var(--text-on-dark-mut);">{m.country} — {m.note}</span>
-            </span>
-            <span class="ew-dest-arrow" style="font-size:22px; opacity:0.6;">→</span>
-          </a>
-        ))}
       </div>
     </div>
   </section>

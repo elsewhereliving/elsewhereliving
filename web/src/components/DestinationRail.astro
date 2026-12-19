@@ -1,0 +1,253 @@
+---
+import destinations from "../data/destinations.json";
+
+import { saleMarketHref, rentMarketHref } from "../lib/seo";
+import SectionHead from "./SectionHead.astro";
+---
+
+<section id="destinations" aria-label="Explore destinations in 3D">
+  <div class="dest-shell">
+    <div class="dest-head">
+      <SectionHead onDark eyebrow="The destination guide" title="Explore in 3D." />
+      <div class="actions">
+        <button aria-label="Previous destinations" aria-controls="dest-cards">
+          ←
+        </button>
+        <button aria-label="Next destinations" aria-controls="dest-cards">
+          →
+        </button>
+      </div>
+    </div>
+    <div id="dest-cards">
+      {destinations.map((d) => (
+        <article>
+          <a
+            class="photo"
+            href={d.id === "samui" ? "/island/" : `/island/${d.id}/`}
+            aria-label={`Explore ${d.name} in 3D`}
+          >
+            <div class="map" data-preview={JSON.stringify(d.preview)}>
+              <img src={`/island/${d.id}-map.webp`} width="640" height="640" alt="" loading="lazy" />
+            </div>
+            <span class="enter">↗</span>
+            <span class="name">
+              <small>{d.country}</small>
+              {d.name}
+            </span>
+          </a>
+          <a class="list" href={d.id === "lombok" ? rentMarketHref(d.name) : saleMarketHref(d.name)}>
+            {d.id === "lombok" ? "View stays" : "View properties for sale"} &nbsp;→
+          </a>
+        </article>
+      ))}
+    </div>
+    <div class="credit">
+      Terrain · AWS Terrain Tiles &nbsp; / &nbsp; Imagery · Esri, Maxar, Earthstar Geographics
+    </div>
+  </div>
+</section>
+<style>
+  #destinations {
+    background: var(--navy);
+    color: white;
+    padding: clamp(54px, 6vw, 92px) clamp(20px, 4vw, 56px);
+    scroll-margin-top: 65px;
+  }
+  .dest-shell {
+    max-width: 1320px;
+    margin: auto;
+  }
+  .dest-head,
+  .actions {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dest-head {
+    margin-bottom: 32px;
+  }
+  button,
+  .enter {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font: 22px var(--font-sans);
+  }
+  button {
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    border: 1px solid #ffffff70;
+  }
+  button:disabled {
+    opacity: 0.34;
+    cursor: default;
+  }
+  button:enabled:hover,
+  .photo:hover .enter {
+    background: var(--butter);
+    color: var(--navy);
+  }
+  #dest-cards {
+    display: flex;
+    gap: clamp(12px, 1.5vw, 24px);
+    scroll-snap-type: x mandatory;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #dest-cards::-webkit-scrollbar {
+    display: none;
+  }
+  article {
+    flex: 0 0 clamp(260px, 24vw, 344px);
+    scroll-snap-align: start;
+  }
+  .photo {
+    display: block;
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--charcoal);
+  }
+  .photo:focus-visible {
+    outline-offset: -3px;
+    outline: 3px solid var(--butter);
+  }
+  .map,
+  img,
+  .photo:after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .map :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.84;
+    filter: saturate(1.25) contrast(1.1);
+  }
+  .photo:after {
+    content: "";
+    background: linear-gradient(transparent 32%, rgba(3, 16, 25, 0.76));
+  }
+  .credit {
+    margin-top: 20px;
+    font-size: 10px;
+    color: #fff9;
+  }
+  .map {
+    transition: transform 0.7s;
+  }
+  .photo:hover .map {
+    transform: scale(1.045);
+  }
+  .enter,
+  .name {
+    position: absolute;
+    z-index: 1;
+  }
+  .enter {
+    right: 16px;
+    top: 16px;
+    background: #12243480;
+    color: white;
+    border: 1px solid #fff7;
+  }
+  .name {
+    left: 8%;
+    bottom: 8%;
+    font: 300 clamp(32px, 3vw, 44px)/1 var(--font-serif);
+    color: white;
+  }
+  small {
+    display: block;
+    font: 11px var(--font-sans);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: var(--butter);
+  }
+  .list {
+    display: inline-block;
+    padding: 16px 0 4px;
+    font-size: 13px;
+    color: #fffc;
+  }
+  .list:hover {
+    color: var(--butter);
+  }
+  @media (max-width: 650px) {
+    article {
+      flex-basis: 77%;
+    }
+    button {
+      width: 38px;
+      height: 38px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map {
+      transition: none;
+    }
+  }
+</style>
+<script>
+  const tiles = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        tiles.unobserve(target);
+        const [lon, lat, degrees, zoom] = JSON.parse(target.getAttribute("data-preview")!);
+        const scale = (256 * 2 ** zoom) / 360,
+          span = degrees * scale;
+        const x = (lon + 180) * scale - span / 2,
+          y = (180 - (180 / Math.PI) * Math.asinh(Math.tan((lat * Math.PI) / 180))) * scale - span / 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = Math.ceil(span);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) continue;
+        const jobs = [];
+        for (let j = Math.floor(y / 256); j * 256 < y + span; j++)
+          for (let i = Math.floor(x / 256); i * 256 < x + span; i++) {
+            const img = new Image();
+            img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${j}/${i}`;
+            jobs.push(
+              img.decode().then(() => ctx.drawImage(img, i * 256 - Math.floor(x), j * 256 - Math.floor(y))),
+            );
+          }
+        Promise.all(jobs)
+          .then(() => target.append(canvas))
+          .catch(() => {
+            /* Keep the local relief map. */
+          });
+      }
+    },
+    { rootMargin: "260px 100px" },
+  );
+  document.querySelectorAll("#dest-cards .map").forEach((card) => tiles.observe(card));
+  const row = document.querySelector<HTMLElement>("#dest-cards")!;
+  const [prev, next] = document.querySelectorAll<HTMLButtonElement>("#destinations button");
+  function update() {
+    prev.disabled = row.scrollLeft < 2;
+    next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+  }
+  for (const button of [prev, next])
+    button.onclick = () => {
+      const cards = row.children;
+      const step = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+      row.scrollBy({
+        left: step * (button === prev ? -1 : 1),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    };
+  row.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(row);
+  update();
+</script>

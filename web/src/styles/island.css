@@ -345,6 +345,7 @@ input {
   margin-bottom: 14px;
 }
 #queue {
+  flex-wrap: wrap;
   display: flex;
   gap: 5px;
   margin: 0 0 12px;

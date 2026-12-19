@@ -1,17 +1,19 @@
-// Bakes the Koh Samui elevation grid used by the /island/ 3D experiment.
+// Bakes a destination elevation grid used by the /island/ 3D experiment.
 //
 // Source: AWS Open Data "Terrain Tiles" (Terrarium encoding) — SRTM on land
 // plus GEBCO/ETOPO bathymetry offshore, so the shallow reefs get real depth.
-// Output: public/island/samui-height.bin (Int16, decimetres, row-major, north
-// row first) + samui-height.json (Web-Mercator pixel bounds at ZOOM).
+// Output: public/island/<id>-height.bin (Int16, decimetres, row-major, north
+// row first) + <id>-height.json (Web-Mercator pixel bounds at ZOOM).
 //
-// Run once: node scripts/bake-island-terrain.mjs
+// Run once: node scripts/bake-island-terrain.mjs [destination id]
 import sharp from "sharp";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const ZOOM = 13;
-const BBOX = { west: 99.86, east: 100.14, south: 9.33, north: 9.64 };
+const destinations = JSON.parse(
+  await fs.readFile(new URL("../src/data/destinations.json", import.meta.url), "utf8"),
+);
+const { id, zoom: ZOOM, bbox: BBOX } = destinations.find((d) => d.id === (process.argv[2] || "samui"));
 const OUT = path.resolve("public/island");
 
 const lon2px = (lon, z) => ((lon + 180) / 360) * 256 * 2 ** z;
@@ -58,7 +60,7 @@ for (let ty = ty0; ty <= ty1; ty++) {
 }
 
 await fs.mkdir(OUT, { recursive: true });
-await fs.writeFile(path.join(OUT, "samui-height.bin"), Buffer.from(heights.buffer));
+await fs.writeFile(path.join(OUT, id + "-height.bin"), Buffer.from(heights.buffer));
 let min = Infinity,
   max = -Infinity;
 for (const h of heights) {
@@ -77,5 +79,5 @@ const meta = {
   bbox: BBOX,
   source: "AWS Terrain Tiles (Terrarium): SRTM, GEBCO, ETOPO1 — see registry.opendata.aws/terrain-tiles",
 };
-await fs.writeFile(path.join(OUT, "samui-height.json"), JSON.stringify(meta, null, 2));
+await fs.writeFile(path.join(OUT, id + "-height.json"), JSON.stringify(meta, null, 2));
 console.log(`\n${W}×${H} grid, ${meta.min} m … ${meta.max} m`);

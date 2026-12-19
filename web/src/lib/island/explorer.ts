@@ -18,7 +18,7 @@ export async function start() {
     el("#status").hidden = !message;
   };
   let queue = false,
-    ready = true;
+    tab = "ready";
   let selected: Place | undefined;
   function close() {
     if (location.hash) history.replaceState(null, "", location.pathname);
@@ -49,10 +49,16 @@ export async function start() {
     history.replaceState(null, "", "#" + encodeURIComponent(p.id));
     el("#detail strong").textContent = p.price;
     el("#detail p").textContent =
-      (p.approximate ? "Neighborhood location only. " : "Approximate pin. ") +
+      (p.area.endsWith("(region only)")
+        ? "Regional placeholder. "
+        : p.approximate
+          ? "Neighborhood location only. "
+          : "Approximate pin. ") +
       (p.model
-        ? "Exterior study based on listing photos. Dimensions estimated."
-        : p.type === "Villa"
+        ? p.type === "Condominium"
+          ? "Illustrative development exterior. Building details and heights are estimates."
+          : "Exterior study based on listing photos. Dimensions estimated."
+        : p.type !== "Land"
           ? "Queued for 3D modeling."
           : "Satellite view.");
     el<HTMLAnchorElement>("#detail a").href = p.href;
@@ -68,7 +74,7 @@ export async function start() {
     const matches = subset.filter((p) =>
       [p.area, p.title, p.type, p.kind, p.model].join(" ").toLowerCase().includes(query),
     );
-    el("#results h2").textContent = queue ? "3D villas" : matches.length + " properties";
+    el("#results h2").textContent = queue ? "3D homes" : matches.length + " properties";
     el("#rows").replaceChildren(
       ...matches.map((p) => {
         const row = document.createElement("button"),
@@ -78,7 +84,8 @@ export async function start() {
         image.loading = "lazy";
         image.alt = "";
         photo(image, p);
-        label.textContent = (p.model ? "3D · " : "") + p.area + " · " + p.price;
+        label.textContent =
+          (p.model ? "3D · " : "") + (p.type === "Condominium" ? "Condo · " : "") + p.area + " · " + p.price;
         text.append(label, p.model || p.title);
         row.append(image, text);
         row.onclick = () => select(p);
@@ -87,26 +94,38 @@ export async function start() {
     );
     if (!matches.length) el("#rows").textContent = "Try another name or area.";
   }
-  function modelList(done: boolean) {
-    ready = done;
-    el("#ready").setAttribute("aria-pressed", String(done));
-    el("#waiting").setAttribute("aria-pressed", String(!done));
+  function modelList(category: string) {
+    const categories = [
+      ["ready", "Villas", filtered.filter((p) => p.model && p.type !== "Condominium")],
+      ["condos", "Condos", filtered.filter((p) => p.model && p.type === "Condominium")],
+      ["waiting", "Queued", filtered.filter((p) => !p.model && p.type !== "Land")],
+    ] as const;
+    const active =
+      categories.find(([key, , homes]) => key === category && homes.length) ??
+      categories.find(([, , homes]) => homes.length);
+    if (!active) return list(filtered);
+    tab = active[0];
+    for (const [id, label, homes] of categories) {
+      const button = el("#" + id);
+      button.hidden = !homes.length;
+      button.textContent = label + " · " + homes.length;
+      button.setAttribute("aria-pressed", String(id === tab));
+    }
     list(
-      places
-        .filter((p) => p.type === "Villa" && Boolean(p.model) === done)
-        .sort(
-          (a, b) =>
-            Number(a.approximate) - Number(b.approximate) ||
-            a.area.localeCompare(b.area) ||
-            a.title.localeCompare(b.title),
-        ),
+      active[2].sort(
+        (a, b) =>
+          Number(a.approximate) - Number(b.approximate) ||
+          a.area.localeCompare(b.area) ||
+          a.title.localeCompare(b.title),
+      ),
       true,
     );
   }
-  el("#models").onclick = () => modelList(true);
-  el("#ready").onclick = () => modelList(true);
-  el("#waiting").onclick = () => modelList(false);
-  el("#backQueue").onclick = () => modelList(ready);
+  el("#models").onclick = () => (places.some((p) => p.model) ? modelList("ready") : list(filtered));
+  el("#ready").onclick = () => modelList("ready");
+  el("#condos").onclick = () => modelList("condos");
+  el("#waiting").onclick = () => modelList("waiting");
+  el("#backQueue").onclick = () => modelList(tab);
   function list(items: Place[], asQueue = false) {
     queue = asQueue;
     el("#queue").hidden = !queue;
@@ -147,7 +166,7 @@ export async function start() {
     const target = places.find((p) => p.id === location.hash.slice(1));
     if (target) {
       queue = !!target.model;
-      ready = true;
+      tab = target.type === "Condominium" ? "condos" : "ready";
       select(target);
     } else close();
   });
@@ -166,6 +185,7 @@ export async function start() {
     const initial = pending || places.find((p) => p.id === location.hash.slice(1));
     if (initial) {
       queue = !!initial.model;
+      tab = initial.type === "Condominium" ? "condos" : "ready";
       select(initial);
     }
   } catch (error) {
