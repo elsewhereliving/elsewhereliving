@@ -6,6 +6,7 @@ interface Props {
   size?: "sm" | "md" | "lg";
   shape?: "default" | "pill";
   href?: string;
+  newTab?: boolean;
   class?: string;
   style?: string;
 }
@@ -30,4 +31,6 @@ const base =
   SIZES[size] + VARIANTS[variant] + style;
 const Tag = href ? "a" : "button";
 ---
-<Tag class={`ew-btn ${klass}`} data-variant={variant} style={base} {...(href ? { href } : {})}><slot /></Tag>
+<Tag class={`ew-btn ${klass}`} data-variant={variant} style={base} href={href}
+  target={href && Astro.props.newTab ? "_blank" : undefined}
+  rel={href && Astro.props.newTab ? "noopener" : undefined}><slot /></Tag>
