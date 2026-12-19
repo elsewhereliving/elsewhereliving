@@ -9,13 +9,14 @@
     "start": "astro dev",
     "images": "node scripts/optimize-images.mjs",
     "fx": "node scripts/update-fx.mjs",
-    "build": "node scripts/update-fx.mjs && node scripts/optimize-images.mjs && astro build && node scripts/save-invest-units.mjs && node scripts/prune-dist-originals.mjs",
+    "build": "node scripts/update-fx.mjs && node scripts/optimize-images.mjs && astro build && node scripts/save-invest-units.mjs && node scripts/prune-dist-originals.mjs && node scripts/upload-r2.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/react": "^4.2.0",
     "@astrojs/sitemap": "^3.7.3",
+    "@aws-sdk/client-s3": "^3.1194.0",
     "astro": "^5.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

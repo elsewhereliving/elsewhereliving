@@ -125,7 +125,40 @@ The Sheet's last column, "Shortlist emailed", says Yes, or why not. Google limit
 
 ---
 
+## Part 6 — Listing photos on Cloudflare R2
+
+The optimized listing photos (`/_img/...`, about 18,700 files / 1.2 GB) are stored in the
+Cloudflare R2 bucket **`elsewhereliving-media`** and served from
+**`https://media.elsewhere.living`**. This keeps the Cloudflare Pages deployment small
+(about 600 files instead of about 19,000, well under Pages' 20,000-file limit).
+
+At the end of every build, `scripts/upload-r2.mjs`:
+
+1. lists what is already in the bucket and uploads only new or changed files from `dist/_img/`
+   (it never deletes anything from R2);
+2. removes `dist/_img/` from the deployment once every upload has succeeded;
+3. fails the build if any upload fails, so pages never go live with broken image links.
+
+If the settings below are missing, the upload is skipped and the photos ship with the site as before.
+
+**Settings** — Cloudflare Pages → `elsewhereliving` → **Settings** → **Variables and Secrets**,
+in both **Production** and **Preview**:
+
+| Name | Value |
+| --- | --- |
+| `R2_ACCOUNT_ID` | your Cloudflare account ID |
+| `R2_BUCKET` | `elsewhereliving-media` |
+| `PUBLIC_MEDIA_BASE` | `https://media.elsewhere.living` |
+| `R2_ACCESS_KEY_ID` | from an R2 API token limited to this bucket (Object Read & Write) — **Encrypt** |
+| `R2_SECRET_ACCESS_KEY` | from the same R2 API token — **Encrypt** |
+
+`PUBLIC_MEDIA_BASE` tells the site to load photos from `https://media.elsewhere.living/_img/...`.
+Locally, leave all five unset: photos are generated into `web/public/_img/` and served from `/_img/`.
+
+---
+
 ## Good to know
+
 
 - **You publish when you push.** Saving in `/admin` writes files to your repo folder; review them in GitHub Desktop and push, then Cloudflare rebuilds + republishes within a couple of minutes.
 - **The contact form** opens the visitor's email/WhatsApp — there's nothing to configure and no spam inbox to manage.
