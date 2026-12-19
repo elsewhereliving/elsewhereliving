@@ -11,6 +11,7 @@ export type Place = {
   type: string;
   coords: [number, number];
   approximate: boolean;
+  coastal: boolean;
   area: string;
   title: string;
   model: string | null;
@@ -212,24 +213,60 @@ export async function engine(
   move.onclick = () => pan(move.getAttribute("aria-pressed") !== "true");
   function configureTour(p: Place) {
     const views = tour(p.id, p.offPlan);
+
     tools.hidden = !p.model;
     pan(false);
-    const buttons = ["Full view", ...views.map((v) => v.label)].map((label, i) => {
-      const button = document.createElement("button");
-      button.textContent = label;
-      button.onclick = () => {
-        if (current !== p || flight?.returning || (flight?.destination && flight.destination !== p)) return;
-        viewIndex = i - 1;
-        const { end, finish } = closePose(p);
-        fly(end, finish, false, p);
-      };
-      return button;
-    });
+    const buttons = ["Full view", ...views.map((v) => v.label), ...(p.coastal ? ["Terrain"] : [])].map(
+      (label, i) => {
+        const button = document.createElement("button");
+        button.textContent = label;
+        button.onclick = () => {
+          if (current !== p || flight?.returning || (flight?.destination && flight.destination !== p)) return;
+          viewIndex = i - 1;
+          const { end, finish } = closePose(p);
+          fly(end, finish, false, p);
+        };
+        return button;
+      },
+    );
     tools.replaceChildren(...buttons, move);
   }
   function closePose(p: Place) {
     const design = designFor(p.id);
-    const view = tour(p.id, p.offPlan)[viewIndex];
+    const views = tour(p.id, p.offPlan);
+    const view = views[viewIndex];
+    if (design && p.coastal && viewIndex === views.length) {
+      // Look outward past the home, keeping the mapped shore and ridgeline in frame.
+      const at = positions.get(p)!;
+      let angle = design.heading,
+        nearest = Infinity;
+      for (let i = 0; i < 40; i++) {
+        const a = (i * Math.PI) / 20;
+        const height = (r: number) => field.raw(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r);
+        for (let r = 45; r <= 1500; r += 45) {
+          if (height(r) <= 0.5 && height(r + 90) <= 0.5 && height(r + 180) <= 0.5) {
+            const score = r * (1.4 - 0.4 * Math.cos(a - design.heading));
+            if (score < nearest) {
+              nearest = score;
+              angle = a;
+            }
+            break;
+          }
+        }
+      }
+      const range = Math.max(180, design.span * 2, Math.min(320, nearest * 0.68));
+      const end = at.clone();
+      end.y += design.target ?? 3;
+      const finish = new vec(-Math.sin(angle), 0.78, -Math.cos(angle)).multiplyScalar(range);
+      // Keep the sightline clear when looking downhill from behind a ridge.
+      for (let i = 1; i <= 12; i++) {
+        const t = i / 12;
+        const rise = field.h(at.x + finish.x * t, at.z + finish.z * t) - end.y;
+        finish.y = Math.max(finish.y, rise / t + range * 0.24);
+      }
+      if (finish.length() > 1450) finish.setLength(1450);
+      return { end, finish };
+    }
     if (design && view) {
       const localVector = (x: number, y: number, z: number) =>
         new vec(x, y, z).applyAxisAngle(new vec(0, 1, 0), design.heading);
@@ -296,7 +333,7 @@ export async function engine(
     sun.shadow.camera.updateProjectionMatrix();
     sun.target.position.copy(closePose(p).end);
     sun.position.copy(sun.target.position).add(new vec(-75, 85, 46).multiplyScalar(radius / 32));
-    local = site(field, terrain, at, p.id, () => (dirty = true));
+    local = site(field, terrain, at, p.id, p.coastal, () => (dirty = true));
     island.add(local.group);
     configureTour(p);
     orbit.enablePan = orbit.screenSpacePanning = !!p.model;
@@ -463,15 +500,20 @@ export async function engine(
         innerHeight,
       );
       fog.density =
-        haze + close * (mobile() ? 0.0039 : 0.0053) * Math.min(1, 38 / (designFor(current.id)?.span ?? 38));
+        haze +
+        close *
+          (current.coastal
+            ? 0.00022
+            : (mobile() ? 0.0039 : 0.0053) * Math.min(1, 38 / (designFor(current.id)?.span ?? 38)));
       locationPin.hidden = !!current.model || !!flight;
       if (!locationPin.hidden) {
+        locationPin.dataset.kind = current.kind;
         locationPin.style.left = innerWidth / 2 + dx * framing + "px";
         locationPin.style.top = innerHeight * (mobile() ? 0.5 - 0.16 * framing : 0.5) + "px";
       }
       sun.intensity = 2.6 - close * 0.92;
       // Large developments use light fog, so keep the ridgeline behind them.
-      land.visible = current.type === "Condominium" || !current.model || distance > 145;
+      land.visible = current.coastal || current.type === "Condominium" || !current.model || distance > 145;
       local.show(distance < 1600);
       if (current.model && distance < 1600 && !renderer.shadowMap.enabled) {
         renderer.shadowMap.enabled = renderer.shadowMap.needsUpdate = true;

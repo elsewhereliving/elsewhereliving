@@ -776,19 +776,6 @@ export const plans: Record<string, Plan> = {
     ],
     features: ["rocks"],
   },
-  "headland-sunken-sala-villa-samui": {
-    heading: 3.02,
-    roof: "flat",
-    finish: "white",
-    lower: 2,
-    main: [24, 9, 1],
-    pool: [15, 5, -1],
-    wings: [
-      [-7, 4, 1, true],
-      [7, 5, 1, true],
-    ],
-    features: ["helipad", "loungeLeft"],
-  },
   "hikaru-garden-japanese-villas-plai-laem": {
     heading: 2.82,
     roof: "gable",

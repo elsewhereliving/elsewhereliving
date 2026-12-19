@@ -35,6 +35,9 @@ const records = [
   const model = design ? design.name || p.title : null;
   return {
     id: p.id,
+    coastal: /(?:beach|ocean|sea|water)[ -]?front|beachside|cliff[ -]?top|headland|sea[ -]?view|ocean[ -]?view|lagoon|beach access/i.test(
+      [p.id, p.title, p.view, p.blurb, ...p.features.map((f) => f.l)].join(" ")
+    ),
     title: p.title,
     area: p.location.split(" ·")[0],
     coords,
@@ -85,6 +88,7 @@ const places = records.map((p) => {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>{name} in 3D · Elsewhere Living</title>
+    <link rel="stylesheet" href={tokens + "/colors.css"} />
     <link rel="stylesheet" href={tokens + "/fonts.css"} />
     <link rel="stylesheet" href={tokens + "/typography.css"} />
   </head>
@@ -94,9 +98,25 @@ const places = records.map((p) => {
       <div id="pins"></div>
       <div id="locationPin" hidden aria-hidden="true"></div>
       <header>
-        <a href="/#destinations">
-          <img width="134" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" />
-        </a>
+        <div id="regions">
+          <a href="/#destinations">
+            <img width="134" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" />
+          </a>
+          <button id="region" popovertarget="destinations" aria-label={`Explore other destinations in 3D. Current map: ${name}`}>
+            {name} <span aria-hidden="true">⌄</span>
+          </button>
+          <nav id="destinations" popover="auto" aria-label="Other 3D maps">
+            <small>Explore 3D homes in</small>
+            {destinations.filter(d => d.id !== id).map(d => (
+              <a href={d.id === "samui" ? "/island/" : `/island/${d.id}/`}>
+                <img src={`/island/${d.id}-map.webp`} width="46" height="46" alt="" loading="lazy" />
+                <span>{d.name}<small>{d.country}</small></span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+            <a href="/#destinations">All destinations <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
         <div id="tools">
           <div id="filters">
             {["All", "Buy", "Stay"]

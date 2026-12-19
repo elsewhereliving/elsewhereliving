@@ -11,6 +11,7 @@ export function site(
   terrain: T.BufferGeometry,
   at: T.Vector3,
   id: string,
+  coastal: boolean,
   redraw: () => void,
 ) {
   const group = new T.Group(),
@@ -77,7 +78,12 @@ export function site(
   const ungraded = new T.Color(0xffffff);
   const height = (dx: number, dz: number) => {
     const h = field.h(x + dx, z + dz);
-    const blend = T.MathUtils.smoothstep(campusEdge(dx, dz), 0, 30);
+    const edge = campusEdge(dx, dz);
+    const blend = T.MathUtils.smoothstep(
+      edge,
+      coastal && !footprint ? -3 : 0,
+      coastal && design?.build !== "glasshouse" ? 12 : 30,
+    );
     return T.MathUtils.lerp(y - 0.35, h > 0 ? h : -6, blend);
   };
   for (let i = 0; i < pos.count; i++) {
@@ -99,12 +105,13 @@ export function site(
         T.MathUtils.smoothstep(edge, 0, 2),
       ),
     );
-    const t = house
-      ? Math.max(
-          T.MathUtils.smoothstep(campusEdge(dx, dz), 1, footprint ? 7 : 26),
-          T.MathUtils.smoothstep(alongDrive(dx, dz), 52, 58),
-        )
-      : 1;
+    const t =
+      house && !coastal
+        ? Math.max(
+            T.MathUtils.smoothstep(campusEdge(dx, dz), 1, footprint ? 7 : 26),
+            T.MathUtils.smoothstep(alongDrive(dx, dz), 52, 58),
+          )
+        : 1;
     colour.set(0x587440).lerp(ungraded, t);
     if (house) colour.multiplyScalar(1 - (1 - t) * (0.17 + 0.08 * Math.sin(i * 178.94 + dx * dz * 0.07)));
     colours.push(colour.r, colour.g, colour.b);
@@ -119,12 +126,16 @@ export function site(
   // A mixed satellite/grass surface avoids drawing a second roof right
   // under the selected villa. Keep the terrain if the tiles are offline.
   imageryTexture(field, ...bounds, 17, 4)
+    .catch(() => {
+      if (disposed) throw new Error("View changed");
+      return imageryTexture(field, ...bounds, 16, 4);
+    })
     .then(({ texture }) => {
       if (disposed) {
         texture.dispose();
         return;
       }
-      if (house && !footprint) {
+      if (house && !footprint && !coastal) {
         const canvas = texture.image as HTMLCanvasElement,
           ctx = canvas.getContext("2d")!;
         const r = canvas.width / (bounds[2] - bounds[0]),
@@ -152,9 +163,11 @@ export function site(
       redraw();
     })
     .catch(() => {});
-  if (house && design) {
+  if (house) {
     house.position.copy(at);
     group.add(house);
+  }
+  if (house && design && !coastal) {
     // Small instanced tree canopy and palms around the site. Leave the
     // terrace's sightline open and avoid planting over water.
     let seed = Math.floor(Math.abs(x * z));

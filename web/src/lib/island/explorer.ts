@@ -279,7 +279,7 @@ export async function start() {
   el("#plus").onclick = () => map?.zoom(0.7);
   el("#minus").onclick = () => map?.zoom(1 / 0.7);
   window.addEventListener("keydown", (e) => {
-    if (!gallery.open && e.key === "Escape") dismiss();
+    if (!gallery.open && e.key === "Escape" && !el("#destinations").matches(":popover-open")) dismiss();
   });
   const filters = document.querySelectorAll<HTMLButtonElement>("#filters button");
   filters.forEach(

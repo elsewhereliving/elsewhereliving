@@ -419,3 +419,101 @@ export function vela(g: T.Group) {
   mesh(g, rounded(37, 29, 0.9, 3), white, 9, 150, 0);
   for (let i = 0; i < 13; i++) box(g, white, 0.31, 0.38, 4, -6 + i, 150, 15.8);
 }
+
+// Angsana Oceanview building plan, pp. 1–2. Local +Z faces west over the lagoon.
+// Each row gives the unit widths in plan order, scaled to the block's frontage.
+export function angsana(g: T.Group) {
+  // The satellite mosaic still shows older structures between the wings.
+  // Trace just the lagoon inlet inside the three façades from the site plan.
+  const inlet = new T.Shape();
+  inlet.moveTo(-68, -32);
+  inlet.lineTo(-43, 15);
+  inlet.lineTo(40, 15);
+  inlet.lineTo(82, -30);
+  inlet.quadraticCurveTo(19, -64, -68, -32);
+  const basin = new T.ShapeGeometry(inlet).rotateX(-Math.PI / 2);
+  const surface = finish("#263d3a", 0.38, 0.08);
+  mesh(g, basin, surface, 0, 0.04, 0);
+  for (let side of [-1, 1]) {
+    for (let j = 0; j < 8; j++) tree(g, side * (35 + j * 0.9), 0, -16 + j * 1.5, 3 + Math.sin(j));
+  }
+  const trees: number[][] = [];
+  for (let i = 0; i < 22; i++) {
+    const x = i * 8.5 - 89;
+    tree(g, x, 0.1, -45, 6 + 2 * Math.sin(i));
+    trees.push([x, -42, 10 + 2 * Math.cos(i)]);
+    if (Math.abs(x) > 42) for (let j = 0; j < 4; j++) tree(g, x, 0.1, -37 + j * 5, 5 + Math.cos(j + i));
+  }
+  box(g, paving, 155, 0.14, 6, 0, 0.05, -36);
+  // Small reed beds at the waterline.
+  for (const [x, z] of [
+    [-28, 20],
+    [21, 31],
+    [14, 32],
+    [-35, 25],
+  ])
+    for (let i = 0; i < 24; i++)
+      mesh(g, sphere, i % 3 ? hedge : leaf, x + 5 * Math.sin(3 * i), 0.18, z + 1.45 * Math.cos(i)).scale.set(
+        0.5,
+        0.35 + (i % 6) * 0.19,
+        0.4,
+      );
+  function block(x: number, z: number, angle: number, w: number, layout: number[][]) {
+    const a = group(g, x, 0, z, angle);
+    box(a, stone, w, 1.15, 19, 0, 0, 0);
+    box(a, white, w, 21.7, 2.6, 0, 1, -8.6);
+    for (const s of [-1, 1]) {
+      box(a, cream, 4, 23, 4, s * w * 0.29, 0, -10);
+      box(a, walnut, 0.6, 22, 4.1, s * w * 0.29, 0, -10);
+    }
+    for (let floor = 0; floor < 6; floor++) {
+      const y = 1 + 3.55 * floor;
+      const row = layout[floor];
+      const total = row.reduce((a, b) => a + b);
+      let edge = -w / 2;
+      box(a, white, w, 0.32, 16, 0, y - 0.2, -1.6);
+      for (const weight of row) {
+        const width = (w * weight) / total;
+        const unit = group(a, edge + width / 2, y, 0);
+        edge += width;
+        const penthouse = floor === 5;
+        box(unit, glass, width, 3.36, 12, 0, 0, -1.8);
+        for (let j = -4; j <= 4; j++)
+          box(unit, walnut, j % 4 === 0 ? 0.29 : 0.095, 3.4, 0.22, (j * width) / 8, 0, 4.27);
+        box(unit, white, 0.48, 3.55, 14, -width / 2 + 0.24, 0, -0.85);
+        box(unit, white, 0.48, 3.55, 14, width / 2 - 0.24, 0, -0.85);
+        box(unit, paving, width - 0.2, 0.22, 3.2, 0, 0, 5.83);
+        const poolWidth = width - 1.05;
+        if (!penthouse) {
+          box(unit, white, width - 0.28, 0.9, 3.4, 0, -0.79, 8.38);
+          water(unit, 0, 8.4, poolWidth, 2.75, 0.17);
+          for (const s of [-1, 1]) box(unit, rail, 0.13, 1.2, 4.1, s * (width / 2 - 0.28), 0.15, 7.99);
+          for (let j = 0; j < 8; j++) box(unit, walnut, width - 0.7, 0.095, 0.1, 0, 2.93, 6.3 + j * 0.16);
+          table(unit, -width * 0.28, 0.23, 5.6, 2);
+        } else {
+          box(unit, rail, width - 0.45, 1.15, 0.1, 0, 0.2, 7.28);
+          box(unit, white, width, 0.38, 16.7, 0, 3.3, -1.12);
+          box(unit, white, width, 0.82, 3.9, 0, 2.89, 8.25);
+          water(unit, 0, 8.25, poolWidth, 3.25, 3.78);
+          box(unit, glass, width - 0.65, 3.05, 7, 0, 3.68, -5.25);
+          box(unit, white, width, 0.32, 8, 0, 6.72, -5.15);
+          for (const s of [-1, 1]) {
+            box(unit, white, 0.29, 2.2, 15, s * (width / 2 - 0.15), 3.68, -1.3);
+            box(unit, rail, 0.16, 1.15, 4, s * (width / 2 - 0.15), 3.79, 8);
+          }
+          for (let j = 0; j < 12; j++) box(unit, walnut, width - 0.6, 0.13, 0.11, 0, 6.6, -1.2 + j * 0.28);
+          chair(unit, 2.4, 4.7, 3.7);
+          chair(unit, 3.5, 4.7, 3.7);
+          table(unit, -2.6, 3.7, 1.8, 4);
+        }
+      }
+    }
+  }
+  const four = [1, 1, 1, 1],
+    five = [1, 1, 1.32, 1, 1],
+    three = [1, 1, 1];
+  block(-59, 8, Math.PI / 3, 51, [four, four, four, four, four, four]);
+  block(0, -20, 0, 68, [[1, 1.52, 1.52, 1], five, five, five, five, five]);
+  block(62, 3, -Math.PI / 4, 52, [four, four, four, four, three, three]);
+  palms(g, trees);
+}

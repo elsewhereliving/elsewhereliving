@@ -1,7 +1,29 @@
 // Each entry corresponds to a hand-built exterior in villa.ts. Listing
 // coordinates anchor the site. Heading (radians from south toward east)
 // and dimensions are visual estimates from the gallery, not survey data.
+const headland = {
+  name: "",
+  build: "headland",
+  heading: 1.85,
+  span: 42,
+  pad: 23,
+  angle: 0.32,
+  pitch: 0.78,
+  target: 8.5,
+} as const;
 export const designs = {
+  "r-samui-headland-sunken-sala-bophut": headland,
+  "headland-sunken-sala-villa-samui": headland,
+  "r-samui-a49-glasshouse": {
+    name: "",
+    build: "glasshouse",
+    heading: 1.9,
+    span: 39,
+    pad: 21,
+    angle: 0.31,
+    pitch: 0.53,
+    target: 8.5,
+  },
   "bang-rak-4bed-designer-pool-villa-large-garden": {
     name: "",
     build: "bangRak",
@@ -241,15 +263,17 @@ export function designFor(id: string): Design | undefined {
     const b = buildings[id],
       [w, d] = campus(b),
       height = b.style === "bridge" ? 180 : b.floors * (b.floors > 14 ? 4 : 3.35);
-    if (["eden", "peylaa", "terraced", "vela"].includes(b.style)) {
+    if (["angsana", "eden", "peylaa", "terraced", "vela"].includes(b.style)) {
       const [span, angle, pitch, target] =
-        b.style === "eden"
-          ? [159, -0.59, 1.36, 5]
-          : b.style === "peylaa"
-            ? [139, -0.12, 2.3, 6]
-            : b.style === "terraced"
-              ? [149, -0.45, 1.1, 14]
-              : [154, -0.39, 0.33, 74];
+        b.style === "angsana"
+          ? [162, 0.09, 0.68, 9]
+          : b.style === "eden"
+            ? [159, -0.59, 1.36, 5]
+            : b.style === "peylaa"
+              ? [139, -0.12, 2.3, 6]
+              : b.style === "terraced"
+                ? [149, -0.45, 1.1, 14]
+                : [154, -0.39, 0.33, 74];
       return {
         name: "",
         build: "development",

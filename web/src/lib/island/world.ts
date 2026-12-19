@@ -201,6 +201,8 @@ function loadTile(z: number, x: number, y: number): Promise<HTMLImageElement | n
       img.src = TILE_URL(z, x, y);
     };
     if (active < MAX_ACTIVE) run();
+    else if (z >= 16)
+      queue.unshift(run); // Load the selected site before distant tiles.
     else queue.push(run);
   });
 }

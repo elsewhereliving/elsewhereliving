@@ -10,6 +10,18 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 export function tour(id: string, offPlan = false): View[] {
   if (id === "bang-rak-4bed-designer-pool-villa-large-garden")
     return [view("Garden", [0, 3.35, -1.2], [0.9, 7.9, 26])];
+  if (id === "r-samui-a49-glasshouse")
+    return [
+      view("Façade", [0, 9, 2], [1, 1.3, 49]),
+      view("Pool view", [0, 10.2, 6], [0.4, 1.55, -10]),
+      view("Roof", [0, 6, 0], [3, 54, 10]),
+    ];
+  if (id === "headland-sunken-sala-villa-samui" || id === "r-samui-headland-sunken-sala-bophut")
+    return [
+      view("Sunken sala", [0, 9.6, 8.6], [1.35, 1.85, -9.7]),
+      view("Pool deck", [0, 9, 2], [6, 7, -12]),
+      view("Helipad", [0, 12.2, 8.6], [3, 16, 8]),
+    ];
   const b = buildings[id];
   if (!b) {
     if (!offPlan) return [];
@@ -57,6 +69,12 @@ export function tour(id: string, offPlan = false): View[] {
             view("Sky lounge", [0, 202, d / 2 - 4], [17, 9, 28]),
           ]
         : [entry, view("Crown", [0, h, 0], [w * 0.9, 17, 41])];
+    case "angsana":
+      return [
+        view("Lagoon", [0, 11, -15], [4, 1, 55]),
+        view("Private pool", [0, 13, -12], [7, 1.6, 8]),
+        view("Penthouse", [0, 23, -18], [-7, 6, 12]),
+      ];
     case "eden":
       return [
         view("Sky bar", [-78, 7, 0], [-30, 10, 3]),

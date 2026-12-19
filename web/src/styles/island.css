@@ -7,8 +7,6 @@ body {
   color: white;
   font: 14px var(--font-sans);
   --ink: #102739;
-  --stay: #9ee1ff;
-  --lemon: #faf3a4;
   --gap: clamp(16px, 3vw, 48px);
 }
 #atlas,
@@ -55,7 +53,7 @@ button[aria-pressed="true"],
 #browse,
 #detail a {
   color: var(--ink);
-  background: var(--lemon);
+  background: var(--butter);
 }
 button:focus-visible,
 a:focus-visible {
@@ -121,7 +119,7 @@ h1 {
 }
 i,
 #intro small {
-  color: var(--lemon);
+  color: var(--butter);
 }
 #controls {
   position: absolute;
@@ -170,13 +168,13 @@ a {
   color: var(--ink);
 }
 [data-kind="Buy"] {
-  --pin: var(--lemon);
+  --pin: var(--butter);
 }
 [data-kind="Stay"] {
-  --pin: var(--stay);
+  --pin: var(--mist);
 }
 [data-kind="Mixed"] {
-  --pin: linear-gradient(90deg, var(--lemon) 50%, var(--stay) 50%);
+  --pin: linear-gradient(90deg, var(--butter) 50%, var(--mist) 50%);
 }
 #filters button:not([data-kind="All"])::before {
   content: "";
@@ -371,7 +369,7 @@ input {
 #models {
   display: block;
   pointer-events: auto;
-  background: var(--lemon);
+  background: var(--butter);
   color: var(--ink);
   margin-bottom: 14px;
 }
@@ -417,10 +415,10 @@ input {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--lemon);
+  background: var(--pin);
   border: 3px solid white;
   box-shadow:
-    0 0 0 18px #faf3a433,
+    0 0 0 18px color-mix(in srgb, var(--pin) 20%, transparent),
     0 2px 9px #001e2b66;
 }
 /* Keep the map controls above Astro's floating preview toolbar. */
@@ -457,7 +455,7 @@ input {
 }
 #tour button:hover,
 #move[aria-pressed="true"] {
-  background: var(--lemon);
+  background: var(--butter);
   color: var(--ink);
 }
 #atlas:not(.selected) #tour {
@@ -499,7 +497,7 @@ input {
 }
 #gallery button {
   font: 24px Arial;
-  background: var(--lemon);
+  background: var(--butter);
   color: var(--ink);
   width: 44px;
   padding: 0;
@@ -570,7 +568,7 @@ input {
   display: none;
 }
 #nearby {
-  background: var(--lemon);
+  background: var(--butter);
   color: var(--ink);
   font-weight: 500;
 }
@@ -600,5 +598,103 @@ input {
   #filters button,
   #browse {
     padding: 0 6px;
+  }
+}
+
+#regions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  pointer-events: auto;
+}
+#region {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#region span {
+  color: var(--butter);
+  transform: translateY(-2px);
+  font-size: 18px;
+}
+#region:hover span {
+  color: inherit;
+}
+#destinations {
+  position: fixed;
+  inset: calc(var(--gap) + 52px) auto auto var(--gap);
+  margin: 0;
+  padding: 18px 12px 8px;
+  width: min(282px, 100vw - 32px);
+  max-height: calc(100dvh - 112px);
+  overflow: auto;
+  background: #faf9f2;
+  color: var(--navy);
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 12px 60px #001e2b55;
+}
+#destinations small {
+  display: block;
+  margin: 3px 0;
+  letter-spacing: 0.11em;
+}
+#destinations > small {
+  margin: 0 8px 10px;
+}
+#destinations a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 16px;
+}
+#destinations a:last-child {
+  font-size: 13px;
+  min-height: 36px;
+}
+#destinations a:hover,
+#destinations a:focus-visible {
+  background: var(--butter);
+}
+#destinations img {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 9px;
+  filter: none;
+}
+#destinations a span:last-child {
+  margin-left: auto;
+}
+@media (max-width: 740px) {
+  #regions > a {
+    display: none;
+  }
+  #region {
+    font-size: 12px;
+    padding: 0 10px;
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  #filters button,
+  #browse,
+  #region {
+    padding: 0 6px;
+  }
+  #region {
+    gap: 2px;
+  }
+}
+
+@media (min-width: 741px) {
+  #tour {
+    max-width: calc(100vw - 370px - 2 * var(--gap));
+    overflow-x: auto;
+    white-space: nowrap;
   }
 }

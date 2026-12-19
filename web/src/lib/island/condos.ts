@@ -1,4 +1,4 @@
-import { eden, peylaa, layan, vela } from "./complexes";
+import { angsana, eden, peylaa, layan, vela } from "./complexes";
 import { astra, palms } from "./astra";
 import * as T from "three";
 import { box, paving, rail, finish, glass, mesh, white, stone, pool, water, terrace } from "./architecture";
@@ -294,6 +294,7 @@ function poolDeck(g: T.Group, z: number, width: number) {
 }
 export function development(g: T.Group, b: Building) {
   const [w, d] = campus(b);
+  if (b.style === "angsana") return angsana(g);
   terrace(g, 0, 0, w, d, stone);
   box(g, b.floors > 14 ? paving : grass, w - 0.5, 0.06, d - 0.5, 0, 0, 0);
   if (b.style === "eden") return eden(g);

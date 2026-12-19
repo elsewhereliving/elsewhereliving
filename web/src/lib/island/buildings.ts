@@ -2,6 +2,7 @@
 // profile for each unit. These values are visual estimates, not floor schedules.
 export type Building = {
   style:
+    | "angsana"
     | "ocean"
     | "riverside"
     | "crown"
@@ -31,7 +32,14 @@ export type Building = {
   depth: number;
   heading: number;
 };
-const oceanview: Building = { style: "ocean", floors: 6, count: 3, width: 40, depth: 15, heading: -1.6 };
+const oceanview: Building = {
+  style: "angsana",
+  floors: 6,
+  count: 3,
+  width: 192,
+  depth: 100,
+  heading: -Math.PI / 2,
+};
 export const buildings: Record<string, Building> = {
   "r-phuket-bangtao-3bed-premium-residence": {
     style: "garden",
@@ -261,7 +269,7 @@ export const buildings: Record<string, Building> = {
 export function campus(b: Building) {
   if (b.style === "anava") return [146, 134];
   if (b.style === "astra") return [b.width, b.depth];
-  if (["eden", "peylaa", "vela", "terraced"].includes(b.style)) return [b.width, b.depth];
+  if (["angsana", "eden", "peylaa", "vela", "terraced"].includes(b.style)) return [b.width, b.depth];
   if (b.style === "forest") return [158, 200];
   if (b.style === "orla") return [156, 82];
   if (b.style === "bridge") return [122, 65];

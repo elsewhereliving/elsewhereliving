@@ -13,19 +13,6 @@ export const stays: Record<string, Plan> = {
     wings: [],
     features: ["spa", "rocks", "balcony", "fins"],
   },
-  "r-samui-a49-glasshouse": {
-    heading: 1.32,
-    roof: "slope",
-    finish: "teak",
-    lower: 1,
-    main: [12.0, 7.0, 1],
-    pool: [4.0, 17.0, 0.0],
-    wings: [
-      [-7.0, 7.0, 1.0],
-      [6.0, 3.0, 1.0],
-    ],
-    features: ["rocks", "court"],
-  },
   "r-samui-balinese-beachfront": {
     heading: 3.08,
     roof: "hip",
@@ -567,16 +554,6 @@ export const stays: Record<string, Plan> = {
       [7.0, 4.0, 1.0],
     ],
     features: ["planted", "pergolaRight"],
-  },
-  "r-samui-headland-sunken-sala-bophut": {
-    heading: 2.8,
-    roof: "arc",
-    finish: "white",
-    lower: 1,
-    main: [26.0, 11.0, 1],
-    pool: [21.0, 8.0, 0.0],
-    wings: [[8.0, 7.0, 2.0]],
-    features: ["loungeLeft", "salaRight"],
   },
   "r-samui-laem-noi-beachfront-6bed-kids-villa": {
     heading: -2.42,
