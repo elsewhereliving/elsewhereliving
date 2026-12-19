@@ -157,8 +157,11 @@ export async function engine(
       ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
       : 420;
     const end = positions.get(p)!.clone();
-    end.y += design ? 2.5 : 0;
-    return { end, finish: new vec(Math.sin(a), design ? 0.49 : 1.56, Math.cos(a)).setLength(dist) };
+    end.y += design ? (design.target ?? 2.5) : 0;
+    return {
+      end,
+      finish: new vec(Math.sin(a), design ? (design.pitch ?? 0.49) : 1.56, Math.cos(a)).setLength(dist),
+    };
   }
   function select(p: Place) {
     if (current) {

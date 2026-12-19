@@ -391,3 +391,15 @@ input {
     0 0 0 18px #faf3a433,
     0 2px 9px #001e2b66;
 }
+/* Keep the map controls above Astro's floating preview toolbar. */
+@media (max-width: 740px) {
+  body:has(astro-dev-toolbar) #controls {
+    bottom: 58px;
+  }
+  body:has(astro-dev-toolbar) aside {
+    bottom: 110px;
+  }
+  body:has(astro-dev-toolbar) #intro {
+    padding-bottom: 110px;
+  }
+}

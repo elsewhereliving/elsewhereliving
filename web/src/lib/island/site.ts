@@ -57,9 +57,10 @@ export function site(
   const pos = geo.getAttribute("position");
   const colour = new T.Color(),
     colours = [];
+  const pad = design?.pad ?? 13;
   const height = (dx: number, dz: number) => {
     const h = field.h(x + dx, z + dz);
-    const blend = T.MathUtils.smoothstep(Math.hypot(dx, dz), 13, 43);
+    const blend = T.MathUtils.smoothstep(Math.hypot(dx, dz), pad, pad + 30);
     return T.MathUtils.lerp(y - 0.35, h > 0 ? h : -6, blend);
   };
   for (let i = 0; i < pos.count; i++) {
@@ -81,7 +82,7 @@ export function site(
         T.MathUtils.smoothstep(edge, 0, 2),
       ),
     );
-    const t = house ? T.MathUtils.smoothstep(Math.hypot(dx, dz), 14, 39) : 1;
+    const t = house ? T.MathUtils.smoothstep(Math.hypot(dx, dz), pad + 1, pad + 26) : 1;
     colour.set(0x587440).lerp(new T.Color(0xffffff), t);
     if (house) colour.multiplyScalar(1 - (1 - t) * (0.17 + 0.18 * Math.sin(dx * 37 + dz * 71)));
     colours.push(colour.r, colour.g, colour.b);
@@ -107,7 +108,7 @@ export function site(
         const r = canvas.width / (bounds[2] - bounds[0]),
           cx = (x - bounds[0]) * r,
           cy = (z - bounds[1]) * r;
-        const fade = ctx.createRadialGradient(cx, cy, 12 * r, cx, cy, 45 * r);
+        const fade = ctx.createRadialGradient(cx, cy, (pad - 1) * r, cx, cy, (pad + 32) * r);
         fade.addColorStop(0, "#ebefdb");
         fade.addColorStop(1, "rgba(235,239,219,0)");
         ctx.fillStyle = fade;
@@ -172,11 +173,12 @@ export function site(
     const palm = batch(frond, 54 * 15);
     for (let i = 0; i < 240; i++) {
       const a = rand() * Math.PI * 2,
-        r = i < 54 ? 16 + rand() * 45 : 20 + rand() ** 1.6 * 108;
+        r = i < 54 ? pad + 3 + rand() * 45 : pad + 7 + rand() ** 1.6 * 108;
       const dx = Math.sin(a) * r,
         dz = Math.cos(a) * r,
         base = height(dx, dz);
-      if (base < 1 || (Math.cos(a - design.heading - design.angle) > 0.59 && r < 55)) continue;
+      if (base < 1 || (Math.cos(a - design.heading - design.angle) > 0.59 && r < Math.max(55, pad * 3.6)))
+        continue;
       if (i < 54) {
         const h = 5 + rand() * 7;
         dummy.position.set(x + dx, base + h / 2 - 0.3, z + dz);
