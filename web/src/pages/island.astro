@@ -1,0 +1,131 @@
+---
+import { existsSync } from "node:fs";
+import { getListings, getRentals } from "../lib/content";
+import { optImg } from "../lib/img";
+import "../styles/island.css";
+
+const tokens = "/_ds/design-system-abef38a9-b4ec-454e-999b-5c22fa6c925a/tokens";
+const records = [
+  ...(await getListings()).filter((p) => p.market === "Koh Samui"),
+  ...(await getRentals()).filter((p) => p.location.includes("Koh Samui")),
+].map((p) => {
+  const sale = "price" in p;
+  const pair = p.mapQuery?.split(",").map(Number);
+  const coords =
+    pair?.length === 2 && pair[0] > 9.33 && pair[0] < 9.64 && pair[1] > 99.86 && pair[1] < 100.14
+      ? pair
+      : null;
+  const model = `/assets/listings/${p.id}/model.glb`;
+  return {
+    id: p.id,
+    title: p.title,
+    area: p.location.split(" ·")[0],
+    coords,
+    type: sale ? p.type : "Villa",
+    beds: p.beds,
+    bedrooms: p.bedsLabel || p.beds,
+    plot: sale ? p.plot : null,
+    kind: sale ? "Buy" : "Stay",
+    price: sale
+      ? p.price
+      : !p.nightlyNum
+        ? p.nightly
+        : (p.nightlyFixed ? "" : "From ") + p.nightly + " / night",
+    href: `/${sale ? "property" : "rentals"}/${p.id}/`,
+    photo: optImg(p.image, "small"),
+    original: p.image,
+    model: existsSync("public" + model) ? model : null,
+  };
+});
+// Missing coordinates share the nearest published pin to their neighborhood centroid.
+const places = records.map((p) => {
+  if (p.coords) return { ...p, approximate: false };
+  const nearby = records.filter((q) => q.area === p.area && q.coords).map((q) => q.coords!);
+  if (!nearby.length)
+    return { ...p, approximate: true, coords: [9.51, 100], area: p.area + " (island only)" };
+  const mean = [0, 1].map((i) => nearby.reduce((s, c) => s + c[i], 0) / nearby.length);
+  const distance = (c: number[]) => Math.hypot(c[0] - mean[0], c[1] - mean[1]);
+  return { ...p, approximate: true, coords: nearby.sort((a, b) => distance(a) - distance(b))[0] };
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="data:," />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Koh Samui in 3D · Elsewhere Living</title>
+    <link rel="stylesheet" href={tokens + "/fonts.css"} />
+    <link rel="stylesheet" href={tokens + "/typography.css"} />
+  </head>
+  <body>
+    <main id="atlas" data-places={JSON.stringify(places)}>
+      <canvas aria-label="3D map of Koh Samui"></canvas>
+      <div id="pins"></div>
+      <header>
+        <a href="/">
+          <img width="134" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" />
+        </a>
+        <div id="tools">
+          <div id="filters">
+            {["All", "Buy", "Stay"].map((s, i) => (
+              <button aria-pressed={i === 0 ? "true" : "false"}>{s}</button>
+            ))}
+          </div>
+          <button id="browse">☰ &nbsp; List</button>
+        </div>
+      </header>
+      <section id="intro">
+        <small>Thailand &nbsp; / &nbsp; Island explorer</small>
+        <h1>
+          Koh <i>Samui</i>
+        </h1>
+        <span id="count"></span> · Drag to orbit, scroll or pinch to zoom
+      </section>
+      <div id="status" role="status">
+        Building the island…
+      </div>
+      <div id="controls">
+        <button id="home">↖ &nbsp; Island view</button>
+        <button id="plus" aria-label="Zoom in">
+          +
+        </button>
+        <button id="minus" aria-label="Zoom out">
+          −
+        </button>
+      </div>
+      <aside hidden>
+        <button id="close" aria-label="Close panel">
+          ×
+        </button>
+        <section id="results">
+          <h2></h2>
+          <input type="search" placeholder="Search by area or property" aria-label="Search properties" />
+          <div id="rows"></div>
+        </section>
+        <section id="detail" hidden>
+          <img alt="" />
+          <div>
+            <small></small>
+            <h2></h2>
+            <strong></strong>
+            <p></p>
+            <a>View listing &nbsp; ↗</a>
+          </div>
+        </section>
+      </aside>
+      <footer>
+        <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> ·{" "}
+        <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">
+          Esri World Imagery, Maxar, Earthstar Geographics
+        </a>
+      </footer>
+    </main>
+    <script>
+      import { start } from "../lib/island/explorer";
+      start();
+    </script>
+  </body>
+</html>

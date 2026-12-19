@@ -37,7 +37,7 @@ export default defineConfig({
       // /admin/ and /saved/ are noindex utility pages — listing them only
       // spends crawl budget on URLs that can never rank.
       filter: (page) =>
-        !offMarketPaths.some((p) => page.includes(p)) && !/\/(admin|saved)\/$/.test(page),
+        !offMarketPaths.some((p) => page.includes(p)) && !/\/(admin|saved|island)\/$/.test(page),
     }),
   ],
   output: "static",
