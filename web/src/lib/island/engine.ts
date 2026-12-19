@@ -1,3 +1,4 @@
+import { tour } from "./tours";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -17,6 +18,9 @@ export type Place = {
   bedrooms: string;
   href: string;
   price: string;
+  offPlan: boolean;
+  gallery?: string[];
+  amenities?: string[];
   photo: string;
   original: string;
 };
@@ -146,6 +150,10 @@ export async function engine(
     flight = undefined;
     renderer.shadowMap.enabled = false;
     orbit.enabled = orbit.enablePan = orbit.zoomToCursor = true;
+    pan(false);
+    orbit.screenSpacePanning = false;
+    orbit.cursor.set(0, 0, 0);
+    orbit.maxTargetRadius = Math.hypot(field.halfX, field.halfZ);
     orbit.minDistance = 1350;
     orbit.maxDistance = overview() * 1.45;
     pins.hidden = false;
@@ -162,7 +170,7 @@ export async function engine(
           ? new vec(mobile() ? 0 : -1600, 0, -900)
           : new vec(0, 0, region === "phuket" ? 2400 : 0),
       offset = new vec(-0.12, 1, city ? 0.53 : 0.96).setLength(overview());
-    viewButton.hidden = true;
+    tools.hidden = true;
     if (current) {
       fly(target, offset, true);
       return;
@@ -171,22 +179,36 @@ export async function engine(
     pose(target, offset);
     orbit.update();
   }
-  const viewButton = document.querySelector<HTMLButtonElement>("#lagoon")!;
-  const views = new Map<
-    string,
-    { label: string; target: [number, number, number]; offset: [number, number, number] }
-  >([
-    ["the-astra-samui-bophut", { label: "Lagoon view", target: [1.5, 2.3, 7.5], offset: [-25, 8.4, 2] }],
-    [
-      "bang-rak-4bed-designer-pool-villa-large-garden",
-      { label: "Garden view", target: [0, 3.35, -1.2], offset: [0.9, 6.45, 26] },
-    ],
-  ]);
-  let alternateView = false;
+  const tools = document.querySelector<HTMLElement>("#tour")!;
+  const move = document.querySelector<HTMLButtonElement>("#move")!;
+  let viewIndex = -1;
+  function pan(active: boolean) {
+    move.setAttribute("aria-pressed", String(active));
+    orbit.mouseButtons.LEFT = active ? T.MOUSE.PAN : T.MOUSE.ROTATE;
+    orbit.touches.ONE = active ? T.TOUCH.PAN : T.TOUCH.ROTATE;
+  }
+  move.onclick = () => pan(move.getAttribute("aria-pressed") !== "true");
+  function configureTour(p: Place) {
+    const views = tour(p.id, p.offPlan);
+    tools.hidden = !p.model;
+    pan(false);
+    const buttons = ["Full view", ...views.map((v) => v.label)].map((label, i) => {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.onclick = () => {
+        if (current !== p || flight?.returning || (flight?.destination && flight.destination !== p)) return;
+        viewIndex = i - 1;
+        const { end, finish } = closePose(p);
+        fly(end, finish, false, p);
+      };
+      return button;
+    });
+    tools.replaceChildren(...buttons, move);
+  }
   function closePose(p: Place) {
     const design = designFor(p.id);
-    const view = views.get(p.id);
-    if (alternateView && design && view) {
+    const view = tour(p.id, p.offPlan)[viewIndex];
+    if (design && view) {
       const localVector = (x: number, y: number, z: number) =>
         new vec(x, y, z).applyAxisAngle(new vec(0, 1, 0), design.heading);
       return {
@@ -194,7 +216,9 @@ export async function engine(
           .get(p)!
           .clone()
           .add(localVector(...view.target)),
-        finish: localVector(...view.offset).multiplyScalar(mobile() && design.build === "bangRak" ? 1.65 : 1),
+        finish: localVector(...view.offset).multiplyScalar(
+          mobile() && design.build !== "development" ? 1.45 : 1,
+        ),
       };
     }
     const a = design ? design.heading + design.angle : 0;
@@ -208,26 +232,10 @@ export async function engine(
       finish: new vec(Math.sin(a), design ? (design.pitch ?? 0.49) : 1.56, Math.cos(a)).setLength(dist),
     };
   }
-  function setAlternateView(value: boolean, p: Place) {
-    alternateView = value;
-    viewButton.textContent = value ? "Aerial view" : (views.get(p.id)?.label ?? "");
-  }
-  viewButton.onclick = () => {
-    if (
-      !current ||
-      !views.has(current.id) ||
-      flight?.returning ||
-      (flight?.destination && flight.destination !== current)
-    )
-      return;
-    setAlternateView(!alternateView, current);
-    const { end, finish } = closePose(current);
-    fly(end, finish, false, current);
-  };
   function select(p: Place) {
-    if (current === p && !flight) return;
-    setAlternateView(false, p);
-    viewButton.hidden = current !== p || !views.has(p.id);
+    viewIndex = -1;
+    tools.hidden = true;
+    if (current === p) configureTour(p);
     restoreMap();
     const { end, finish } = closePose(p);
     if (current) {
@@ -268,10 +276,12 @@ export async function engine(
     sun.position.copy(sun.target.position).add(new vec(-75, 85, 46).multiplyScalar(radius / 32));
     local = site(field, terrain, at, p.id, () => (dirty = true));
     island.add(local.group);
-    orbit.enablePan = orbit.zoomToCursor = false;
-    const hasView = views.has(p.id);
-    viewButton.hidden = !hasView;
-    orbit.minDistance = hasView ? 8 : p.model ? Math.max(10, (designFor(p.id)?.span ?? 30) * 0.4) : 165;
+    configureTour(p);
+    orbit.enablePan = orbit.screenSpacePanning = !!p.model;
+    orbit.zoomToCursor = !!p.model;
+    orbit.cursor.copy(at);
+    orbit.maxTargetRadius = radius * 1.25;
+    orbit.minDistance = p.model ? 3 : 165;
     orbit.maxDistance = overview() * 1.45;
   }
   // Replace the overview with local satellite detail after zooming in.
@@ -364,6 +374,12 @@ export async function engine(
   });
   let idle: number;
   orbit.addEventListener("change", () => {
+    if (current?.model && !flight) {
+      // Screen-space panning can otherwise carry the camera below ground.
+      const lift = Math.max(0, positions.get(current)!.y + 0.35 - orbit.target.y);
+      orbit.target.y += lift;
+      camera.position.y += lift;
+    }
     dirty = true;
     restoreMap();
     clearTimeout(idle);
@@ -423,8 +439,8 @@ export async function engine(
         locationPin.style.top = innerHeight * (mobile() ? 0.5 - 0.16 * framing : 0.5) + "px";
       }
       sun.intensity = 2.6 - close * 0.92;
-      // Beyond the fog, skip the entire coarse mesh and its materials.
-      land.visible = !current.model || distance > 145;
+      // Large developments use light fog, so keep the ridgeline behind them.
+      land.visible = current.type === "Condominium" || !current.model || distance > 145;
       local.show(distance < 1600);
       if (current.model && distance < 1600 && !renderer.shadowMap.enabled) {
         renderer.shadowMap.enabled = renderer.shadowMap.needsUpdate = true;

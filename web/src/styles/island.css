@@ -298,6 +298,7 @@ input {
     padding: 14px;
   }
   #detail h2 {
+    padding-right: 22px;
     font-size: 20px;
     margin: 7px 0;
   }
@@ -405,19 +406,133 @@ input {
   }
 }
 
-#lagoon {
+#tour {
+  position: absolute;
+  right: var(--gap);
+  top: calc(var(--gap) + 60px);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ink);
+  border-radius: 40px;
+}
+#tour button {
+  padding: 0 13px;
+  min-height: 36px;
+  font-size: 13px;
+}
+#tour button:first-child {
+  background: #fff;
+  color: var(--ink);
+}
+#tour button:hover,
+#move[aria-pressed="true"] {
   background: var(--lemon);
   color: var(--ink);
 }
-#lagoon:hover {
-  background: white;
+#atlas:not(.selected) #tour {
+  display: none;
 }
-@media (max-width: 440px) {
-  #controls:has(#lagoon:not([hidden])) {
-    gap: 5px;
+#photos {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  font-size: 13px;
+  min-height: 36px;
+  padding: 0 14px;
+}
+#gallery {
+  border: 0;
+  border-radius: 18px;
+  background: #102739;
+  color: white;
+  padding: 0;
+  width: min(94vw, 1100px);
+  max-height: 94dvh;
+}
+#gallery::backdrop {
+  background: #03121ee6;
+}
+#gallery img {
+  width: 100%;
+  display: block;
+  height: 62dvh;
+  object-fit: contain;
+  background: #071824;
+}
+#gallery section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px;
+}
+#gallery button {
+  font: 24px Arial;
+  background: var(--lemon);
+  color: var(--ink);
+  width: 44px;
+  padding: 0;
+}
+#gallery p {
+  margin: 0;
+  padding: 0 24px 20px;
+  text-align: center;
+  line-height: 1.6;
+}
+#dismiss {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+@media (max-width: 740px) {
+  #tour {
+    top: calc(var(--gap) + 52px);
+    max-width: calc(100% - 2 * var(--gap));
+    overflow: auto;
+    gap: 0;
   }
-  #lagoon, #lagoon:not([hidden]) + #home {
+  #tour button {
     font-size: 12px;
-    padding: 0 10px;
+    padding: 0 9px;
+    white-space: nowrap;
+  }
+  #photos {
+    left: 5px;
+    width: calc(28% - 10px);
+    padding: 4px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  #gallery img {
+    height: 54dvh;
+  }
+}
+#neighbors {
+  position: absolute;
+  left: 12px;
+  top: calc(min(23vh, 210px) - 50px);
+  display: flex;
+  gap: 4px;
+}
+#neighbors button {
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  font-size: 19px;
+}
+@media (max-width: 740px) {
+  #neighbors {
+    left: 0;
+    top: auto;
+    bottom: 10px;
+    width: 28%;
+    justify-content: center;
+    gap: 2px;
+  }
+  #neighbors button {
+    width: min(9vw, 36px);
+    min-height: 36px;
+    font-size: 16px;
   }
 }

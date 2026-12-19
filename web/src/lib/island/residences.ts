@@ -1,6 +1,7 @@
 import * as T from "three";
 import {
   ash,
+  beam,
   box,
   chair,
   planter,
@@ -42,6 +43,36 @@ const H = 3.6;
 function roof(g: Group, kind: Plan["roof"], w: number, d: number, y: number, trim: T.Material) {
   const a = w / 2 + 0.66,
     b = d / 2 + 0.74;
+  if (kind === "aframe") {
+    // Kedungu: the thatched eaves start at the loft, with exposed timber ribs.
+    const ridge = y + 2.8,
+      eaves = y - H - 0.15;
+    for (const side of [-1, 1]) {
+      const end = new T.Vector3(side * a, eaves, -d / 2);
+      const apex = new T.Vector3(0, ridge, -d / 2);
+      beam(g, straw, end, apex, 0.29, d + 2.4);
+      for (let z = 1.1; z >= -d - 1; z -= 1.1)
+        beam(
+          g,
+          walnut,
+          new T.Vector3(side * a, eaves - 0.17, z),
+          new T.Vector3(0, ridge - 0.17, z),
+          0.24,
+          0.17,
+        );
+    }
+    const section = new T.Shape();
+    section.moveTo(-a, eaves);
+    section.lineTo(0, ridge);
+    section.lineTo(a, eaves);
+    const pane = new T.ShapeGeometry(section);
+    for (const z of [0.12, -d - 0.12]) {
+      mesh(g, pane, glass, 0, 0, z);
+      for (let i = -2; i <= 2; i++)
+        box(g, walnut, 0.11, (ridge - eaves) * (1 - Math.abs(i) / 3), 0.25, (i * a) / 3, eaves, z);
+    }
+    return;
+  }
   if (kind === "flat") {
     box(g, trim, a * 2, 0.13, b * 2, 0, y, -d / 2);
     return;
@@ -158,7 +189,19 @@ function pavilion(
   for (let i = 0; i < floors; i++) {
     const over = i && plan.features.includes("cantilever") ? 1 : 0;
     const y = i * H;
+    if (plan.roof === "aframe" && i > 0) continue;
     room(g, 0, y, over, width, depth + over, skin);
+    if (plan.features.includes("frame") && i === floors - 1) {
+      const length = over + 1.2;
+      for (const sign of [-1, 1]) box(g, skin, 0.32, H, length, sign * (width / 2 - 0.08), y, length / 2);
+      box(g, skin, width + 0.18, 0.44, length, 0, y + H - 0.4, length / 2);
+      box(g, cedar, width - 0.35, 0.07, length, 0, y + H - 0.46, length / 2);
+    }
+    if (plan.features.includes("slats")) {
+      for (const sign of [-1, 1])
+        for (let k = 0; k < 7; k++)
+          box(g, walnut, 0.08, H - 0.18, 0.22, sign * (width / 2 - 0.2 - k * 0.16), y, over + 0.21);
+    }
     if (side) {
       const face = new T.Group();
       face.position.set((-side * width) / 2, y, -depth / 2);
@@ -189,10 +232,28 @@ function pavilion(
   }
   const top = H * floors;
   roof(g, plan.roof, width, depth, top, trim);
+  if (!side && plan.features.includes("solar")) {
+    shade(g, -width * 0.27, top + 0.14, -depth / 2, 5.2, 4.2);
+    table(g, -width * 0.27, top + 0.14, -depth / 2);
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 2; j++)
+        box(g, slate, 1.1, 0.14, 1.9, i * 1.17 + 0.6, top + 0.25, -depth * 0.67 + j * 2.1).rotation.x = 0.1;
+    guard(g, 0, top + 0.14, 0.5, width);
+  }
+  if (!side && plan.features.includes("skyPool")) {
+    water(g, 0, -depth * 0.68, width * 0.8, depth * 0.35, top + 0.14);
+    sunbeds(g, width * 0.21, top + 0.14, -depth * 0.23, 4);
+    guard(g, 0, top + 0.14, 0.45, width);
+    shade(g, -width * 0.28, top + 0.14, -depth * 0.22, 6, 3.2);
+  }
   if (!side && plan.features.includes("planted"))
     box(g, grass, width - 0.3, 0.11, depth - 0.25, 0, top + 0.13, -depth / 2);
   if (!side && plan.features.includes("roofDining")) {
-    table(g, 0, top + 0.14, -depth / 2);
+    if (plan.features.includes("planted")) {
+      shade(g, 0, top + 0.25, -depth / 2, 6, 5);
+      box(g, cedar, 6, 0.12, 5, 0, top + 0.17, -depth / 2);
+    }
+    table(g, 0, top + (plan.features.includes("planted") ? 0.24 : 0.14), -depth / 2);
     guard(g, 0, top + 0.14, 0.56, width);
     border(g, 0, top + 0.14, -depth + 0.28, width - 1);
   }
@@ -305,6 +366,15 @@ function villa(g: Group, p: Plan) {
       for (let j = 0; j < Math.floor(pd / 2.8); j++) chair(level, px + pw / 2 + 1.12, 5.09 + j * 2.62);
   }
   if (has("lawn")) box(level, grass, width - 0.44, 0.079, 3.2, x, 0, front - 1.78);
+  if (has("privacy")) {
+    for (const sign of [-1, 1]) {
+      const wallX = sign < 0 ? -left : right;
+      box(level, materials[p.finish], 0.18, 2.33, depth, wallX, 0, z);
+      for (let i = 0; i < 4; i++)
+        palmPot(level, wallX - sign * 0.76, 0, front - 1.4 - i * 1.66, 1.55 + 0.24 * (i % 2));
+    }
+    border(level, x, 0, front - 0.44, width - 0.3);
+  }
   if (has("court")) shade(level, 0, 0, 1.53, w * 0.83, 2.79);
   if (has("rocks")) {
     for (let i = 0; i < 7; i++) {
@@ -345,14 +415,20 @@ export function buildPlan(root: Group, p: Plan) {
   const { columns, rows, width, depth, left, right, back, front } = plot(p);
   if (p.features.includes("compound")) {
     terrace(root, 0, 0, 49, 44);
-    water(root, 0, 0, 5, 12);
+    box(root, grass, 48.8, 0.06, 43.8, 0, 0, 0);
+    box(root, sand, 8, 0.12, 41, 0, 0, 0);
+    water(root, 0, 12, 5, 12, 0.13);
+    for (let i = 0; i < 8; i++) for (const side of [-1, 1]) palmPot(root, side * 5, 0, -18 + i * 5, 2.4);
     for (let i = 0; i < 7; i++) {
       const side = i < 4 ? -1 : 1,
         unit = new T.Group();
-      unit.position.set(15 * side, 0, (i < 4 ? i - 1.5 : i - 5) * 10);
+      unit.position.set(9 * side, 0, (i < 4 ? i - 1.5 : i - 5.5) * 10);
       unit.rotation.y = (-side * Math.PI) / 2;
       root.add(unit);
       pavilion(unit, p, 0, 0, ...p.main);
+      guard(unit, 0, H, 0.84, p.main[0]);
+      box(unit, cedar, 4, 0.15, 3, 0, 0, 1.5);
+      table(unit, 0, 0.15, 1.65, 2.2);
     }
     return;
   }

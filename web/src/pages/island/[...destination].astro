@@ -30,6 +30,8 @@ const records = [
       ? pair
       : null;
   const design = designFor(p.id);
+  const condo = design?.build === "development";
+  const offPlan = sale && p.type === "Villa" && p.status.includes("Off-Plan");
   const model = design ? design.name || p.title : null;
   return {
     id: p.id,
@@ -47,6 +49,12 @@ const records = [
         ? p.nightly
         : (p.nightlyFixed ? "" : "From ") + p.nightly + " / night",
     href: `/${sale ? "property" : "rentals"}/${p.id}/`,
+    offPlan,
+    gallery: condo || offPlan ? p.gallery : undefined,
+    amenities: condo
+      ? p.features.map((f) => f.l).filter((label) =>
+          /pool|gym|fitness|sauna|spa\b|club|cinema|terrace|garden|wellness|lounge|concierge|restaurant|beach access|yoga|parking|lift/i.test(label))
+      : undefined,
     photo: optImg(p.image, "small"),
     original: p.image,
     model,
@@ -121,8 +129,10 @@ const places = records.map((p) => {
       <div id="status" role="status">
         Loading {name}…
       </div>
+      <nav id="tour" aria-label="Explore property" hidden>
+        <button id="move" aria-pressed="false" title="Drag to pan. Switch off to rotate.">✥ Move</button>
+      </nav>
       <div id="controls">
-        <button id="lagoon" hidden>Lagoon view</button>
         <button id="home">↖ &nbsp; {city ? "City" : "Island"} view</button>
         <button id="plus" aria-label="Zoom in">
           +
@@ -138,6 +148,7 @@ const places = records.map((p) => {
         <section id="results">
           <h2></h2>
           <div id="queue" hidden>
+            <button id="offPlan">Off-plan villas</button>
             <button id="ready">Villas</button>
             <button id="condos">Condos</button>
             <button id="waiting">Queued</button>
@@ -147,18 +158,33 @@ const places = records.map((p) => {
         </section>
         <section id="detail" hidden>
           <img alt="" />
+          <button id="photos" hidden>Gallery</button>
+          <nav id="neighbors" aria-label="Browse 3D homes">
+            <button id="previousHome" aria-label="Previous 3D home">←</button>
+            <button id="nextHome" aria-label="Next 3D home">→</button>
+          </nav>
           <div>
             <small></small>
             <h2></h2>
             <strong></strong>
             <p></p>
-            <a>View listing &nbsp; ↗</a>{" "}
+            <a target="_blank" rel="noopener" aria-label="View listing in a new tab">View listing &nbsp; ↗</a>{" "}
             <button id="backQueue" hidden>
               3D homes
             </button>
           </div>
         </section>
       </aside>
+      <dialog id="gallery" aria-label="Listing gallery">
+        <button id="dismiss" aria-label="Return to 3D view">×</button>
+        <img alt="" />
+        <section>
+          <button id="prev" aria-label="Previous image">‹</button>
+          <span role="status"></span>
+          <button id="next" aria-label="Next image">›</button>
+        </section>
+        <p></p>
+      </dialog>
       <footer>
         <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> ·{" "}
         <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">

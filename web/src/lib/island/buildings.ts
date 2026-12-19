@@ -18,6 +18,9 @@ export type Building = {
     | "terraced"
     | "anava"
     | "astra";
+  wrapPool?: boolean;
+  poolLevel?: number;
+  lakeside?: boolean;
   floors: number;
   count: number;
   width: number;
@@ -56,7 +59,15 @@ export const buildings: Record<string, Building> = {
     heading: 0.35,
   },
   "mo-residences-bangkok": { style: "riverside", floors: 51, count: 1, width: 38, depth: 30, heading: 0.33 },
-  "noble-emmerse-phrom-phong": { style: "crown", floors: 55, count: 1, width: 27, depth: 27, heading: 0.33 },
+  "noble-emmerse-phrom-phong": {
+    poolLevel: 4,
+    style: "crown",
+    floors: 55,
+    count: 1,
+    width: 27,
+    depth: 27,
+    heading: 0.33,
+  },
   "noble-form-thonglor-skyline-tower": {
     style: "bands",
     floors: 46,
@@ -106,7 +117,15 @@ export const buildings: Record<string, Building> = {
   "orla-nova-penthouse": { style: "orla", floors: 11, count: 3, width: 44, depth: 23, heading: -0.64 },
   "orla-seaview-penthouse": { style: "orla", floors: 11, count: 3, width: 44, depth: 23, heading: -0.64 },
   "orla-sol-penthouse": { style: "orla", floors: 11, count: 3, width: 44, depth: 23, heading: -0.64 },
-  "vela-pool-penthouse": { style: "steps", floors: 32, count: 1, width: 39, depth: 25, heading: -0.64 },
+  "vela-pool-penthouse": {
+    wrapPool: true,
+    style: "steps",
+    floors: 32,
+    count: 1,
+    width: 39,
+    depth: 25,
+    heading: -0.64,
+  },
   "vela-viento-2br-study": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
   "vela-viento-4br-duplex": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
   "vela-viento-dubai": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
@@ -152,6 +171,7 @@ export const buildings: Record<string, Building> = {
     heading: -1.6,
   },
   "bang-tao-lakeside-condominium-residences": {
+    lakeside: true,
     style: "garden",
     floors: 7,
     count: 3,
@@ -163,7 +183,7 @@ export const buildings: Record<string, Building> = {
   "eden-residences-4bed-penthouse-gardens-of-eden-c403": {
     style: "bronze",
     floors: 4,
-    count: 4,
+    count: 5,
     width: 43,
     depth: 16,
     heading: -1.6,
@@ -171,7 +191,7 @@ export const buildings: Record<string, Building> = {
   "eden-residences-phuket-gardens-of-eden": {
     style: "bronze",
     floors: 4,
-    count: 4,
+    count: 5,
     width: 43,
     depth: 16,
     heading: -1.6,
@@ -227,7 +247,7 @@ export const buildings: Record<string, Building> = {
   "layan-hillside-infinity-pool-residences": {
     style: "terraced",
     floors: 6,
-    count: 2,
+    count: 3,
     width: 58,
     depth: 23,
     heading: -1.6,
@@ -245,6 +265,7 @@ export const buildings: Record<string, Building> = {
 export function campus(b: Building) {
   if (b.style === "anava") return [146, 134];
   if (b.style === "astra") return [b.width, b.depth];
+  if (b.style === "terraced") return [b.width + 12, 114];
   if (b.style === "orla") return [156, 82];
   if (b.style === "bridge") return [122, 65];
   if (b.count === 1) return [b.width + 14, b.depth + 22];

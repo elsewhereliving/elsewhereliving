@@ -1,9 +1,22 @@
-import { astra } from "./astra";
+import { astra, palms } from "./astra";
 import * as T from "three";
-import { box, finish, glass, mesh, white, stone, pool, water, terrace } from "./architecture";
-import { palmPot, grass, slate, sand, shade, walnut } from "./estates";
+import { box, paving, rail, finish, glass, mesh, white, stone, pool, water, terrace } from "./architecture";
+import {
+  parasol,
+  sunbeds,
+  guard,
+  border,
+  table,
+  palmPot,
+  grass,
+  slate,
+  sand,
+  shade,
+  walnut,
+} from "./estates";
 import { campus, type Building } from "./buildings";
 
+const signal = finish("#b0242b");
 const bronze = finish("#856447", 0.45, 0.35);
 const blue = finish("#456779", 0.2, 0.55);
 
@@ -24,7 +37,7 @@ function block(
   const { style } = b;
   const frame = style === "bronze" ? bronze : style === "frames" ? slate : white;
   const rise = levels > 14 ? 4 : 3.35;
-  const rounded = ["curves", "forest", "orla", "bridge"].includes(style);
+  const rounded = b.lakeside || ["curves", "forest", "orla", "bridge"].includes(style);
   let slab: T.BufferGeometry | undefined;
   if (rounded) {
     const r = 3,
@@ -43,6 +56,8 @@ function block(
     slab = new T.ExtrudeGeometry(profile, { depth: 0.44, bevelEnabled: false, curveSegments: 5 });
     slab.rotateX(-Math.PI / 2);
   }
+  const arch =
+    style === "anava" ? new T.TorusGeometry((w / Math.round(w / 5.5)) * 0.46, 0.23, 5, 16, Math.PI) : null;
   for (let i = 0; i < levels; i++) {
     const y = i * rise;
     const setback = style === "steps" ? Math.floor(i / 5) * 0.7 : style === "terraced" ? 2.3 * i : 0;
@@ -59,28 +74,98 @@ function block(
       for (const sign of [-1, 1]) {
         const front = (sign * d) / 2 - (sign === 1 ? setback : 0);
         box(g, frame, style === "anava" ? 0.54 : 0.22, rise, 1, cx, y, front + sign * 0.38);
-        if (style === "anava" && i === 0 && j < bays) {
-          mesh(
-            g,
-            new T.TorusGeometry((w / bays) * 0.46, 0.23, 5, 16, Math.PI),
-            white,
-            cx + w / bays / 2,
-            y + 0.6,
-            front + sign * 0.58,
-          );
+        if (arch && i === 0 && j < bays) {
+          mesh(g, arch, white, cx + w / bays / 2, y + 0.6, front + sign * 0.58);
+        }
+        if (j < bays) {
+          const span = w / bays,
+            mx = cx + span / 2;
+          box(g, levels > 14 ? bronze : slate, 0.082, rise - 0.35, 0.09, mx, y, front + sign * 0.044);
+          if (style === "anava" && i > 0) {
+            for (const s of [-1, 1]) box(g, stone, 0.61, 2.9, 0.21, cx + s * 0.57, y, front + sign * 0.2);
+          }
         }
         if (j < bays && levels <= 12) {
+          box(g, rail, w / bays - 0.2, 1.07, 0.06, cx + w / bays / 2, y + 0.1, front + sign * 0.94);
+          box(g, frame, w / bays, 0.16, 1.1, cx + w / bays / 2, y, front + sign * 0.5);
           box(g, walnut, w / bays - 0.2, 0.12, 0.14, cx + w / bays / 2, y + 1.18, front + sign * 0.94);
           if (style === "forest" || (i + j) % 4 === 1)
             box(g, grass, (w / bays) * 0.8, 0.55, 0.72, cx + w / bays / 2, y + 0.55, front + sign * 0.7);
         }
       }
     }
+    for (const side of [-1, 1]) {
+      const x = shift + side * (w / 2 + 0.055);
+      for (let j = 1; j < Math.ceil(depth / 3); j++)
+        box(
+          g,
+          levels > 14 ? bronze : frame,
+          0.13,
+          rise,
+          0.12,
+          x,
+          y,
+          -d / 2 + (j * depth) / Math.ceil(depth / 3),
+        );
+    }
     if (style === "riverside" || style === "crown")
       for (const side of [-1, 1]) box(g, bronze, 1.8, rise, d + 0.8, side * w * 0.49, y, 0);
   }
   const top = levels * rise;
-  if (style === "ocean" || style === "bands") water(g, 0, d * 0.21, w * 0.7, d * 0.34, top);
+  if (
+    (style === "ocean" && levels > 3) ||
+    ["bands", "forest", "curves"].includes(style) ||
+    (style === "bronze" && b.count === 5) ||
+    (style === "orla" && levels === 11) ||
+    b.lakeside
+  ) {
+    const y = top + 0.18;
+    box(g, paving, w, 0.18, d, 0, top, 0);
+    water(g, 0, d * 0.21, style === "orla" ? 36 : w * 0.7, d * 0.34, y);
+    guard(g, 0, y, d * 0.48, w - 0.6);
+    for (const s of [-1, 1]) {
+      sunbeds(g, s * w * 0.16, y, -1.5, 4);
+      parasol(g, s * w * 0.16, y, -2.5);
+      palmPot(g, s * w * 0.42, y, -d * 0.3, 1.75);
+    }
+    shade(g, 0, y, -d * 0.32, 7, 3.5);
+    table(g, 0, y, -d * 0.32, 4);
+  }
+  if (style === "bronze" && b.count === 3 && x > 0 && z < 0) {
+    // Illustrated rooftop court above the three garden pools.
+    const y = top + 0.1;
+    box(g, blue, 32, 0.1, 16, 0, top, 0);
+    const court = new T.Group();
+    court.rotation.y = Math.PI / 2;
+    g.add(court);
+    for (const s of [-1, 1]) {
+      box(court, white, 0.09, 0.03, 23.78, s * 5.48, y, 0);
+      box(court, white, 0.09, 0.03, 23.78, s * 4.11, y, 0);
+      box(court, white, 11, 0.03, 0.09, 0, y, s * 11.89);
+      box(court, white, 8.22, 0.03, 0.09, 0, y, s * 6.4);
+    }
+    box(court, white, 0.09, 0.03, 12.8, 0, y, 0);
+    box(court, slate, 12, 0.94, 0.06, 0, y, 0);
+    box(court, white, 12, 0.04, 0.07, 0, y + 0.94, 0);
+  }
+  if (style === "frames") {
+    for (let i = 1; i < levels; i += 2) {
+      const y = i * rise;
+      box(g, slate, w * 0.64, 0.65, 5, 0, y - 0.65, d / 2 + 2);
+      water(g, 0, d / 2 + 2.6, w * 0.45, 3.3, y);
+      guard(g, 0, y, d / 2 + 4.45, w * 0.64);
+    }
+    box(g, slate, w + 4, 3, d + 3, 0, top, 0);
+    box(g, signal, w + 4.2, 0.36, d + 3.2, 0, top + 3, 0);
+  }
+  if (b.wrapPool) {
+    const y = top - 8;
+    box(g, paving, w + 8, 0.55, d + 6, 2, y - 0.55, 2);
+    water(g, 0, d / 2 + 1, w, 4, y);
+    water(g, w / 2 + 2, -1, 4, d + 8, y);
+    guard(g, 0, y, d / 2 + 4, w + 8);
+    sunbeds(g, -7, y, d / 2 - 2.3, 4);
+  }
   if (style === "crown") box(g, bronze, w * 0.72, 6, d * 0.76, 0, top, 0);
 }
 function anava(g: T.Group, b: Building) {
@@ -104,16 +189,48 @@ function anava(g: T.Group, b: Building) {
   ]) {
     block(g, b, x, z, a, w, d);
   }
-  for (let i = 0; i < 3; i++)
-    mesh(
-      g,
-      new T.CylinderGeometry(12 - i, 11 - i, 3.36, 36),
-      i === 1 ? glass : white,
-      0,
-      1.75 + i * 3.36,
-      23,
-    );
-  for (let j = -2; j <= 2; j++) box(g, stone, 1.7, 0.27, 19, j * 1.7, 0, 4);
+  const trees: number[][] = [];
+  // Oval central pavilion, stepped roof bar and the footbridges over the lagoon.
+  for (let i = 0; i < 3; i++) {
+    const y = i * 3.36;
+    mesh(g, new T.CylinderGeometry(12 - i, 12 - i, 3.36, 48), glass, 0, 1.75 + y, 24).scale.z = 0.67;
+    mesh(g, new T.CylinderGeometry(13 - i, 13 - i, 0.48, 48), white, 0, 3.35 + y, 24).scale.z = 0.69;
+    for (let j = 0; j < 32; j++) {
+      const a = (j * Math.PI) / 16;
+      box(g, white, 0.15, 3.36, 0.15, (12 - i) * Math.cos(a), y, 24 + (12 - i) * 0.67 * Math.sin(a));
+    }
+  }
+  shade(g, 0, 10.32, 24, 9, 5);
+  table(g, 0, 10.32, 24, 6);
+  for (const side of [-1, 1]) {
+    palmPot(g, side * 6.5, 10.32, 24, 1.7);
+    box(g, paving, 18, 0.23, 41, side * 30, 0.01, -18);
+    for (const x of [10, 20, 40, 48])
+      for (const z of [-35, -2, 9, 32, 41]) {
+        palmPot(g, side * x, 0.2, z, 2.8);
+      }
+    for (const z of [8, 35, 40]) border(g, side * 29, 0.1, z, 27);
+    for (const x of [7, 19, 41, 48])
+      for (const z of [-37, -2, 39]) trees.push([x * side, z, 7 + 2 * Math.sin(x + z)]);
+    for (const x of [6, 22, 38, 54]) trees.push([x * side, 63, 9]);
+    for (let j = 0; j < 23; j++) {
+      const t = j / 22;
+      const y = 0.25 + Math.sin(Math.PI * t) * 1.3;
+      const x = side * (9 + 11 * t);
+      box(g, white, 0.54, 0.18, 2.6, x, y, -28);
+      for (const s of [-1, 1]) {
+        box(g, white, 0.07, 0.94, 0.07, x, y, -28 + s * 1.26);
+        box(g, white, 0.54, 0.07, 0.09, x, y + 0.94, -28 + s * 1.26);
+      }
+    }
+  }
+  palms(g, trees);
+  box(g, paving, 18, 0.25, 21, 0, 0, 6);
+  box(g, stone, 7, 0.15, 34, 0, 0.08, 49);
+  for (let i = -2; i <= 2; i++) {
+    palmPot(g, i * 3, 0.26, 1, 2);
+    palmPot(g, i * 3, 0.26, 13, 2);
+  }
 }
 function opus(g: T.Group) {
   // A sculpted opening through the glazed envelope.
@@ -167,6 +284,15 @@ function opus(g: T.Group) {
     }
   }
 }
+function poolDeck(g: T.Group, z: number, width: number) {
+  box(g, paving, width + 4, 0.18, 12, 0, 0, z);
+  water(g, 0, z + 1.5, width, 7, 0.18);
+  for (const s of [-1, 1]) {
+    sunbeds(g, s * width * 0.21, 0.18, z - 3.8, 5);
+    parasol(g, s * width * 0.21, 0.18, z - 4.8);
+    palmPot(g, s * (width / 2 + 1), 0.18, z, 2.5);
+  }
+}
 export function development(g: T.Group, b: Building) {
   const [w, d] = campus(b);
   terrace(g, 0, 0, w, d, stone);
@@ -176,6 +302,7 @@ export function development(g: T.Group, b: Building) {
   else if (b.style === "opus") opus(g);
   else if (b.style === "bridge") {
     for (const s of [-1, 1]) block(g, b, s * 32, 0, 0, 40, 27, s === 1 ? 45 : 35);
+    poolDeck(g, 22, 34);
     for (const y of [58, 108]) {
       box(g, white, 27, 1.3, 13, 0, y, 0);
       box(g, glass, 27, 6, 11, 0, y + 1.3, 0);
@@ -184,28 +311,119 @@ export function development(g: T.Group, b: Building) {
   } else if (b.style === "orla") {
     for (const s of [-1, 0, 1])
       block(g, b, s * 49, s === 0 ? -12 : 3, -s * 0.22, 42, 24, 11 - Math.abs(s) * 2);
-    water(g, 0, 28, 78, 11);
+    poolDeck(g, 28, 78);
+  } else if (b.style === "terraced") {
+    // The Layan terraces step uphill behind one another, facing the same sea view.
+    for (let i = 0; i < 3; i++) {
+      const bench = new T.Group();
+      bench.position.set(0, 6 * i, 29 - 35 * i);
+      g.add(bench);
+      if (i) box(bench, stone, w - 2, 6 * i, 35, 0, -6 * i, 2);
+      block(bench, b, 0, 0, 0);
+      box(bench, paving, b.width, 0.19, 10, 0, 0, 16.5);
+      water(bench, 0, 17, b.width - 5, 6, 0.19);
+      for (const side of [-1, 1]) palmPot(bench, side * (b.width / 2 - 1), 0.19, 16, 2);
+    }
   } else if (b.count === 1) {
     block(g, b, 0, -4, 0);
-    box(g, sand, b.width + 8, 0.24, 7, 0, 0, b.depth / 2 + 3);
+    const z = b.depth / 2;
+    if (b.style === "bronze" || b.style === "riverside" || (b.style === "ocean" && b.floors === 3))
+      poolDeck(g, z + 4, b.width * 0.75);
+    else if (b.poolLevel) {
+      const elevation = (b.poolLevel - 1) * 4;
+      box(g, bronze, b.width + 10, elevation, 13, 0, 0, z + 3);
+      const deck = new T.Group();
+      g.add(deck);
+      deck.position.y = elevation;
+      poolDeck(deck, z + 3, 23);
+      water(deck, 15, z + 4, 4, 5, 0.18);
+      guard(deck, 0, 0.18, z + 9, b.width + 9);
+      box(g, glass, b.width, 4, 1, 0, 200, z - 3.6);
+      box(g, bronze, b.width + 2, 0.45, 2, 0, 204, z - 3.4);
+    } else {
+      box(g, sand, b.width + 8, 0.24, 13, 0, 0, z + 3.5);
+      box(g, glass, 10, 4, 3, 0, 0.24, z - 2);
+      box(g, bronze, 14, 0.48, 8, 0, 4.25, z);
+      for (const s of [-1, 1]) {
+        box(g, bronze, 0.35, 4, 0.35, s * 6, 0.24, z + 3.6);
+        box(g, bronze, 0.14, 4, 0.15, s * 1.5, 0.24, z - 0.45);
+        border(g, s * 10, 0.24, z + 1, 5);
+        palmPot(g, s * 8, 0.24, z + 3, 2.7);
+      }
+    }
   } else {
     const n = Math.ceil(b.count / 2);
+    const forest = b.style === "forest",
+      eden = b.style === "bronze" && b.count === 5;
+    const ayana = b.count === 8;
+    const resort = b.style === "curves" || forest || ayana || eden;
+    const standard = b.style === "garden" && b.count === 6;
     for (let i = 0; i < b.count; i++) {
       const side = i % 2 === 0 ? 1 : -1;
       const z = (Math.floor(i / 2) - (n - 1) / 2) * (b.width + 6);
       block(
         g,
         b,
-        side * (b.depth / 2 + 17),
+        side * (b.depth / 2 + 17 + (ayana ? Math.sin(i * 1.2) * 2 : 0)),
         z,
-        (-side * Math.PI) / 2,
+        (-side * Math.PI) / 2 + (ayana || forest ? Math.sin(i + 1) * 0.095 : 0),
         b.width,
         b.depth,
         b.count === 8 ? 4 + (i % 3) : b.floors,
       );
     }
-    water(g, 0, 0, 13, d * 0.76);
-    shade(g, -10, 0, d * 0.32, 5, 8);
+    const trees: number[][] = [];
+    for (let i = 0; i < Math.floor(d / 12); i++)
+      for (const s of [-1, 1]) trees.push([s * 14, -d / 2 + 6 + 12 * i, 6 + Math.sin(i) * 2]);
+    palms(g, trees);
+    box(g, resort ? grass : paving, 26, 0.11, d - 3, 0, 0, 0);
+    if (b.style === "bronze" && b.count === 3) {
+      for (const z of [-30, 0, 30]) water(g, 0, z, 12, 25, 0.11);
+    } else if (standard) {
+      water(g, 0, -32, 10, 25, 0.11);
+      water(g, 0, 8, 14, 36, 0.11);
+      shade(g, 0, 0.11, 38, 12, 9);
+      table(g, 0, 0.11, 38, 7);
+    } else if (b.lakeside) {
+      water(g, 0, 0, 14, d * 0.68, 0.11);
+      box(g, walnut, 16, 0.23, 2, 0, 0.11, -18);
+      guard(g, 0, 0.34, -17, 16);
+    } else if (resort) {
+      // A winding lagoon with timber crossings and planting on the islands.
+      const path = new T.Shape();
+      for (const sign of [-1, 1])
+        for (let j = 0; j <= 80; j++) {
+          const t = sign * (j / 40 - 1);
+          const x = sign * (5.9 + 1.3 * Math.cos(t * 12)) + (forest ? 2.9 : 1.5) * Math.sin(t * 9);
+          if (sign === -1 && j === 0) path.moveTo(x, t * d * 0.42);
+          else path.lineTo(x, t * d * 0.42);
+        }
+      path.closePath();
+      mesh(g, new T.ShapeGeometry(path), pool, 0, 0.2, 0).rotation.x = -Math.PI / 2;
+      for (const side of [-1, 1]) {
+        const z = side * d * 0.19;
+        box(g, walnut, 21, 0.23, 2.6, 0, 0.21, z);
+        for (const s of [-1, 1]) guard(g, 0, 0.44, z + s * 1.25, 21);
+        if (ayana || forest) {
+          mesh(g, new T.CylinderGeometry(2.2, 2.4, 0.35, 24), grass, 0, 0.23, z * 0.55);
+          palms(g, [[0, z * 0.55, 7]]);
+        }
+      }
+    } else water(g, 0, 0, 13, d * 0.76, 0.11);
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < Math.floor(d / 14); j++) {
+        const z = 14 * j - d / 2 + 9;
+        palmPot(g, s * 14, 0.1, z, 2.7);
+        if ((s < 0 && Math.abs(z - d * 0.32) < 7) || (resort && Math.abs(Math.abs(z) - d * 0.19) < 4))
+          continue;
+        if (resort) box(g, walnut, 4.5, 0.08, 4, s * 10, 0.04, z);
+        sunbeds(g, s * 9.6, 0.11, z, 3);
+        parasol(g, s * 9.6, 0.11, z - 1.1);
+        border(g, s * 10, 0.11, z + 4, 5);
+      }
+    }
+    shade(g, -10, 0.11, d * 0.32, 5, 8);
+    table(g, -10, 0.11, d * 0.32);
   }
   for (let i = 0; i < 12; i++) {
     const x = (i % 2 ? 1 : -1) * (w / 2 - 2.5),

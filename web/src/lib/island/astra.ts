@@ -181,7 +181,7 @@ function bridge(g: T.Group, x: number, z: number, length: number, angle: number)
 }
 
 // Merge fronds into a single canopy so the grove only needs one draw call.
-function palms(g: T.Group, trees: number[][]) {
+export function palms(g: T.Group, trees: number[][]) {
   const positions: number[] = [];
   for (const [x, z, h] of trees) {
     box(g, walnut, 0.22, h, 0.22, x, 0.2, z);

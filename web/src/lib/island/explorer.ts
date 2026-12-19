@@ -1,3 +1,4 @@
+import { optImg } from "../img";
 import type { Place, engine } from "./engine";
 
 export async function start() {
@@ -20,6 +21,16 @@ export async function start() {
   let queue = false,
     tab = "ready";
   let selected: Place | undefined;
+  function dismiss() {
+    if (selected && !results.hidden) {
+      results.hidden = true;
+      detail.hidden = false;
+      atlas.classList.add("selected");
+      panel.scrollTop = 0;
+      return;
+    }
+    close();
+  }
   function close() {
     if (location.hash) history.replaceState(null, "", location.pathname);
     pending = undefined;
@@ -35,7 +46,65 @@ export async function start() {
     };
     img.src = p.photo;
   }
-  function select(p: Place) {
+  const gallery = el<HTMLDialogElement>("#gallery");
+  const frame = el<HTMLImageElement>("#gallery img");
+  let index = 0;
+  function showPhoto(n: number) {
+    const photos = selected?.gallery;
+    if (!photos?.length) return;
+    index = (n + photos.length) % photos.length;
+    const original = photos[index];
+    frame.onerror = () => {
+      frame.onerror = null;
+      frame.src = original;
+    };
+    frame.src = optImg(original, "main");
+    frame.alt = selected!.title + " · " + (index + 1);
+    el("#gallery span").textContent = index + 1 + " / " + photos.length;
+  }
+  el("#photos").onclick = () => {
+    showPhoto(0);
+    const info = el("#gallery p");
+    info.textContent = selected?.amenities?.join(" · ") ?? "";
+    info.hidden = !info.textContent;
+    gallery.showModal();
+  };
+  el("#prev").onclick = () => showPhoto(index - 1);
+  el("#next").onclick = () => showPhoto(index + 1);
+  el("#dismiss").onclick = () => gallery.close();
+  gallery.onkeydown = (e) => {
+    if (e.key === "ArrowLeft") showPhoto(index - 1);
+    if (e.key === "ArrowRight") showPhoto(index + 1);
+  };
+  // Keep the current results (including search order) while stepping between homes.
+  let sequence: Place[] = [];
+  let scroll = 0;
+  let previousQuery = "";
+  function category(p: Place) {
+    return p.type === "Condominium" ? "condos" : p.offPlan ? "offPlan" : "ready";
+  }
+  function select(p: Place, fromResults = false) {
+    if (!fromResults) {
+      scroll = 0;
+      previousQuery = "";
+      tab = category(p);
+      sequence = filtered.filter((q) => q.model && category(q) === tab);
+    }
+    const photos = el("#photos");
+    photos.hidden = !p.gallery?.length;
+    photos.textContent = p.amenities?.length ? "Gallery & amenities" : "Gallery";
+    const position = sequence.indexOf(p);
+    el("#neighbors").hidden = position < 0 || sequence.length < 2;
+    if (position >= 0) {
+      for (const [id, step] of [
+        ["#previousHome", -1],
+        ["#nextHome", 1],
+      ] as const) {
+        const target = sequence[(position + step + sequence.length) % sequence.length];
+        el(id).title = target.title;
+        el(id).onclick = () => select(target, true);
+      }
+    }
     selected = p;
     atlas.classList.add("selected");
     panel.hidden = detail.hidden = false;
@@ -45,7 +114,7 @@ export async function start() {
     el("#detail small").textContent =
       p.area + " · " + p.kind + (p.bedrooms ? " · " + p.bedrooms + " beds" : "");
     el("#detail h2").textContent = p.model || p.title;
-    el("#backQueue").hidden = !queue;
+    el("#backQueue").hidden = !filtered.some((home) => home.model);
     history.replaceState(null, "", "#" + encodeURIComponent(p.id));
     el("#detail strong").textContent = p.price;
     el("#detail p").textContent =
@@ -56,7 +125,7 @@ export async function start() {
           : "Approximate pin. ") +
       (p.model
         ? p.type === "Condominium"
-          ? "Illustrative development exterior. Building details and heights are estimates."
+          ? "3D estimate. See listing images for building details."
           : "Exterior study based on listing photos. Dimensions estimated."
         : p.type !== "Land"
           ? "Queued for 3D modeling."
@@ -88,7 +157,13 @@ export async function start() {
           (p.model ? "3D · " : "") + (p.type === "Condominium" ? "Condo · " : "") + p.area + " · " + p.price;
         text.append(label, p.model || p.title);
         row.append(image, text);
-        row.onclick = () => select(p);
+        row.onclick = () => {
+          scroll = panel.scrollTop;
+          previousQuery = queue ? search.value : "";
+          sequence = matches.filter((q) => q.model);
+          if (!queue) tab = category(p);
+          select(p, true);
+        };
         return row;
       }),
     );
@@ -96,6 +171,7 @@ export async function start() {
   }
   function modelList(category: string) {
     const categories = [
+      ["offPlan", "Off-plan villas", filtered.filter((p) => p.offPlan)],
       ["ready", "Villas", filtered.filter((p) => p.model && p.type !== "Condominium")],
       ["condos", "Condos", filtered.filter((p) => p.model && p.type === "Condominium")],
       ["waiting", "Queued", filtered.filter((p) => !p.model && p.type !== "Land")],
@@ -122,10 +198,18 @@ export async function start() {
     );
   }
   el("#models").onclick = () => (places.some((p) => p.model) ? modelList("ready") : list(filtered));
+  el("#offPlan").onclick = () => modelList("offPlan");
   el("#ready").onclick = () => modelList("ready");
   el("#condos").onclick = () => modelList("condos");
   el("#waiting").onclick = () => modelList("waiting");
-  el("#backQueue").onclick = () => modelList(tab);
+  el("#backQueue").onclick = () => {
+    modelList(tab);
+    if (previousQuery) {
+      search.value = previousQuery;
+      render();
+    }
+    panel.scrollTop = scroll;
+  };
   function list(items: Place[], asQueue = false) {
     queue = asQueue;
     el("#queue").hidden = !queue;
@@ -145,11 +229,11 @@ export async function start() {
     if (!selected) map?.reset();
     close();
   };
-  el("#close").onclick = close;
+  el("#close").onclick = dismiss;
   el("#plus").onclick = () => map?.zoom(0.7);
   el("#minus").onclick = () => map?.zoom(1 / 0.7);
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") close();
+    if (!gallery.open && e.key === "Escape") dismiss();
   });
   const filters = document.querySelectorAll<HTMLButtonElement>("#filters button");
   filters.forEach(
@@ -165,8 +249,6 @@ export async function start() {
   window.addEventListener("hashchange", () => {
     const target = places.find((p) => p.id === location.hash.slice(1));
     if (target) {
-      queue = !!target.model;
-      tab = target.type === "Condominium" ? "condos" : "ready";
       select(target);
     } else close();
   });
@@ -184,8 +266,6 @@ export async function start() {
     status("");
     const initial = pending || places.find((p) => p.id === location.hash.slice(1));
     if (initial) {
-      queue = !!initial.model;
-      tab = initial.type === "Condominium" ? "condos" : "ready";
       select(initial);
     }
   } catch (error) {
