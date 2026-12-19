@@ -10,6 +10,7 @@
 
 import type { Listing, Rental } from "./types";
 import { locality, rentDest, bedsMax } from "./format";
+import { optImg } from "./img";
 
 export const SITE = "https://elsewhere.living";
 const BRAND = "Elsewhere Living";
@@ -155,7 +156,11 @@ const sizeValue = (s?: string | null) => {
   return m ? { "@type": "QuantitativeValue", value: Number(m[1].replace(/,/g, "")), unitCode: "MTK" } : undefined;
 };
 
-const images = (gallery: string[] | undefined) => gallery?.slice(0, 8).map((s) => abs(s));
+// Structured-data images use the optimized 1366px WebP variants. The original
+// /assets/listings/*.jpg files are removed from the deployment by
+// scripts/prune-dist-originals.mjs, so pointing at them produced 404s.
+const images = (gallery: string[] | undefined) =>
+  gallery?.slice(0, 8).map((s) => abs(optImg(s, "main")));
 
 export function listingLd(l: Listing) {
   const url = abs(`/property/${l.id}/`);
