@@ -2,6 +2,86 @@
 // coordinates anchor the site. Heading (radians from south toward east)
 // and dimensions are visual estimates from the gallery, not survey data.
 export const designs = {
+  "r-lombok-circular": {
+    name: "",
+    build: "courtyard",
+    heading: 0.12,
+    span: 34,
+    pad: 21,
+    target: 2.5,
+    pitch: 0.67,
+    angle: 0.17,
+  },
+  "r-lombok-circles": {
+    name: "",
+    build: "circles",
+    heading: 0.1,
+    span: 30,
+    pad: 21,
+    target: 6.6,
+    pitch: 0.61,
+    angle: 0.72,
+  },
+  "r-lombok-arched": {
+    name: "",
+    build: "arched",
+    heading: 0.17,
+    span: 31,
+    pad: 20,
+    target: 2.2,
+    pitch: 0.42,
+    angle: 0.32,
+  },
+  "r-lombok-twinwing": {
+    name: "",
+    build: "twinwing",
+    heading: 0.1,
+    span: 48,
+    pad: 28,
+    target: 4.3,
+    pitch: 0.39,
+    angle: -0.32,
+  },
+  "r-samui-plai-laem-12br-beachfront-estate": {
+    name: "",
+    build: "kerem",
+    heading: -0.93,
+    span: 36,
+    pad: 26,
+    target: 8.1,
+    pitch: 0.29,
+    angle: 0.09,
+  },
+  "r-samui-plai-laem-beachfront-pool-villa": {
+    name: "",
+    build: "beachfront",
+    heading: -0.93,
+    span: 17,
+    pad: 13,
+    target: 3.1,
+    pitch: 0.46,
+    angle: 0.28,
+  },
+  "r-samui-plai-laem-seaview-terrace-villa": {
+    name: "",
+    build: "seaview",
+    heading: -0.93,
+    span: 17,
+    pad: 13,
+    target: 4.2,
+    pitch: 0.45,
+    angle: -0.28,
+  },
+  "chaweng-hills-double-infinity-mansion": {
+    name: "",
+    build: "mansion",
+    heading: 1.59,
+    angle: 0.36,
+    pitch: 0.26,
+    span: 30.5,
+    target: 5.6,
+    pad: 24,
+  },
   "bangpor-3bed-seaview-infinity-pool-villa": {
     name: "Ang Thong Sunset",
     build: "sunset",
@@ -104,11 +184,12 @@ export const designs = {
     pitch: 0.63,
   },
 } as const;
-import { plans, plot } from "./plans";
+import { estates } from "./stays";
+import { plans, plot, estateLayout } from "./plans";
 import { buildings, campus } from "./buildings";
 type Design = {
   name: string;
-  build: (typeof designs)[keyof typeof designs]["build"] | "plan" | "development";
+  build: (typeof designs)[keyof typeof designs]["build"] | "plan" | "estate" | "development";
   heading: number;
   span: number;
   angle: number;
@@ -118,6 +199,20 @@ type Design = {
 };
 export function designFor(id: string): Design | undefined {
   if (Object.hasOwn(designs, id)) return designs[id as keyof typeof designs];
+  if (Object.hasOwn(estates, id)) {
+    const rows = estates[id];
+    const { width, depth, height } = estateLayout(rows);
+    return {
+      name: "",
+      build: "estate",
+      heading: rows.at(-1)![0].heading,
+      span: Math.max(width * 1.06, depth),
+      angle: 0.23,
+      pad: Math.hypot(width, depth) / 2 + 1,
+      target: height * 0.36,
+      pitch: 0.94,
+    };
+  }
   if (Object.hasOwn(plans, id)) {
     const p = plans[id],
       { totalWidth: w, totalDepth: d, height, left, right } = plot(p);

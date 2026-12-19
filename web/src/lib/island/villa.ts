@@ -1,6 +1,10 @@
+import { courtyard, circles, arched, twinwing } from "./lombok";
+import { kerem, beachfront, seaview } from "./kerem";
+import { mansion } from "./mansion";
+import { estates } from "./stays";
 import { plans } from "./plans";
 import { buildings } from "./buildings";
-import { buildPlan } from "./residences";
+import { buildPlan, buildEstate } from "./residences";
 import { development } from "./condos";
 import * as T from "three";
 import { designFor } from "./catalog";
@@ -186,13 +190,34 @@ function coral(g: T.Group) {
   planter(g, 5.08, 7.14, 6);
   planter(g, -10.65, -0.41, 6);
 }
-const builders = { sunset, boutique, coral, cantilever, ridge, beach, garden, thatch, rooftop, fitness, spa };
+const builders = {
+  courtyard,
+  circles,
+  arched,
+  twinwing,
+  kerem,
+  beachfront,
+  seaview,
+  mansion,
+  sunset,
+  boutique,
+  coral,
+  cantilever,
+  ridge,
+  beach,
+  garden,
+  thatch,
+  rooftop,
+  fitness,
+  spa,
+};
 export function buildHome(id: string) {
   const design = designFor(id);
   if (!design) return;
   const group = new T.Group();
   group.name = id;
-  if (design.build === "plan") buildPlan(group, plans[id]);
+  if (design.build === "estate") buildEstate(group, estates[id]);
+  else if (design.build === "plan") buildPlan(group, plans[id]);
   else if (design.build === "development") development(group, buildings[id]);
   else builders[design.build](group);
   // Bake repeated facade and garden parts in local coordinates before site placement.

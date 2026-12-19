@@ -1,3 +1,4 @@
+import { stays } from "./stays";
 // Exterior studies traced visually from the sale galleries. All lengths
 // are metres. Positions, unseen elevations and unlisted sizes are estimates.
 // +Z points toward the pool. Left wings have negative widths.
@@ -29,7 +30,13 @@ export type Feature =
   | "parasols"
   | "roofSala"
   | "loungeRight"
-  | "four";
+  | "four"
+  | "tPool"
+  | "plunge"
+  | "tennis"
+  | "village"
+  | "bridge"
+  | "slide";
 export type Plan = {
   heading: number;
   roof: "flat" | "hip" | "slope" | "wave" | "gable" | "thatch" | "barrel" | "thai" | "arc";
@@ -41,6 +48,7 @@ export type Plan = {
   features: Feature[];
 };
 export const plans: Record<string, Plan> = {
+  ...stays,
   "ban-tai-earthy-3bed-seaview-pool-villa": {
     heading: 3.08,
     roof: "flat",
@@ -454,19 +462,6 @@ export const plans: Record<string, Plan> = {
     pool: [8, 3, 0],
     wings: [[4.5, 2, 1, true]],
     features: ["pergolaLeft", "fins"],
-  },
-  "chaweng-hills-double-infinity-mansion": {
-    heading: 1.59,
-    roof: "flat",
-    finish: "teak",
-    lower: 1,
-    main: [22.4, 8.6, 1],
-    pool: [16, 5, -1],
-    wings: [
-      [-7, 6, 1],
-      [7, 7, 1],
-    ],
-    features: ["second", "lawn", "loungeLeft"],
   },
   "chaweng-hillside-4bed-seaview-infinity-pool-villa": {
     heading: 1.59,
@@ -1649,7 +1644,7 @@ export function plot(plan: Plan) {
   const front =
     Math.max(...plan.wings.map((v) => v[1]), pd + 3.5 + (has("pond") ? 3 : 0) + (has("second") ? 5 : 0)) +
     (has("lawn") ? 3.3 : 1.4);
-  const back = d + 1.4;
+  const back = d + 1.4 + (has("tennis") ? 20 : 0) + (has("village") ? 11 : 0);
   const width = left + right,
     depth = front + back;
   const columns = has("six") ? 3 : has("four") ? 4 : 1;
@@ -1658,4 +1653,27 @@ export function plot(plan: Plan) {
   const totalDepth = has("compound") ? 46 : rows * (depth + 2) - 2;
   const height = 3.6 * (plan.lower + Math.max(n, ...plan.wings.map((v) => v[2])));
   return { left, right, width, depth, front, back, columns, rows, totalWidth, totalDepth, height };
+}
+
+// Pack rows using each home's footprint so neighboring wings and pools stay clear.
+export function estateLayout(rows: Plan[][]) {
+  const gap = 2.5;
+  const sizes = rows.map((row) => row.map((plan) => ({ plan, ...plot(plan) })));
+  const widths = sizes.map((row) => row.reduce((w, p) => w + p.totalWidth + gap, -gap));
+  const depths = sizes.map((row) => Math.max(...row.map((p) => p.totalDepth)));
+  const width = Math.max(...widths);
+  const depth = depths.reduce((a, b) => a + b + gap, -gap);
+  const height = Math.max(...sizes.flat().map((p) => p.height));
+  let z = -depth / 2;
+  const units = sizes.flatMap((row, i) => {
+    let x = -widths[i] / 2;
+    const units = row.map((p) => {
+      const unit = { plan: p.plan, x: x + p.totalWidth / 2, z: z + depths[i] / 2 };
+      x += p.totalWidth + gap;
+      return unit;
+    });
+    z += depths[i] + gap;
+    return units;
+  });
+  return { units, width, depth, height };
 }

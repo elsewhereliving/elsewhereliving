@@ -32,7 +32,7 @@ import {
   straw,
   cedar,
 } from "./estates";
-import { plot, type Feature, type Plan } from "./plans";
+import { estateLayout, plot, type Feature, type Plan } from "./plans";
 type Group = T.Group;
 const materials = { white, sand, stone, teak: cedar, dark: slate, terracotta: finish("#c38363") };
 const H = 3.6;
@@ -211,6 +211,24 @@ function villa(g: Group, p: Plan) {
   const x = (right - left) / 2,
     z = (front - back) / 2;
   terrace(g, x, z, width, depth);
+  if (has("tennis")) {
+    const court = new T.Group();
+    court.position.set(x, 0, -back + 10);
+    g.add(court);
+    box(court, grass, 29, 0.1, 17, 0, 0, 0);
+    for (const side of [-1, 1]) {
+      for (const end of [11.9, 6.4]) box(court, white, 0.09, 0.02, 10.97, side * end, 0.11, 0);
+      for (const edge of [5.48, 4.11]) box(court, white, 23.8, 0.02, 0.09, 0, 0.11, side * edge);
+    }
+    box(court, white, 12.8, 0.02, 0.09, 0, 0.11, 0);
+    box(court, slate, 0.07, 0.92, 12, 0, 0.1, 0);
+    box(court, white, 0.09, 0.07, 12, 0, 1.02, 0);
+  }
+  if (has("village")) {
+    for (let i = -3; i <= 3; i++) {
+      pavilion(g, p, i * 6.65, -d - 2, 5, 6 + Math.abs(i) * 0.65, 1);
+    }
+  }
   const elevation = p.lower * H;
   for (let i = 0; i < p.lower; i++) {
     const dz = front - (has("second") ? 6.4 : 1.4) + (p.lower - 1 - i) * 1.1;
@@ -236,6 +254,21 @@ function villa(g: Group, p: Plan) {
       size = Math.abs(signed);
     pavilion(level, p, side * ((w + size) / 2 + (separate ? 2.2 : 0)), end, size, end + d * 0.84, n, side);
   }
+  if (has("bridge")) {
+    deck(level, 0, H, 3.4, w + 1, 1.58);
+    guard(level, 0, H, 2.67, w);
+    guard(level, 0, H, 4.15, w);
+  }
+  if (has("slide")) {
+    const curve = new T.CatmullRomCurve3([
+      new T.Vector3(-w / 2, H + 0.4, 4),
+      new T.Vector3(-4, 3.7, 4),
+      new T.Vector3(-2, 3.1, 6),
+      new T.Vector3(-4, 1.6, 9),
+      new T.Vector3(-1, 0.62, 11),
+    ]);
+    mesh(level, new T.TubeGeometry(curve, 46, 0.56, 15, false), ash, 0, 0, 0);
+  }
   if (pw) {
     const pz = 3.55 + pd / 2;
     if (has("bend")) {
@@ -255,6 +288,8 @@ function villa(g: Group, p: Plan) {
       );
       basin.rotation.x = Math.PI / 2;
     } else water(level, px, pz, pw, pd, 0, has("shared") ? white : stone);
+    if (has("tPool")) box(level, pool, 4, 0.15, 3.9, px, 0, 1.98);
+    if (has("plunge")) for (const side of [-1, 0, 1]) water(level, side * 3.9, 1.85, 3.1, 2.44);
     if (has("return")) box(level, pool, 3.3, 0.14, 3.7, px - pw / 2 + 1.65, 0, 1.9);
     if (has("spa")) water(level, px + pw / 2 - 1.52, pz, 2.47, 2.4, 0.22);
     if (has("cascade")) {
@@ -262,11 +297,12 @@ function villa(g: Group, p: Plan) {
       box(level, pool, 0.15, 1.33, 1.96, px + pw / 2 - 0.17, 0.13, pz);
     }
     if (has("pond")) water(level, px, pz + pd / 2 + 1.9, pw * 0.87, 1.65, 0, stone);
-    if (pw > pd) {
+    if (pw > pd && !has("plunge") && !has("tPool")) {
       const n = Math.max(2, Math.min(6, Math.floor(pw / 2.42)));
       sunbeds(level, px + (has("return") ? 1.2 : 0), 0, 1.99, n);
       if (has("parasols")) for (const side of [-1, 1]) parasol(level, px + side * 2.52, 0, 1.82);
-    } else for (let j = 0; j < Math.floor(pd / 2.8); j++) chair(level, px + pw / 2 + 1.12, 5.09 + j * 2.62);
+    } else if (pw <= pd)
+      for (let j = 0; j < Math.floor(pd / 2.8); j++) chair(level, px + pw / 2 + 1.12, 5.09 + j * 2.62);
   }
   if (has("lawn")) box(level, grass, width - 0.44, 0.079, 3.2, x, 0, front - 1.78);
   if (has("court")) shade(level, 0, 0, 1.53, w * 0.83, 2.79);
@@ -331,4 +367,15 @@ export function buildPlan(root: Group, p: Plan) {
       );
       villa(unit, p);
     }
+}
+
+export function buildEstate(g: Group, rows: Plan[][]) {
+  const { width, depth, units } = estateLayout(rows);
+  box(g, grass, width + 1, 0.18, depth + 1, 0, -0.27, 0);
+  for (const { plan, x, z } of units) {
+    const home = new T.Group();
+    home.position.set(x, 0, z);
+    g.add(home);
+    buildPlan(home, plan);
+  }
 }

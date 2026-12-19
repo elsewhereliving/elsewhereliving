@@ -36,7 +36,7 @@ const records = [
     title: p.title,
     area: p.location.split(" ·")[0],
     coords,
-    type: sale ? p.type : "Villa",
+    type: sale ? p.type : design?.build === "development" ? "Condominium" : "Villa",
 
     bedrooms: p.bedsLabel || p.beds,
 

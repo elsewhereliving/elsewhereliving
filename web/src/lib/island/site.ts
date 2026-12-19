@@ -58,6 +58,7 @@ export function site(
   const colour = new T.Color(),
     colours = [];
   const pad = design?.pad ?? 13;
+  const ungraded = new T.Color(0xffffff);
   const height = (dx: number, dz: number) => {
     const h = field.h(x + dx, z + dz);
     const blend = T.MathUtils.smoothstep(Math.hypot(dx, dz), pad, pad + 30);
@@ -83,11 +84,8 @@ export function site(
       ),
     );
     const t = house ? T.MathUtils.smoothstep(Math.hypot(dx, dz), pad + 1, pad + 26) : 1;
-    colour.set(0x587440).lerp(new T.Color(0xffffff), t);
-    if (house)
-      colour.multiplyScalar(
-        1 - (1 - t) * (0.17 + 0.18 * Math.sin(dx * 37 + dz * 71) * Math.cos(dx * 13 - dz * 19)),
-      );
+    colour.set(0x587440).lerp(ungraded, t);
+    if (house) colour.multiplyScalar(1 - (1 - t) * (0.17 + 0.08 * Math.sin(i * 178.94 + dx * dz * 0.07)));
     colours.push(colour.r, colour.g, colour.b);
   }
   geo.setAttribute("color", new T.Float32BufferAttribute(colours, 3));

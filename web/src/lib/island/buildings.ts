@@ -24,7 +24,18 @@ export type Building = {
   depth: number;
   heading: number;
 };
+const oceanview: Building = { style: "ocean", floors: 6, count: 3, width: 40, depth: 15, heading: -1.6 };
 export const buildings: Record<string, Building> = {
+  "r-phuket-bangtao-3bed-premium-residence": {
+    style: "garden",
+    floors: 7,
+    count: 3,
+    width: 46,
+    depth: 18,
+    heading: -1.58,
+  },
+  "r-phuket-laguna-oceanview-2bed-deluxe": oceanview,
+  "r-phuket-laguna-oceanview-2bed-penthouse": oceanview,
   "anava-samui": { style: "anava", floors: 4, count: 14, width: 35, depth: 14, heading: 3.12 },
   "the-astra-samui-bophut": { style: "astra", floors: 4, count: 3, width: 74, depth: 15, heading: 2.95 },
   "address-bali-pererenan-beachfront-residences": {
@@ -98,7 +109,7 @@ export const buildings: Record<string, Building> = {
   "vela-viento-2br-study": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
   "vela-viento-4br-duplex": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
   "vela-viento-dubai": { style: "bridge", floors: 45, count: 2, width: 40, depth: 27, heading: -0.64 },
-  "angsana-oceanview-laguna": { style: "ocean", floors: 6, count: 3, width: 40, depth: 15, heading: -1.6 },
+  "angsana-oceanview-laguna": oceanview,
   "ao-yon-three-bed-pool-suite-condo": {
     style: "ocean",
     floors: 3,
