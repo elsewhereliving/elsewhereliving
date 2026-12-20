@@ -245,7 +245,12 @@ export async function start() {
         row.onclick = () => {
           scroll = panel.scrollTop;
           previousQuery = queue ? search.value : "";
-          sequence = matches.filter((q) => q.model);
+          sequence = p.model
+            ? nearestPath(
+                p,
+                matches.filter((q) => q.model),
+              )
+            : [];
           if (!queue) tab = category(p);
           select(p, true);
         };
