@@ -1,0 +1,50 @@
+---
+import destinations from "../../data/destinations.json";
+import { explorerUrl, mainSite } from "../../lib/explorerLinks";
+const tokens = "/_ds/design-system-abef38a9-b4ec-454e-999b-5c22fa6c925a/tokens";
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Explore in 3D · Elsewhere Living</title>
+    {["colors", "fonts", "typography"].map(file => <link rel="stylesheet" href={tokens + "/" + file + ".css"} />)}
+  </head>
+  <body>
+    <main>
+      <a href={mainSite + "/"}><img width="142" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" /></a>
+      <h1>Explore in <i>3D</i></h1>
+      <nav aria-label="Destinations">
+        {destinations.map(d => (
+          <a href={explorerUrl(d.id)} data-preview={JSON.stringify(d.preview)}>
+            <img src={`/island/${d.id}-map.webp`} alt="" />
+            <span><small>{d.country}</small>{d.name}</span>
+            <b aria-hidden="true">↗</b>
+          </a>
+        ))}
+      </nav>
+      <footer>Terrain · AWS Terrain Tiles &nbsp; / &nbsp; Imagery · Esri, Maxar, Earthstar Geographics</footer>
+    </main>
+    <script>
+      import { loadDestinationPreviews } from "../../lib/destinationPreview";
+      loadDestinationPreviews();
+    </script>
+  </body>
+</html>
+<style>
+  body { margin:0; background:var(--navy); color:white; font-family:var(--font-sans) }
+  main { max-width:1120px; margin:auto; padding:clamp(20px,4vw,56px) }
+  h1 { font:300 clamp(44px,6vw,82px)/1 var(--font-serif); margin:.6em 0 }
+  i { color:var(--butter) }
+  nav { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+  nav a { display:flex; position:relative; align-items:end; justify-content:space-between; overflow:hidden; border-radius:16px; padding:20px; aspect-ratio:1.45; color:inherit; text-decoration:none; isolation:isolate; font:300 clamp(28px,3vw,44px)/1 var(--font-serif) }
+  nav img, nav :global(canvas), nav a::before { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; transition:transform .45s }
+  nav a::before { content:""; z-index:-1; background:linear-gradient(transparent 18%,#081e36ed) }
+  nav a:is(:hover,:focus-visible) :global(canvas) { transform:scale(1.07) }
+  small, footer { display:block; font:12px var(--font-sans); margin-bottom:6px; color:var(--mist) }
+  b { background:var(--butter); color:var(--navy); border-radius:50%; padding:10px; font:18px/1 Arial }
+  footer { margin-top:20px }
+  @media(max-width:720px){nav{grid-template-columns:repeat(2,1fr);gap:10px}nav a{padding:12px;aspect-ratio:.91;font-size:25px}b{position:absolute;top:10px;right:10px;padding:7px}}
+</style>

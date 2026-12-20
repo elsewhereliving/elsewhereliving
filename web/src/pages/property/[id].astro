@@ -5,6 +5,7 @@ import Badge from "../../components/Badge.astro";
 import Icon from "../../components/Icon.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import PropertyCard from "../../components/PropertyCard.astro";
+import ModelLink from "../../components/ModelLink.astro";
 import Map from "../../components/Map.astro";
 import Gallery from "../../components/react/Gallery.tsx";
 import SaveButton from "../../components/react/SaveButton.tsx";
@@ -122,6 +123,7 @@ const jsonLd = [
         <!-- Photos -->
         <div class="ew-detail__gallery reveal is-in" style="grid-area:gallery; min-width:0;">
           <Gallery images={l.gallery.map((s) => optImg(s, "main"))} thumbs={l.gallery.map((s) => optImg(s, "small"))} title={l.title} client:load />
+          {!l.offMarket && <ModelLink id={l.id} market={l.market} />}
         </div>
 
         <!-- Info card (sticky rail on desktop) -->
@@ -168,6 +170,8 @@ const jsonLd = [
                 </div>
               ))}
             </div>
+
+            {!l.offMarket && <ModelLink mobile id={l.id} market={l.market} />}
 
             <div style="margin-top:26px; padding-top:26px; border-top:1px solid var(--border-subtle);">
               <div style="color:var(--slate); margin-bottom:16px;"><Label>Enquire</Label></div>

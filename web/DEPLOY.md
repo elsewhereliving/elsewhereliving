@@ -164,3 +164,7 @@ Locally, leave all five unset: photos are generated into `web/public/_img/` and 
 - **The contact form** opens the visitor's email/WhatsApp — there's nothing to configure and no spam inbox to manage.
 - **Builds re-optimize photos** each time (the `_img` folder isn't stored in git, it's rebuilt). That's why the first deploy takes a few minutes.
 - **Repo size:** the photos make the repo large (~700MB). The first `git push` may take a while on a slow connection — that's normal, and only the first time.
+
+## 3D explorer
+
+Attach `3d.elsewhere.living` as a custom domain on the same Cloudflare Pages project before enabling the production links. The root opens the destination guide. Pages Functions serve the short destination paths from the existing map pages. The main site keeps the listing pages and all original URLs. For local development open `/island/explore/` or a short path such as `/bali`.
