@@ -1,5 +1,6 @@
 import { project } from "./projects";
 import { designFor } from "./catalog";
+import { masterplan } from "./masterplans";
 import { optImg } from "../img";
 import type { Place, engine } from "./engine";
 
@@ -183,8 +184,8 @@ export async function start() {
           ? "Neighborhood location only. "
           : "Approximate pin. ") +
       (p.model
-        ? designFor(p.id)?.build === "ariya"
-          ? "Illustrative masterplan. A8 is an owner resale."
+        ? masterplan(designFor(p.id)?.build)
+          ? masterplan(designFor(p.id)?.build)!.note
           : designFor(p.id)?.build === "noma"
             ? "Select a villa number on the masterplan. Plot 11 is marked sold in the brochure. Layout and dimensions estimated."
             : shared

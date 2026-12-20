@@ -731,4 +731,4 @@ input {
   background: white;
   color: var(--ink);
 }
-#plotPins.ariya button { width: 36px; }
+#plotPins.master button { width: 36px; }

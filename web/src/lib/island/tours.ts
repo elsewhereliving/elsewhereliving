@@ -1,4 +1,4 @@
-import { featured, ariyaID } from "./ariya";
+import { masterplan } from "./masterplans";
 import { nomaPlots } from "./noma";
 import { project, naia } from "./projects";
 import { designFor } from "./catalog";
@@ -12,11 +12,11 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
-  if (id === ariyaID("A") || id === ariyaID("B")) {
-    return featured.map(({ n, x, z, y, yaw, a }) => {
-      const angle = yaw + (a ? 0.25 : -0.32);
-      const r = a ? 31 : 29;
-      return view(n, [x, y + 0.15, z], [r * Math.sin(angle), a ? 16 : 13, r * Math.cos(angle)]);
+  const master = masterplan(designFor(id)?.build);
+  if (master) {
+    return master.plots.map(({ n, x, z, y, yaw, radius, rise, turn }) => {
+      const angle = yaw + turn;
+      return view(n, [x, y + 0.15, z], [radius * Math.sin(angle), rise, radius * Math.cos(angle)]);
     });
   }
   if (id === "maenam-beachside-pool-villa-collection") {

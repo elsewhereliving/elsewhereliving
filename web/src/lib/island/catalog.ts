@@ -21,7 +21,19 @@ const ariya = {
   target: 2,
   pad: 222,
 } as const;
+const signature = {
+  name: "",
+  build: "signature",
+  heading: 0,
+  span: 330,
+  angle: 0,
+  pitch: 8,
+  target: 2,
+  pad: 182,
+} as const;
 export const designs = {
+  "bophut-hillside-two-bed-garden-loft": signature,
+  "bophut-hillside-seaview-villa-collection": signature,
   "bangpor-3bed-seaview-pool-villa-type-a": ariya,
   "bangpor-3bed-seaview-pool-villa-type-b": ariya,
   "maenam-beachside-pool-villa-collection": {

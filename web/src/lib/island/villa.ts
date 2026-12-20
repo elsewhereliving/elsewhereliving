@@ -1,6 +1,7 @@
 import { project } from "./projects";
 import { neighbourhood } from "./neighbourhood";
 import { ariya } from "./ariya";
+import { signature } from "./signature";
 import { noma } from "./noma";
 import { wayoo } from "./wayoo";
 import { palms } from "./astra";
@@ -205,6 +206,7 @@ function coral(g: T.Group) {
 }
 const builders = {
   ariya,
+  signature,
   noma,
   wayoo,
   fahsai,
