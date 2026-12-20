@@ -1118,16 +1118,6 @@ export const plans: Record<string, Plan> = {
     ],
     features: ["lawn"],
   },
-  "thong-krut-8bed-panoramic-seaview-estate-villa": {
-    heading: -0.18,
-    roof: "flat",
-    finish: "white",
-    lower: 3,
-    main: [29, 9, 1],
-    pool: [25, 5, 0],
-    wings: [[-7.4, 3, 1]],
-    features: ["second", "balcony"],
-  },
   "thong-krut-elevated-seaview-pool-villa": {
     heading: -1.23,
     roof: "thai",

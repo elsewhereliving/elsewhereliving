@@ -15,6 +15,7 @@ import { kerem, beachfront, seaview } from "./kerem";
 import { mansion } from "./mansion";
 import { boomerang } from "./boomerang";
 import { ecohome } from "./ecohome";
+import { cactusVilla } from "./cactus";
 import { estates } from "./stays";
 import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
@@ -226,6 +227,7 @@ const builders = {
   mansion,
   boomerang,
   ecohome,
+  cactusVilla,
   sunset,
   boutique,
   coral,

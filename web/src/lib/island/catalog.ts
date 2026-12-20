@@ -168,6 +168,16 @@ export const designs = {
     pitch: 0.45,
     angle: -0.28,
   },
+  "thong-krut-8bed-panoramic-seaview-estate-villa": {
+    name: "",
+    build: "cactusVilla",
+    heading: -0.18,
+    angle: 0.3,
+    pitch: 0.36,
+    span: 78,
+    target: 5,
+    pad: 52,
+  },
   "laem-sor-eco-beachside-pool-villas": {
     name: "",
     build: "ecohome",
