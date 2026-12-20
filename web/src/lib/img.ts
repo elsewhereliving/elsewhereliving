@@ -2,12 +2,26 @@
 // scripts/optimize-images.mjs). Remote/unknown paths pass through unchanged.
 //   "small" → 480px wide WebP (cards, gallery thumbnails)
 //   "main"  → 1366px wide WebP (gallery hero frame)
+//
+// When PUBLIC_MEDIA_BASE is set (e.g. https://media.elsewhere.living), the
+// generated /_img/... variants are served from the Cloudflare R2 bucket behind
+// that domain instead of from the Pages deployment. Leave it unset for local
+// development and the paths stay site-relative (/_img/...), served from
+// public/_img (or dist/_img).
+
+const MEDIA_BASE = String(import.meta.env.PUBLIC_MEDIA_BASE || "").replace(/\/+$/, "");
+
+/** Prefix a generated /_img/... path with the media host, if one is configured. */
+export function mediaUrl(path: string): string {
+  return MEDIA_BASE && path.startsWith("/_img/") ? MEDIA_BASE + path : path;
+}
+
 export function optImg(src: string | undefined, size: "small" | "main"): string {
   if (!src) return "";
   if (!src.startsWith("/assets/")) return src; // remote (e.g. rentals CDN) or other
   if (/\.svg$/i.test(src)) return src;
   const w = size === "small" ? 480 : 1366;
-  return "/_img" + src.replace(/\.(jpe?g|png|webp)$/i, "") + "-" + w + ".webp";
+  return mediaUrl("/_img" + src.replace(/\.(jpe?g|png|webp)$/i, "") + "-" + w + ".webp");
 }
 
 // srcset over both generated widths, so cards don't download the 1366px
@@ -15,7 +29,7 @@ export function optImg(src: string | undefined, size: "small" | "main"): string 
 export function optImgSrcset(src: string | undefined): string | undefined {
   if (!src || !src.startsWith("/assets/") || /\.svg$/i.test(src)) return undefined;
   const base = "/_img" + src.replace(/\.(jpe?g|png|webp)$/i, "");
-  return `${base}-480.webp 480w, ${base}-1366.webp 1366w`;
+  return `${mediaUrl(base + "-480.webp")} 480w, ${mediaUrl(base + "-1366.webp")} 1366w`;
 }
 
 // How wide a card image actually renders: full-width on phones, half on
@@ -27,5 +41,5 @@ export const CARD_SIZES = "(max-width: 720px) 92vw, (max-width: 1080px) 46vw, 42
 // multi-MB — so og:image must point at the ~1200px JPEG, never the original.
 export function ogImg(src: string | undefined): string {
   if (!src || !src.startsWith("/assets/") || /\.svg$/i.test(src)) return src || "";
-  return "/_img" + src.replace(/\.(jpe?g|png|webp)$/i, "") + "-og.jpg";
+  return mediaUrl("/_img" + src.replace(/\.(jpe?g|png|webp)$/i, "") + "-og.jpg");
 }

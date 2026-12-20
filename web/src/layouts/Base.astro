@@ -46,7 +46,9 @@ const ogImageSrc = ogImg(image);
 const ogImage = new URL(ogImageSrc, Astro.site ?? "https://elsewhere.living").href;
 // Only our generated variants have a size we can promise; a few rental covers
 // still point at a remote CDN original of unknown dimensions.
-const ogSized = ogImageSrc.startsWith("/_img/");
+// Matches both the site-relative /_img/... and the R2 media host
+// (https://media.elsewhere.living/_img/...) when PUBLIC_MEDIA_BASE is set.
+const ogSized = ogImageSrc.includes("/_img/");
 
 // The agency entity is the same on every page — a stable @id, logo, description
 // and social profiles (it used to borrow each page's own description and photo,
@@ -59,7 +61,7 @@ const orgLd = {
   name: "Elsewhere Living",
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/assets/imagery/favicon-512.png`,
-  image: `${SITE_URL}/_img/assets/imagery/og-image-og.jpg`,
+  image: new URL(ogImg("/assets/imagery/og-image.jpg"), SITE_URL).href,
   description:
     "Boutique real estate agency for luxury villas, condominiums and land for sale in Koh Samui, Phuket, Bangkok, Bali and Dubai, with private villa rentals and custom-built homes.",
   email: "contact@elsewhere.living",
