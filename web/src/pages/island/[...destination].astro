@@ -1,0 +1,229 @@
+---
+import { explorerHome, explorerUrl, mainSite } from "../../lib/explorerLinks";
+import { designFor } from "../../lib/island/catalog";
+import { getListings, getRentals } from "../../lib/content";
+import { optImg } from "../../lib/img";
+import "../../styles/island.css";
+
+import destinations from "../../data/destinations.json";
+export function getStaticPaths() {
+  return destinations.map((place) => ({
+    params: { destination: place.id === "samui" ? undefined : place.id },
+    props: { place },
+  }));
+}
+const { place } = Astro.props;
+const { bbox, name, id, country } = place;
+const city = id === "bangkok" || id === "dubai";
+const tokens = "/_ds/design-system-abef38a9-b4ec-454e-999b-5c22fa6c925a/tokens";
+const records = [
+  ...(await getListings()).filter((p) => p.market === name),
+  ...(await getRentals()).filter((p) => p.location.includes(name)),
+].map((p) => {
+  const sale = "price" in p;
+  const pair = p.mapQuery?.split(",").map(Number);
+  const coords =
+    pair?.length === 2 &&
+    pair[0] > bbox.south &&
+    pair[0] < bbox.north &&
+    pair[1] > bbox.west &&
+    pair[1] < bbox.east
+      ? pair
+      : null;
+  const design = designFor(p.id);
+  const resort = design?.build === "kelingking";
+  const condo = design?.build === "development";
+  const offPlan = design?.build === "fahsai" || (sale && (p.type === "Villa" || resort) && p.status.includes("Off-Plan"));
+  const model = design ? design.name || p.title : null;
+  return {
+    id: p.id,
+    coastal: /(?:beach|ocean|sea|water)[ -]?front|beachside|cliff[ -]?top|headland|sea[ -]?view|ocean[ -]?view|lagoon|beach access/i.test(
+      [p.id, p.title, p.view, p.blurb, ...p.features.map((f) => f.l)].join(" ")
+    ),
+    title: p.title,
+    area: p.location.split(" ·")[0],
+    coords,
+    type: resort ? "Resort" : sale ? p.type : design?.build === "development" ? "Condominium" : "Villa",
+
+    bedrooms: p.bedsLabel || p.beds,
+
+    kind: sale ? "Buy" : "Stay",
+    price: sale
+      ? p.price
+      : !p.nightlyNum
+        ? p.nightly
+        : (p.nightlyFixed ? "" : "From ") + p.nightly + " / night",
+    href: `${mainSite}/${sale ? "property" : "rentals"}/${p.id}/`,
+    offPlan,
+    gallery: condo || offPlan ? p.gallery : undefined,
+    amenities: condo
+      ? p.features.map((f) => f.l).filter((label) =>
+          /pool|gym|fitness|sauna|spa\b|club|cinema|terrace|garden|wellness|lounge|concierge|restaurant|beach access|yoga|parking|lift/i.test(label))
+      : undefined,
+    photo: optImg(p.image, "small"),
+    original: p.image,
+    model,
+  };
+});
+// Missing coordinates share the nearest published pin to their neighborhood centroid.
+const places = records.map((p) => {
+  if (p.coords) return { ...p, approximate: false };
+  const nearby = records.filter((q) => q.area === p.area && q.coords).map((q) => q.coords!);
+  if (!nearby.length)
+    return {
+      ...p,
+      approximate: true,
+      coords: [(bbox.north + bbox.south) / 2, (bbox.east + bbox.west) / 2],
+      area: p.area + " (region only)",
+    };
+  const mean = [0, 1].map((i) => nearby.reduce((s, c) => s + c[i], 0) / nearby.length);
+  const distance = (c: number[]) => Math.hypot(c[0] - mean[0], c[1] - mean[1]);
+  return { ...p, approximate: true, coords: nearby.sort((a, b) => distance(a) - distance(b))[0] };
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="data:," />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={"https://3d.elsewhere.living/" + id} />
+    <script is:inline define:vars={{ destinationUrl: explorerUrl(id) }}>
+      if (["elsewhere.living", "www.elsewhere.living"].includes(location.hostname)) {
+        location.replace(destinationUrl + location.search + location.hash);
+      }
+    </script>
+    <title>{name} in 3D · Elsewhere Living</title>
+    <link rel="stylesheet" href={tokens + "/colors.css"} />
+    <link rel="stylesheet" href={tokens + "/fonts.css"} />
+    <link rel="stylesheet" href={tokens + "/typography.css"} />
+  </head>
+  <body>
+    <main id="atlas" data-region={id} data-places={JSON.stringify(places)}>
+      <canvas aria-label={`3D map of ${name}`}></canvas>
+      <div id="pins"></div>
+      <div id="locationPin" hidden aria-hidden="true"></div>
+      <header>
+        <div id="regions">
+          <a href={mainSite + "/#destinations"}>
+            <img width="134" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" />
+          </a>
+          <button id="region" popovertarget="destinations" aria-label={`Explore other destinations in 3D. Current map: ${name}`}>
+            {name} <span aria-hidden="true">⌄</span>
+          </button>
+          <nav id="destinations" popover="auto" aria-label="Other 3D maps">
+            <small>Explore 3D homes in</small>
+            {destinations.filter(d => d.id !== id).map(d => (
+              <a href={explorerUrl(d.id)}>
+                <img src={`/island/${d.id}-map.webp`} width="46" height="46" alt="" loading="lazy" />
+                <span>{d.name}<small>{d.country}</small></span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+            <a href={explorerHome}>All destinations <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <div id="tools">
+          <div id="filters">
+            {["All", "Buy", "Stay"]
+              .filter((kind) => kind === "All" || places.some((p) => p.kind === kind))
+              .map((s, i) => (
+                <button data-kind={s} aria-pressed={i === 0 ? "true" : "false"}>{s}</button>
+              ))}
+          </div>
+          <button id="browse">☰ &nbsp; List</button>
+        </div>
+      </header>
+      <section id="intro">
+        <small>
+          {country} &nbsp; / &nbsp; {city ? "City" : "Island"} explorer
+        </small>
+        <h1>
+          {id === "samui" ? (
+            <>
+              Koh <i>Samui</i>
+            </>
+          ) : (
+            name
+          )}
+        </h1>
+        <button id="models">
+          {places.some((p) => p.model) ? "Explore 3D homes" : "Explore stays"} &nbsp; ↗
+        </button>
+        <span id="count"></span> · Drag to orbit, scroll or pinch to zoom
+      </section>
+      <div id="status" role="status">
+        Loading {name}…
+      </div>
+      <nav id="tour" aria-label="Explore property" hidden>
+        <button id="move" aria-pressed="false" title="Drag to pan. Switch off to rotate.">✥ Move</button>
+      </nav>
+      <div id="controls">
+        <button id="nearby" hidden>Explore nearby</button>
+        <button id="home">↖ &nbsp; {city ? "City" : "Island"} view</button>
+        <button id="plus" aria-label="Zoom in">
+          +
+        </button>
+        <button id="minus" aria-label="Zoom out">
+          −
+        </button>
+      </div>
+      <aside hidden>
+        <button id="close" aria-label="Close panel">
+          ×
+        </button>
+        <section id="results">
+          <h2></h2>
+          <div id="queue" hidden>
+            <button id="offPlan">Off-plan</button>
+            <button id="ready">Villas</button>
+            <button id="condos">Condos</button>
+            <button id="waiting">Queued</button>
+          </div>
+          <input type="search" placeholder="Search by area or property" aria-label="Search properties" />
+          <div id="rows"></div>
+        </section>
+        <section id="detail" hidden>
+          <img alt="" />
+          <button id="photos" hidden>Gallery</button>
+          <nav id="neighbors" aria-label="Browse 3D homes">
+            <button id="previousHome" aria-label="Previous 3D home">←</button>
+            <button id="nextHome" aria-label="Next 3D home">→</button>
+          </nav>
+          <div>
+            <small></small>
+            <h2></h2>
+            <strong></strong>
+            <p></p>
+            <a target="_blank" rel="noopener" aria-label="View listing in a new tab">View listing &nbsp; ↗</a>{" "}
+            <button id="backQueue" hidden>
+              3D homes
+            </button>
+          </div>
+        </section>
+      </aside>
+      <dialog id="gallery" aria-label="Listing gallery">
+        <button id="dismiss" aria-label="Return to 3D view">×</button>
+        <img alt="" />
+        <section>
+          <button id="prev" aria-label="Previous image">‹</button>
+          <span role="status"></span>
+          <button id="next" aria-label="Next image">›</button>
+        </section>
+        <p></p>
+      </dialog>
+      <footer>
+        <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> ·{" "}
+        <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">
+          Esri World Imagery, Maxar, Earthstar Geographics
+        </a>
+      </footer>
+    </main>
+    <script>
+      import { start } from "../../lib/island/explorer";
+      start();
+    </script>
+  </body>
+</html>

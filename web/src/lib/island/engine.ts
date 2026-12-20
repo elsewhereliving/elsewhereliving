@@ -1,0 +1,729 @@
+import { featured, ariyaID } from "./ariya";
+import { project, naia } from "./projects";
+import { nomaPlots } from "./noma";
+import { tour } from "./tours";
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { HeightField, gridGeometry, imageryTexture, seaMaterial } from "./world";
+import { site, tongKrut } from "./site";
+import { designFor } from "./catalog";
+
+export type Place = {
+  id: string;
+  type: string;
+  coords: [number, number];
+  approximate: boolean;
+  coastal: boolean;
+  area: string;
+  title: string;
+  model: string | null;
+  kind: string;
+  bedrooms: string;
+  href: string;
+  price: string;
+  offPlan: boolean;
+  gallery?: string[];
+  amenities?: string[];
+  photo: string;
+  original: string;
+};
+const vec = T.Vector3;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export async function engine(
+  canvas: HTMLCanvasElement,
+  places: Place[],
+  pins: HTMLElement,
+  choose: (items: Place[]) => void,
+  notice: (message: string) => void,
+) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const region = canvas.closest<HTMLElement>("#atlas")!.dataset.region!;
+  const city = region === "bangkok" || region === "dubai";
+  const [meta, data] = await Promise.all(
+    ["json", "bin"].map(async (ext) => {
+      const response = await fetch("/island/" + region + "-height." + ext);
+      if (!response.ok) throw Error("Missing elevation data");
+      return ext === "json" ? response.json() : response.arrayBuffer();
+    }),
+  );
+  const field = new HeightField(meta, new Int16Array(data));
+  const scale = Math.max(field.halfX, field.halfZ) / 17250;
+  const haze = 0.000004 / Math.max(1, scale);
+  const farPlane = Math.max(250000, field.halfX * 17);
+  const island = new T.Scene();
+  island.background = new T.Color("#bcdae4");
+  const fog = new T.FogExp2(0xbcdae4, haze);
+  island.fog = fog;
+  const sun = new T.DirectionalLight(0xfff2d6, 2.6);
+  sun.position.set(-4, 4, 2);
+  island.add(sun, new T.HemisphereLight(0xeafaff, 0x759680, 1.45));
+  const bounds = [-field.halfX, -field.halfZ, field.halfX, field.halfZ] as const;
+  const terrain = gridGeometry(field, ...bounds, (innerWidth <= 740 ? 48 : 29) * scale);
+  const ground = new T.MeshStandardMaterial({ color: 0x60874a, envMapIntensity: 0 });
+  const land = new T.Mesh(terrain, ground);
+  island.add(land);
+  const water = seaMaterial(field, field.depthTexture(), sun.position);
+  const ocean = new T.Mesh(new T.PlaneGeometry(400000, 400000), water);
+  ocean.rotation.x = -Math.PI / 2;
+  ocean.position.y = 0.35;
+  ocean.visible = !city;
+  island.add(ocean);
+  const anchors = new Map<Place, T.Vector3>();
+  const positions = new Map(
+    places.map((p) => {
+      const { x, z } = field.toWorld(...p.coords);
+      const design = designFor(p.id),
+        shared = project(design?.build);
+      if (shared && design) {
+        const anchor = new vec(x, shared.layout === naia ? 2 : field.h(x, z), z);
+        anchors.set(p, anchor);
+        return [
+          p,
+          anchor
+            .clone()
+            .add(new vec(shared.x, shared.y, shared.z).applyAxisAngle(new vec(0, 1, 0), design.heading)),
+        ];
+      }
+      // Leave a garden between the two conceptual footprints without moving the listing address.
+      if (p.id === tongKrut[0]) {
+        const heading = designFor(p.id)!.heading;
+        return [p, new vec(x + 10 * Math.cos(heading), 2, z - 10 * Math.sin(heading))];
+      }
+      return [p, new vec(x, tongKrut.includes(p.id) ? 2 : Math.max(2, field.h(x, z)), z)];
+    }),
+  );
+  const camera = new T.PerspectiveCamera(42, 1, 10, 250000);
+  const orbit = new OrbitControls(camera, canvas);
+  orbit.screenSpacePanning = false;
+  orbit.maxPolarAngle = 1.28;
+  orbit.cursor.set(0, 0, 0);
+  orbit.maxTargetRadius = Math.hypot(field.halfX, field.halfZ);
+  orbit.zoomToCursor = true;
+
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.bias = -0.0001;
+  Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, far: 210 });
+  sun.shadow.camera.updateProjectionMatrix();
+  island.add(sun.target);
+  const locationPin = document.getElementById("locationPin")!;
+  let current: Place | undefined, local: ReturnType<typeof site> | undefined;
+  let visible = places,
+    dirty = true;
+  const mobile = () => innerWidth <= 740;
+  const overview = () => {
+    if (region === "samui") return Math.max(33900, 32600 / camera.aspect);
+    if (city)
+      return region === "dubai"
+        ? Math.max(23700, 24000 / camera.aspect)
+        : Math.max(11500, 9600 / camera.aspect);
+    return Math.max(field.halfZ * 2.42, (field.halfX * 2.82) / camera.aspect);
+  };
+  function resize() {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    dirty = true;
+  }
+  function pose(target: T.Vector3, offset: T.Vector3) {
+    orbit.target.copy(target);
+    camera.position.copy(target).add(offset);
+    camera.lookAt(target);
+    dirty = true;
+  }
+  type Flight = {
+    start: number;
+    from: T.Vector3;
+    offset: T.Vector3;
+    end: T.Vector3;
+    finish: T.Vector3;
+    returning: boolean;
+    destination?: Place;
+    routeLength: number;
+  };
+  let flight: Flight | undefined;
+  function fly(end: T.Vector3, finish: T.Vector3, returning = false, destination?: Place) {
+    orbit.enabled = false;
+    flight = {
+      start: performance.now(),
+      from: orbit.target.clone(),
+      offset: camera.position.clone().sub(orbit.target),
+      end,
+      finish,
+      returning,
+      destination,
+      routeLength: Math.hypot(end.x - orbit.target.x, end.z - orbit.target.z),
+    };
+  }
+  function clearSite() {
+    if (local) {
+      island.remove(local.group);
+      local.dispose();
+      local = undefined;
+    }
+    locationPin.hidden = true;
+    current = undefined;
+    flight = undefined;
+    renderer.shadowMap.enabled = false;
+    orbit.enabled = orbit.enablePan = orbit.zoomToCursor = true;
+    pan(false);
+    orbit.screenSpacePanning = false;
+    orbit.cursor.set(0, 0, 0);
+    orbit.maxTargetRadius = Math.hypot(field.halfX, field.halfZ);
+    orbit.minDistance = 1350;
+    orbit.maxDistance = overview() * 1.45;
+    pins.hidden = false;
+    land.visible = true;
+    camera.clearViewOffset();
+    sun.target.position.set(0, 0, 0);
+    sun.position.set(-4, 4, 2);
+    dirty = true;
+  }
+  function distances(p: Place) {
+    const centre = positions.get(p)!;
+    return visible
+      .filter((q) => q !== p)
+      .map((q) => {
+        const at = positions.get(q)!;
+        return { place: q, metres: Math.hypot(at.x - centre.x, at.z - centre.z) };
+      })
+      .sort((a, b) => a.metres - b.metres);
+  }
+  function nearby(p: Place) {
+    const centre = positions.get(p)!.clone();
+    const neighbors = distances(p).filter((q) => q.metres > 25);
+    const range = neighbors[Math.min(4, neighbors.length - 1)]?.metres ?? 580;
+    const distance = T.MathUtils.clamp(
+      (range * 3.1) / Math.min(camera.aspect, 1),
+      1550,
+      Math.min(4800, overview() * 0.48),
+    );
+    tools.hidden = true;
+    fly(centre, new vec(0, 1, 0.45).setLength(distance), true);
+  }
+  function reset() {
+    resize();
+    const target =
+        region === "samui"
+          ? new vec(mobile() ? 0 : -1600, 0, -900)
+          : new vec(0, 0, region === "phuket" ? 2400 : 0),
+      offset = new vec(-0.12, 1, city ? 0.53 : 0.96).setLength(overview());
+    tools.hidden = true;
+    if (current) {
+      fly(target, offset, true);
+      return;
+    }
+    clearSite();
+    pose(target, offset);
+    orbit.update();
+  }
+  const tools = document.querySelector<HTMLElement>("#tour")!;
+  const move = document.querySelector<HTMLButtonElement>("#move")!;
+  let viewIndex = -1;
+  let plotIndex = 1;
+  const plotPins = document.createElement("div");
+  plotPins.id = "plotPins";
+  plotPins.hidden = true;
+  pins.after(plotPins);
+  let requestedView = -1;
+  function createPlotPins(ariya: boolean) {
+    plotPins.classList.toggle("ariya", ariya);
+    const plots = ariya ? featured : nomaPlots;
+    plotPins.replaceChildren(
+      ...plots.map(({ n }, i) => {
+        const button = document.createElement("button");
+        button.textContent = String(n);
+        button.title = "Villa " + n + (n === 11 ? " · Sold in project documents" : n === "A8" ? " · Owner resale" : "");
+        button.setAttribute("aria-label", button.title);
+        if (n === 11) button.className = "sold";
+        button.onclick = () => {
+          if (!current || flight) return;
+          if (ariya) return showView(current, i);
+          plotIndex = i;
+          configureTour(current);
+          showView(current, 0);
+        };
+        return button;
+      }),
+    );
+  }
+  function showView(p: Place, index: number) {
+    if (current !== p || flight?.returning || (flight?.destination && flight.destination !== p)) return;
+    if (index >= 0 && index < featured.length && designFor(p.id)?.build === "ariya") {
+      const to = places.find((q) => q.id === ariyaID(featured[index].n));
+      if (to && p !== to) {
+        requestedView = index;
+        choose([to]);
+        requestedView = -1;
+        return;
+      }
+    }
+    viewIndex = index;
+    tools.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.view) === index));
+    });
+    const { end, finish } = closePose(p);
+    fly(end, finish, false, p);
+  }
+  function projectPlots() {
+    const design = current && designFor(current.id);
+    const ariya = design?.build === "ariya";
+    plotPins.hidden = !!flight || viewIndex !== -1 || (!ariya && design?.build !== "noma");
+    if (plotPins.hidden || !current || !design) return;
+    camera.updateMatrixWorld();
+    const at = positions.get(current)!;
+    const axis = new vec(0, 1, 0);
+    const plots = ariya ? featured : nomaPlots;
+    const screen: { x: number; y: number }[] = [];
+    plots.forEach((plot, i) => {
+      const point = new vec(plot.x, "y" in plot ? plot.y + 5 : 8.2, plot.z)
+        .applyAxisAngle(axis, design.heading)
+        .add(at)
+        .project(camera);
+      const button = plotPins.children[i] as HTMLButtonElement;
+      button.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
+      let x = ((1 + point.x) * innerWidth) / 2;
+      const y = ((1 - point.y) * innerHeight) / 2;
+      if (ariya) {
+        for (const q of screen)
+          if (Math.abs(y - q.y) < 35 && Math.abs(x - q.x) < 41) x = q.x + (x < q.x ? -42 : 42);
+        screen.push({ x, y });
+      }
+      button.style.left = x + "px";
+      button.style.top = y + "px";
+    });
+  }
+  function pan(active: boolean) {
+    move.setAttribute("aria-pressed", String(active));
+    orbit.mouseButtons.LEFT = active ? T.MOUSE.PAN : T.MOUSE.ROTATE;
+    orbit.touches.ONE = active ? T.TOUCH.PAN : T.TOUCH.ROTATE;
+  }
+  move.onclick = () => pan(move.getAttribute("aria-pressed") !== "true");
+  function configureTour(p: Place) {
+    const views = tour(p.id, p.offPlan, plotIndex);
+
+    tools.hidden = !p.model;
+    pan(false);
+    const buttons = ["Full view", ...views.map((v) => v.label), ...(p.coastal ? ["Terrain"] : [])].map(
+      (label, i) => {
+        const button = document.createElement("button");
+        button.textContent = label;
+        button.onclick = () => showView(p, i - 1);
+        return button;
+      },
+    );
+    const build = designFor(p.id)?.build;
+    if (build === "noma" || build === "ariya") {
+      buttons[0].textContent = "Masterplan";
+      buttons.forEach((button, i) => {
+        button.dataset.view = String(i - 1);
+        button.setAttribute("aria-pressed", String(i - 1 === viewIndex));
+      });
+      createPlotPins(build === "ariya");
+    }
+    const shared = project(designFor(p.id)?.build);
+    if (shared) {
+      buttons[0].textContent = shared.name;
+      let insert = 2;
+      for (const other of places) {
+        const sibling = project(designFor(other.id)?.build);
+        if (!sibling || other === p || sibling.layout !== shared.layout) continue;
+        const button = document.createElement("button");
+        button.textContent = sibling.name;
+        button.onclick = () => choose([other]);
+        buttons.splice(insert++, 0, button);
+      }
+    }
+    tools.replaceChildren(...buttons, move);
+  }
+  function closePose(p: Place) {
+    const design = designFor(p.id);
+    const views = tour(p.id, p.offPlan, plotIndex);
+    const view = views[viewIndex];
+    if (design && p.coastal && viewIndex === views.length) {
+      // Look outward past the home, keeping the mapped shore and ridgeline in frame.
+      const at = positions.get(p)!;
+      let angle = design.heading,
+        nearest = Infinity;
+      for (let i = 0; i < 40; i++) {
+        const a = (i * Math.PI) / 20;
+        const height = (r: number) => field.raw(at.x + Math.sin(a) * r, at.z + Math.cos(a) * r);
+        for (let r = 45; r <= 1500; r += 45) {
+          if (height(r) <= 0.5 && height(r + 90) <= 0.5 && height(r + 180) <= 0.5) {
+            const score = r * (1.4 - 0.4 * Math.cos(a - design.heading));
+            if (score < nearest) {
+              nearest = score;
+              angle = a;
+            }
+            break;
+          }
+        }
+      }
+      const range = Math.max(180, design.span * 2, Math.min(320, nearest * 0.68));
+      const end = at.clone();
+      end.y += design.target ?? 3;
+      const finish = new vec(-Math.sin(angle), 0.78, -Math.cos(angle)).multiplyScalar(range);
+      // Keep the sightline clear when looking downhill from behind a ridge.
+      for (let i = 1; i <= 12; i++) {
+        const t = i / 12;
+        const rise = field.h(at.x + finish.x * t, at.z + finish.z * t) - end.y;
+        finish.y = Math.max(finish.y, rise / t + range * 0.24);
+      }
+      if (finish.length() > 1450) finish.setLength(1450);
+      return { end, finish };
+    }
+    if (design && view) {
+      const localVector = (x: number, y: number, z: number) =>
+        new vec(x, y, z).applyAxisAngle(new vec(0, 1, 0), design.heading);
+      return {
+        end: positions
+          .get(p)!
+          .clone()
+          .add(localVector(...view.target)),
+        finish: localVector(
+          ...(mobile() && view.mobileOffset ? view.mobileOffset : view.offset),
+        ).multiplyScalar(
+          mobile() &&
+            (anchors.has(p) ||
+              design.build === "noma" ||
+              design.build === "ariya" ||
+              design.build === "kelingking" ||
+              design.build === "fahsai" ||
+              tongKrut.includes(p.id))
+            ? 1 / Math.min(1, camera.aspect)
+            : mobile() && design.build !== "development"
+              ? 1.45
+              : 1,
+        ),
+      };
+    }
+    const a = design ? design.heading + design.angle : 0;
+    const dist =
+      design?.build === "ariya" && mobile()
+        ? Math.max(737, 420 / camera.aspect)
+        : design
+          ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
+          : 420;
+    const end = positions.get(p)!.clone();
+    end.y += design ? (design.target ?? 2.5) : 0;
+    return {
+      end,
+      finish: new vec(Math.sin(a), design ? (design.pitch ?? 0.49) : 1.56, Math.cos(a)).setLength(dist),
+    };
+  }
+  function select(p: Place) {
+    viewIndex = requestedView;
+    plotIndex = 1;
+    tools.hidden = true;
+    if (current === p) configureTour(p);
+    restoreMap();
+    const { end, finish } = closePose(p);
+    if (current) {
+      fly(end, finish, false, p);
+    } else {
+      activate(p);
+      fly(end, finish);
+    }
+  }
+
+  function activate(p: Place) {
+    // Keep one terrain mesh and one set of homes when changing collection.
+    if (
+      local &&
+      current &&
+      ((designFor(p.id)?.build === "ariya" && designFor(current.id)?.build === "ariya") ||
+        anchors.get(p)?.equals(anchors.get(current) ?? positions.get(current)!))
+    ) {
+      current = p;
+      configureTour(p);
+      return;
+    }
+    if (local) {
+      island.remove(local.group);
+      local.dispose();
+      renderer.shadowMap.enabled = false;
+    }
+    current = p;
+    pins.hidden = true;
+    const at = positions.get(p)!;
+    if (p.model && !island.environment) {
+      const generator = new T.PMREMGenerator(renderer),
+        room = new RoomEnvironment();
+      island.environment = generator.fromScene(room).texture;
+      island.environmentIntensity = 0.32;
+      generator.dispose();
+      room.dispose();
+    }
+    const radius = anchors.has(p) ? 145 : Math.max(32, designFor(p.id)?.span ?? 32);
+    Object.assign(sun.shadow.camera, {
+      left: -radius,
+      right: radius,
+      top: radius,
+      bottom: -radius,
+      far: radius * 7,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.target.position.copy(anchors.get(p) ?? (designFor(p.id)?.build === "ariya" ? at : closePose(p).end));
+    sun.position.copy(sun.target.position).add(new vec(-75, 85, 46).multiplyScalar(radius / 32));
+    const neighbour = tongKrut.includes(p.id)
+      ? places.find((q) => p.id !== q.id && tongKrut.includes(q.id))
+      : undefined;
+    local = site(
+      field,
+      terrain,
+      anchors.get(p) ?? at,
+      p.id,
+      p.coastal,
+      () => (dirty = true),
+      neighbour && { id: neighbour.id, at: positions.get(neighbour)! },
+    );
+    island.add(local.group);
+    configureTour(p);
+    orbit.enablePan = orbit.screenSpacePanning = !!p.model;
+    orbit.zoomToCursor = !!p.model;
+    orbit.cursor.copy(anchors.get(p) ?? at);
+    orbit.maxTargetRadius = radius * 1.25;
+    orbit.minDistance = p.model ? 3 : 165;
+    orbit.maxDistance = overview() * 1.45;
+  }
+  // Replace the overview with local satellite detail after zooming in.
+  // Reuse the same geometry so the coast and markers stay registered.
+  let detailRequest = 0;
+  const uv = terrain.getAttribute("uv");
+  const original = new Float32Array(uv.array);
+  let overviewMap: T.Texture | null = null;
+  function restoreMap() {
+    detailRequest++;
+    if (ground.map && ground.map !== overviewMap) {
+      ground.map.dispose();
+      ground.map = overviewMap;
+      uv.array.set(original);
+      uv.needsUpdate = dirty = true;
+    }
+  }
+  async function refine() {
+    if (current || !overviewMap || orbit.getDistance() > 5000) return;
+    if (ground.map !== overviewMap) return;
+    const key = ++detailRequest;
+    const { x, z } = orbit.target;
+    const r = orbit.getDistance() * 1.2;
+    try {
+      const { texture } = await imageryTexture(field, x - r, z - r, x + r, z + r, r > 3000 ? 15 : 16, 4);
+      if (key !== detailRequest || current) {
+        texture.dispose();
+        return;
+      }
+      // Only use a local texture when all four viewport corners fall inside.
+      const corners = [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ];
+      const ray = new T.Raycaster();
+      const plane = new T.Plane(new vec(0, 1, 0), 0);
+      for (const [u, v] of corners) {
+        ray.setFromCamera(new T.Vector2(u, v), camera);
+        const hit = ray.ray.intersectPlane(plane, new vec());
+        if (!hit || Math.abs(hit.x - x) > r || Math.abs(hit.z - z) > r) {
+          texture.dispose();
+          return;
+        }
+      }
+      const pos = terrain.getAttribute("position");
+      for (let i = 0; i < uv.count; i++)
+        uv.setXY(i, (pos.getX(i) - x + r) / (2 * r), 1 - (pos.getZ(i) - z + r) / (2 * r));
+      uv.needsUpdate = dirty = true;
+      ground.map = texture;
+    } catch {
+      /* Retain overview imagery. */
+    }
+  }
+  function markers() {
+    const groups: { x: number; y: number; items: Place[] }[] = [];
+    camera.updateMatrixWorld();
+    for (const p of visible) {
+      const v = positions.get(p)!.clone().project(camera);
+      const x = ((v.x + 1) * innerWidth) / 2,
+        y = ((1 - v.y) * innerHeight) / 2;
+      if (v.z > 1 || v.z < -1 || x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
+      const group = groups.find((g) => Math.hypot(g.x - x, g.y - y) < (mobile() ? 40 : 38));
+      if (group) group.items.push(p);
+      else groups.push({ x, y, items: [p] });
+    }
+    pins.replaceChildren(
+      ...groups.map(({ x, y, items }) => {
+        const b = document.createElement("button");
+        b.style.left = x + "px";
+        b.style.top = y + "px";
+        const stays = items.filter((item) => item.kind === "Stay").length;
+        b.dataset.kind = !stays ? "Buy" : stays === items.length ? "Stay" : "Mixed";
+        b.title =
+          items.length === 1
+            ? items[0].kind + " · " + items[0].title
+            : [items.length - stays && items.length - stays + " to buy", stays && stays + " to stay"]
+                .filter(Boolean)
+                .join(", ") +
+              " near " +
+              items[0].area;
+        b.setAttribute("aria-label", b.title);
+        if (items.length > 1) b.textContent = String(items.length);
+        b.onclick = () => choose(items);
+        return b;
+      }),
+    );
+  }
+  reset();
+  window.addEventListener("resize", () => {
+    if (!current && !canvas.closest(".nearby")) return reset();
+    resize();
+    if (current && !flight) {
+      const { end, finish } = closePose(current);
+      pose(end, finish);
+      orbit.update();
+    }
+  });
+  let idle: number;
+  orbit.addEventListener("change", () => {
+    if (current?.model && !flight && designFor(current.id)?.build !== "ariya") {
+      // Screen-space panning can otherwise carry the camera below ground.
+      const lift = Math.max(
+        0,
+        (anchors.get(current)?.y ?? positions.get(current)!.y) +
+          0.35 -
+          (anchors.has(current) ? 14 : 0) -
+          orbit.target.y,
+      );
+      orbit.target.y += lift;
+      camera.position.y += lift;
+    }
+    dirty = true;
+    restoreMap();
+    clearTimeout(idle);
+    if (!current && orbit.getDistance() <= 5000) idle = window.setTimeout(refine, 450);
+  });
+  let last = -Infinity;
+  function frame(now: number) {
+    requestAnimationFrame(frame);
+    if (flight) {
+      const { start, from, end, offset, finish, returning, destination, routeLength } = flight;
+      const duration = destination
+        ? 850 + Math.min(2350, 25 * Math.sqrt(routeLength))
+        : returning
+          ? 1550
+          : 2550;
+      const t = reduced ? 1 : Math.min(1, (now - start) / duration);
+      const f = t * t * (3 - 2 * t);
+      const dir = offset.clone().normalize().lerp(finish.clone().normalize(), f).normalize();
+      const distance = offset.length() ** (1 - f) * finish.length() ** f;
+      const delta = dir.multiplyScalar(distance);
+      let progress = returning ? f ** 4 : 1 - (1 - f) ** 4;
+      if (destination) {
+        // Rise before crossing the ridge and descend over the destination.
+        // Coincident pins only need a change of framing, with no climb.
+        progress = f * f * (3 - 2 * f);
+        const lift = routeLength * 0.34 * Math.sin(Math.PI * f);
+        delta.y += lift;
+        if (f >= 0.5 && current !== destination) activate(destination);
+      }
+      pose(from.clone().lerp(end, progress), delta);
+      if (t === 1) {
+        flight = undefined;
+        if (returning) clearSite();
+        orbit.enabled = true;
+        orbit.update();
+      }
+    }
+    const distance = orbit.getDistance();
+    if (!dirty && (current || reduced || distance > 9000 || now - last < 65)) return;
+    if (current && local) {
+      const close = current.model ? 1 - T.MathUtils.smoothstep(distance, 110, 560) : 0;
+      const dx = mobile() ? 0 : Math.min(195, innerWidth * 0.19);
+      const framing = 1 - T.MathUtils.smoothstep(distance, 450, 1800);
+      camera.setViewOffset(
+        innerWidth,
+        innerHeight,
+        -dx * framing,
+        mobile()
+          ? innerHeight *
+              (designFor(current.id)?.build === "ariya" && viewIndex === -1 ? 0.166 : 0.16 * framing)
+          : 0,
+        innerWidth,
+        innerHeight,
+      );
+      fog.density =
+        haze +
+        close *
+          (current.coastal
+            ? 0.00022
+            : (mobile() ? 0.0039 : 0.0053) * Math.min(1, 38 / (designFor(current.id)?.span ?? 38)));
+      locationPin.hidden = !!current.model || !!flight;
+      if (!locationPin.hidden) {
+        locationPin.dataset.kind = current.kind;
+        locationPin.style.left = innerWidth / 2 + dx * framing + "px";
+        locationPin.style.top = innerHeight * (mobile() ? 0.5 - 0.16 * framing : 0.5) + "px";
+      }
+      sun.intensity = 2.6 - close * 0.92;
+      // Large developments use light fog, so keep the ridgeline behind them.
+      land.visible = current.coastal || current.type === "Condominium" || !current.model || distance > 145;
+      local.show(distance < 1600);
+      if (current.model && distance < 1600 && !renderer.shadowMap.enabled) {
+        renderer.shadowMap.enabled = renderer.shadowMap.needsUpdate = true;
+      }
+    } else {
+      fog.density = haze;
+      sun.intensity = 2.6;
+    }
+    camera.near = Math.max(0.12, distance * 0.017);
+    camera.far = land.visible ? farPlane : 1400;
+    camera.updateProjectionMatrix();
+    if (!current && dirty) markers();
+    if (!plotPins.hidden || (current && viewIndex === -1)) projectPlots();
+    water.uniforms.uTime.value = now / 1000;
+    renderer.render(island, camera);
+    last = now;
+    dirty = false;
+  }
+  requestAnimationFrame(frame);
+  async function loadMap() {
+    for (const zoom of [meta.zoom - 1, meta.zoom, meta.zoom + 1]) {
+      if (zoom > meta.zoom && (mobile() || renderer.capabilities.maxTextureSize < 4096)) break;
+      try {
+        const { texture } = await imageryTexture(field, ...bounds, zoom, 4);
+        restoreMap();
+        overviewMap?.dispose();
+        overviewMap = ground.map = texture;
+        ground.color.set(0xffffff);
+        ground.needsUpdate = dirty = true;
+      } catch {
+        if (!ground.map) {
+          notice("Satellite imagery unavailable · Terrain view");
+          setTimeout(() => notice(""), 5000);
+        }
+        break;
+      }
+    }
+  }
+  loadMap();
+  return {
+    select,
+    nearby,
+    distances,
+    reset,
+    filter(items: Place[]) {
+      visible = items;
+      dirty = true;
+    },
+    zoom(factor: number) {
+      if (flight) return;
+      camera.position.sub(orbit.target).multiplyScalar(factor).add(orbit.target);
+      orbit.update();
+    },
+  };
+}

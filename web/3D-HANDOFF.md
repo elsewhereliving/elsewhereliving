@@ -1,0 +1,10 @@
+# Elsewhere 3D launch
+
+Build and deploy the explorer from GitHub branch `codex/island-villas` in `elsewhereliving/elsewhereliving`. Use a clean checkout or separate worktree. The owner's local workspace contains unrelated edits.
+
+1. Fetch current main and merge it into the feature branch. Preserve the newer Cloudflare R2 photo delivery and Bang Por Type A and B listing updates on main. Keep the explorer's terrain, model and pin updates. Check for newer listing edits. Use a pull request and respect branch protections.
+2. Use Node 22 in `web`. Run `npm ci` and `npm run build`. Output is `dist`. Keep the committed terrain files in `public/island`. No regeneration needed. Do not publish generated data changes or credentials.
+3. Verify a Cloudflare Pages preview and the host-specific Pages Functions in `web/functions`. Production links target the live hosts even in a static build. On a preview hostname test `/island/explore/`, `/island/` for Samui, and `/island/<destination>/` for the others. Test short routes separately with the 3D hostname. Check imagery permissions and attribution before public launch.
+4. Use the existing Cloudflare Pages project serving elsewhere.living. Check that 3d.elsewhere.living is attached and HTTPS is active before publishing the homepage links. Preserve existing DNS, R2 and main site settings. See DEPLOY.md. If access is missing, report exactly what is needed.
+5. Check mobile and desktop. Test destination cards, Buy and Stay pins, nearby browsing, direct flights, yellow listing links in a new tab, return links, shared pins and gallery images. Check Pacific Noma, Ariya A5/A6/B15/B19 and the two Five Islands villas. Locations and models are illustrative.
+6. After checks pass, merge through GitHub and verify the production Pages deployment. Confirm the destination guide at https://3d.elsewhere.living and /samui, /phuket, /bangkok, /bali, /lombok and /dubai. Verify the main site and a direct link such as https://3d.elsewhere.living/samui#bangpor-3bed-seaview-pool-villa-type-a. Report the PR, deployment URL and results. If production breaks, roll back to the previous working Pages deployment.
