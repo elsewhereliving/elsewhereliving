@@ -185,7 +185,15 @@ function pavilion(
           ? walnut
           : plan.finish === "sand"
             ? cedar
-            : slate;
+            : slate,
+    // Flat roofs are rendered concrete slabs: sand and teak villas get a plaster lid, not a timber one.
+    lid = plan.cap
+      ? { white, sand, teak: walnut, dark: slate }[plan.cap]
+      : plan.roof === "flat" && plan.finish === "sand"
+        ? sand
+        : plan.roof === "flat" && plan.finish === "teak"
+          ? white
+          : trim;
   for (let i = 0; i < floors; i++) {
     const over = i && plan.features.includes("cantilever") ? 1 : 0;
     const y = i * H;
@@ -231,7 +239,7 @@ function pavilion(
     }
   }
   const top = H * floors;
-  roof(g, plan.roof, width, depth, top, trim);
+  roof(g, plan.roof, width, depth, top, lid);
   if (!side && plan.features.includes("solar")) {
     shade(g, -width * 0.27, top + 0.14, -depth / 2, 5.2, 4.2);
     table(g, -width * 0.27, top + 0.14, -depth / 2);

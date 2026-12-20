@@ -1907,8 +1907,36 @@ const boPhutHillside: Plan = {
   wings: [[-5, 4, 1]],
   features: ["second", "balcony", "slats"],
 };
+// Bang Makham collection: nine terraced white villas on the hillside (listing aerials).
+const bangMakham: Plan = {
+  heading: -1.88,
+  roof: "flat",
+  finish: "white",
+  lower: 0,
+  main: [13, 7, 2],
+  pool: [10, 4, -1],
+  wings: [[6, 4, 2]],
+  features: ["balcony", "frame"],
+};
+// Plai Laem: the renders show the villas built in pairs, side by side.
+const organicModern: Plan = {
+  heading: 2.82,
+  roof: "flat",
+  finish: "sand",
+  lower: 0,
+  main: [14.5, 7.4, 2],
+  pool: [10, 4, 0],
+  wings: [],
+  features: ["cantilever", "pergolaLeft", "solar", "frame"],
+};
 export const estates: Record<string, Plan[][]> = {
   "bo-phut-smart-4bed-seaview-hillside-villa": [[boPhutHillside, boPhutHillside]],
+  "bang-makham-hillside-seaview-pool-villa-collection": [
+    [bangMakham, bangMakham, bangMakham],
+    [bangMakham, bangMakham, bangMakham],
+    [bangMakham, bangMakham, bangMakham],
+  ],
+  "organic-modern-pool-villa-plai-laem": [[organicModern, organicModern]],
   "r-samui-bophut-beachfront-residence-estate": [
     [
       stays["r-samui-bophut-hillside-oceanview-pool-villa"],
