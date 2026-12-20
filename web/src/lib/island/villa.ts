@@ -14,6 +14,7 @@ import { courtyard, circles, arched, twinwing } from "./lombok";
 import { kerem, beachfront, seaview } from "./kerem";
 import { mansion } from "./mansion";
 import { boomerang } from "./boomerang";
+import { ecohome } from "./ecohome";
 import { estates } from "./stays";
 import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
@@ -224,6 +225,7 @@ const builders = {
   seaview,
   mansion,
   boomerang,
+  ecohome,
   sunset,
   boutique,
   coral,

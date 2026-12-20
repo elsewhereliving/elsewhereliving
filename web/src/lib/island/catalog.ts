@@ -168,6 +168,16 @@ export const designs = {
     pitch: 0.45,
     angle: -0.28,
   },
+  "laem-sor-eco-beachside-pool-villas": {
+    name: "",
+    build: "ecohome",
+    heading: 1.05,
+    angle: 0.55,
+    pitch: 0.95,
+    span: 120,
+    target: 2,
+    pad: 72,
+  },
   "villa-boomerang-bophut": {
     name: "",
     build: "boomerang",

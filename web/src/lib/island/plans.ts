@@ -814,16 +814,6 @@ export const plans: Record<string, Plan> = {
     wings: [[-6, 3, 1, true]],
     features: ["lawn", "spa"],
   },
-  "laem-sor-eco-beachside-pool-villas": {
-    heading: -0.14,
-    roof: "flat",
-    finish: "white",
-    lower: 0,
-    main: [10, 8, 2],
-    pool: [9, 3.8, 0],
-    wings: [[5, 7, 1]],
-    features: ["balcony", "frame"],
-  },
   "lamai-2bed-garden-pool-villa": {
     heading: 1.08,
     roof: "hip",

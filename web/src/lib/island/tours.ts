@@ -62,6 +62,13 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       view("Drive", [-20, 0, -8], [-19, 44, 30]),
       view("Tennis", [-62, -9, 11], [-14, 45, 44]),
     ];
+  if (id === "laem-sor-eco-beachside-pool-villas")
+    return [
+      view("Masterplan", [0, 0, -2], [0, 235, 14]),
+      view("Villa", [-16, 4, -0.8], [-18, 14, 24]),
+      view("Clubhouse", [0, 4, -64], [22, 16, 26]),
+      view("Beach", [0, 2, 52], [8, 10, -30]),
+    ];
   if (id === "bang-rak-4bed-designer-pool-villa-large-garden")
     return [view("Garden", [0, 3.35, -1.2], [0.9, 7.9, 26])];
   if (id === "r-samui-a49-glasshouse")
