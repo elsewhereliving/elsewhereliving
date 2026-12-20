@@ -11,7 +11,59 @@ const headland = {
   pitch: 0.78,
   target: 8.5,
 } as const;
+const ariya = {
+  name: "",
+  build: "ariya",
+  heading: 0,
+  span: 390,
+  angle: 0,
+  pitch: 8,
+  target: 2,
+  pad: 222,
+} as const;
 export const designs = {
+  "bangpor-3bed-seaview-pool-villa-type-a": ariya,
+  "bangpor-3bed-seaview-pool-villa-type-b": ariya,
+  "maenam-beachside-pool-villa-collection": {
+    name: "",
+    build: "noma",
+    heading: -0.15,
+    span: 114,
+    pad: 72,
+    angle: 0,
+    pitch: 6,
+    target: 2,
+  },
+  "bang-por-hillside-custom-seaview-estate-villas": {
+    name: "",
+    build: "wayoo",
+    heading: -2.96,
+    span: 49,
+    pad: 26,
+    angle: -0.52,
+    pitch: 0.42,
+    target: 5.1,
+  },
+  "taling-ngam-ridge-saddle-development-land": {
+    name: "",
+    build: "fahsai",
+    heading: Math.PI,
+    span: 182,
+    pad: 87,
+    angle: -0.24,
+    pitch: 1.43,
+    target: 2,
+  },
+  "nusa-penida-kelingking-clifftop-resort-leasehold-lots": {
+    name: "",
+    build: "kelingking",
+    heading: 0.57,
+    span: 412,
+    pad: 214,
+    angle: -0.74,
+    pitch: 1.37,
+    target: 1,
+  },
   "r-samui-headland-sunken-sala-bophut": headland,
   "headland-sunken-sala-villa-samui": headland,
   "r-samui-a49-glasshouse": {
@@ -285,6 +337,17 @@ export function designFor(id: string): Design | undefined {
         pitch,
       };
     }
+    if (b.style === "anava")
+      return {
+        name: "",
+        build: "development",
+        heading: b.heading,
+        span: 162,
+        pad: Math.hypot(w, d) / 2 + 1,
+        target: 6,
+        angle: 2.75,
+        pitch: 1.36,
+      };
     if (b.style === "astra")
       return {
         name: "The Astra Samui",

@@ -1,8 +1,15 @@
+import { ariyaHeight } from "./ariya";
+import { project, naia, riva, grade } from "./projects";
+import { hillsideHeight } from "./fahsai";
+import { resortHeight } from "./kelingking";
 import { buildings, campus } from "./buildings";
 import * as T from "three";
 import { gridGeometry, HeightField, imageryTexture } from "./world";
 import { designFor } from "./catalog";
 import { buildHome, disposeHome } from "./villa";
+
+// Neighbours on one continuous stretch of Tong Krut Beach.
+export const tongKrut = ["thong-krut-four-villa-beachfront-estate", "taling-ngam-tong-krut-beachfront-villa"];
 
 // Local terrain uses the same world coordinates and elevation samples as
 // the island. Grade only the building pad and ease back into the hillside.
@@ -13,11 +20,18 @@ export function site(
   id: string,
   coastal: boolean,
   redraw: () => void,
+  neighbour?: { id: string; at: T.Vector3 },
 ) {
   const group = new T.Group(),
     house = buildHome(id),
     design = designFor(id);
   const { x, y, z } = at;
+  const adjacent = neighbour && buildHome(neighbour.id);
+  if (adjacent && neighbour) {
+    adjacent.position.copy(neighbour.at);
+    group.add(adjacent);
+  }
+  const beachOrigin = tongKrut.includes(id) ? (id === tongKrut[0] ? at : neighbour?.at) : undefined;
   // Swap whole cells only. Edge vertices interpolate the original mesh,
   // so the detail patch has no cracks or overlapping satellite surfaces.
   const { nx, nz } = terrain.userData.grid;
@@ -25,7 +39,10 @@ export function site(
     sz = (field.halfZ * 2) / nz;
   const ix = Math.round((x + field.halfX) / sx),
     iz = Math.round((z + field.halfZ) / sz);
-  const n = Math.ceil(530 / sx);
+  // Resolve the narrow driveways while keeping the detailed patch local.
+  const shared = project(design?.build);
+  const fineGrid = !!shared || design?.build === "fahsai" || !!beachOrigin;
+  const n = fineGrid ? Math.ceil(144 / sx) + 3 : Math.ceil(530 / sx);
   const left = Math.max(0, ix - n),
     right = Math.min(nx, ix + n);
   const top = Math.max(0, iz - n),
@@ -55,29 +72,97 @@ export function site(
     }
     index.needsUpdate = true;
   }
-  const geo = gridGeometry(field, ...bounds, sx / Math.max(8, Math.ceil(sx / 3.5)));
+  const geo = gridGeometry(field, ...bounds, fineGrid ? 1.25 : sx / Math.max(8, Math.ceil(sx / 3.5)));
   const pos = geo.getAttribute("position");
   const colour = new T.Color(),
     colours = [];
   const pad = design?.pad ?? 13;
-  // Keep the road just beyond Astra's entrance clear of turf and generated trees.
   // Rotate terrain samples into the development's local footprint.
   const footprint = design?.build === "development" ? campus(buildings[id]) : undefined;
   const sin = Math.sin(design?.heading ?? 0),
     cos = Math.cos(design?.heading ?? 0);
+  // Extend grading only on the road side of Anava, leaving the shoreline intact.
+  const road = buildings[id]?.style === "anava" ? 20 : 0;
   const campusEdge = (dx: number, dz: number) =>
     footprint
       ? Math.max(
           Math.abs(dx * cos - dz * sin) - footprint[0] / 2,
-          Math.abs(dx * sin + dz * cos) - footprint[1] / 2,
+          Math.abs(dx * sin + dz * cos - road / 2) - (footprint[1] + road) / 2,
         )
       : Math.hypot(dx, dz) - pad;
+  // Keep the road beyond Astra’s entrance clear of turf and generated trees.
   const frontage = id === "the-astra-samui-bophut" ? design?.heading : undefined;
   const alongDrive = (dx: number, dz: number) =>
     frontage === undefined ? 0 : dx * Math.cos(frontage) - dz * Math.sin(frontage);
-  const ungraded = new T.Color(0xffffff);
+  const ungraded = new T.Color(0xffffff),
+    sandTone = new T.Color(0xf5dfb8),
+    shallows = new T.Color(0x74b9ae);
   const height = (dx: number, dz: number) => {
     const h = field.h(x + dx, z + dz);
+    if (design?.build === "ariya") return ariyaHeight(dx, dz, y, h);
+    if (design?.build === "noma") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      return T.MathUtils.lerp(
+        y - 0.36,
+        h,
+        T.MathUtils.smoothstep(Math.max(Math.abs(u) - 56, Math.abs(v) - 53), 0, 24),
+      );
+    }
+    if (design?.build === "wayoo") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      return T.MathUtils.lerp(
+        y + Math.max(-6, Math.min(4, 1.1 - v * 0.3)),
+        h,
+        T.MathUtils.smoothstep(Math.max(Math.abs(u) - 25, Math.abs(v) - 16), 0, 26),
+      );
+    }
+    if (shared) {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      if (shared.layout === naia) {
+        const beach = 1.77 - Math.max(0, v - 60) * 0.145;
+        return T.MathUtils.lerp(
+          Math.max(-5, beach),
+          h > 0 ? h : -6,
+          T.MathUtils.smoothstep(Math.max(Math.abs(u) - 43, -v - 61, v - 86), 0, 32),
+        );
+      }
+      // Each terrace cuts into the same sloping grade as its access road.
+      let raised = grade(v) - 0.32;
+      for (const plot of riva) {
+        const margin = Math.max(
+          Math.abs(u - plot.x) - (plot.type === "spa" ? 17 : plot.type === "fitness" ? 14 : 11),
+          Math.abs(v - plot.z) - 9,
+        );
+        raised = T.MathUtils.lerp(grade(plot.z) - 0.35, raised, T.MathUtils.smoothstep(margin, 0, 3));
+      }
+      return T.MathUtils.lerp(
+        y + raised,
+        h,
+        T.MathUtils.smoothstep(Math.max(Math.abs(u) - 102, Math.abs(v) - 83), 0, 42),
+      );
+    }
+    if (beachOrigin) {
+      // One shared beach profile. The broad circular pad would otherwise
+      // push the shoreline away by half the width of the four-villa plot.
+      const east = x + dx - beachOrigin.x,
+        south = z + dz - beachOrigin.z;
+      const along = east * cos - south * sin,
+        across = east * sin + south * cos;
+      const shore = 24.5 - 0.085 * along;
+      const blend = Math.max(
+        T.MathUtils.smoothstep(Math.abs(along + 15), 58, 105),
+        T.MathUtils.smoothstep(-across, 16, 83),
+        T.MathUtils.smoothstep(across, 42, 73),
+      );
+      const sand = Math.max(-5, 1.78 - Math.max(0, across - shore + 9) * 0.16);
+      return T.MathUtils.lerp(sand, h > 0 ? h : -6, blend);
+    }
+    if (design?.build === "fahsai") return hillsideHeight(dx * cos - dz * sin, dx * sin + dz * cos, y, h);
+    if (design?.build === "kelingking")
+      return resortHeight(dx * cos - dz * sin, dx * sin + dz * cos, y, h > 0 ? h : -6);
     const edge = campusEdge(dx, dz);
     const blend = T.MathUtils.smoothstep(
       edge,
@@ -114,6 +199,29 @@ export function site(
         : 1;
     colour.set(0x587440).lerp(ungraded, t);
     if (house) colour.multiplyScalar(1 - (1 - t) * (0.17 + 0.08 * Math.sin(i * 178.94 + dx * dz * 0.07)));
+    if (beachOrigin) {
+      const east = x + dx - beachOrigin.x,
+        south = z + dz - beachOrigin.z;
+      const across = east * sin + south * cos,
+        along = east * cos - south * sin;
+      const beach = across + 0.085 * along;
+      const fade = T.MathUtils.smoothstep(Math.abs(along + 15), 55, 80);
+      colour
+        .set(0x6c873f)
+        .lerp(sandTone, T.MathUtils.smoothstep(beach, 12, 16))
+        .lerp(shallows, T.MathUtils.smoothstep(beach, 23, 31))
+        .multiplyScalar(0.94 + 0.06 * Math.sin(i * 38.25))
+        .lerp(ungraded, Math.max(fade, T.MathUtils.smoothstep(-across, 12, 26)));
+    }
+    if (shared?.layout === naia) {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      colour
+        .set(0x628444)
+        .lerp(sandTone, T.MathUtils.smoothstep(v, 58, 61))
+        .lerp(shallows, T.MathUtils.smoothstep(v, 70, 81))
+        .lerp(ungraded, T.MathUtils.smoothstep(Math.max(Math.abs(u) - 40, -v - 55, v - 72), 0, 16));
+    }
     colours.push(colour.r, colour.g, colour.b);
   }
   geo.setAttribute("color", new T.Float32BufferAttribute(colours, 3));
@@ -155,6 +263,38 @@ export function site(
         }
         ctx.fillStyle = fade;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+      if (shared?.layout === naia) {
+        const canvas = texture.image as HTMLCanvasElement,
+          ctx = canvas.getContext("2d")!;
+        const r = canvas.width / (bounds[2] - bounds[0]);
+        ctx.save();
+        ctx.translate((x - bounds[0]) * r, (z - bounds[1]) * r);
+        ctx.rotate(-design!.heading);
+        ctx.scale(r, r);
+        // Fade the sand and shallows into the same satellite tiles on all sides.
+        for (let k = 0; k < 22; k++) {
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.fillRect(-38 - k, -52 - k, 76 + 2 * k, 125 + k * 2);
+        }
+        ctx.restore();
+      }
+      if (beachOrigin) {
+        const canvas = texture.image as HTMLCanvasElement,
+          ctx = canvas.getContext("2d")!;
+        const r = canvas.width / (bounds[2] - bounds[0]);
+        ctx.save();
+        ctx.translate((beachOrigin.x - bounds[0]) * r, (beachOrigin.z - bounds[1]) * r);
+        ctx.rotate(-design!.heading);
+        ctx.scale(r, r);
+        ctx.translate(-15, 10);
+        ctx.scale(1, 0.55);
+        const fade = ctx.createRadialGradient(0, 0, 56, 0, 0, 80);
+        fade.addColorStop(0, "#fff");
+        fade.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = fade;
+        ctx.fillRect(-80, -80, 160, 160);
         ctx.restore();
       }
       mat.map = texture;
@@ -258,6 +398,10 @@ export function site(
     dispose() {
       show(false);
       disposed = true;
+      if (adjacent) {
+        group.remove(adjacent);
+        disposeHome(adjacent);
+      }
       if (house) {
         group.remove(house);
         disposeHome(house);

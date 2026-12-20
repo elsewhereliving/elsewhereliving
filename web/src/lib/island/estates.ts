@@ -214,7 +214,7 @@ export function ridge(g: Group) {
 // Bang Por residence. In the beach plan the bedroom blocks are inland,
 // behind the low, planted living pavilion. The garden plan faces across
 // its private lawn and has a detached outdoor kitchen.
-export function beach(g: Group) {
+export function beach(g: Group, poolLength = 12) {
   terrace(g, 0, 0, 17.3, 33, sand);
   for (const side of [-1, 1]) {
     const x = side * 4.55;
@@ -230,7 +230,7 @@ export function beach(g: Group) {
   shade(g, 5.4, 0, 3.13, 5.73, 8.28);
   table(g, 5.39, 0, 4.74);
   box(g, teak, 5.3, 0.95, 0.91, 5.4, 0, -0.28);
-  water(g, -0.28, 13.34, 12, 5, 0, deep);
+  water(g, -0.28, 13.34, poolLength, 5, 0, deep);
   sunbeds(g, -3.07, 0, 9.12, 4);
   box(g, linen, 3.5, 0.39, 1.04, 2.12, 0, 8.8);
   planter(g, -8.17, 1, 16);
@@ -304,7 +304,7 @@ function skyGarden(g: Group, x: number, z: number, w: number, d: number) {
   guard(g, x, level + 0.24, z + d / 2 - 0.94, w - 1.84);
   border(g, x, level, z - d / 2 + 0.46, w - 0.85);
 }
-function pitched(g: Group, x: number, z: number, w: number, d: number, turn = false) {
+export function pitched(g: Group, x: number, z: number, w: number, d: number, turn = false) {
   const roof = new T.Group();
   g.add(roof);
   roof.position.set(x, level + 3.28, z);

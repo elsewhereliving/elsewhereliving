@@ -449,10 +449,11 @@ input {
   min-height: 36px;
   font-size: 13px;
 }
-#tour button:first-child {
+#tour button:first-child:not([data-view]) {
   background: #fff;
   color: var(--ink);
 }
+#tour button[data-view][aria-pressed="true"],
 #tour button:hover,
 #move[aria-pressed="true"] {
   background: var(--butter);
@@ -698,3 +699,36 @@ input {
     white-space: nowrap;
   }
 }
+
+#plotPins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#atlas:not(.selected) #plotPins {
+  display: none;
+}
+#plotPins button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  background: var(--butter);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  width: clamp(28px, 3vw, 36px);
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  box-shadow: 0 2px 8px #0005;
+}
+#plotPins button.sold {
+  background: var(--ink);
+  color: white;
+}
+#plotPins button:hover {
+  background: white;
+  color: var(--ink);
+}
+#plotPins.ariya button { width: 36px; }

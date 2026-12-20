@@ -1,3 +1,5 @@
+import { project } from "./projects";
+import { designFor } from "./catalog";
 import { optImg } from "../img";
 import type { Place, engine } from "./engine";
 
@@ -152,6 +154,7 @@ export async function start() {
     el("#backQueue").hidden = !filtered.some((home) => home.model);
     history.replaceState(null, "", "#" + encodeURIComponent(p.id));
     el("#detail strong").textContent = p.price;
+    const shared = project(designFor(p.id)?.build);
     el("#detail p").textContent =
       (p.area.endsWith("(region only)")
         ? "Regional placeholder. "
@@ -159,9 +162,25 @@ export async function start() {
           ? "Neighborhood location only. "
           : "Approximate pin. ") +
       (p.model
-        ? p.type === "Condominium"
-          ? "3D estimate. See listing images for building details."
-          : "Exterior study based on listing photos. Dimensions estimated."
+        ? designFor(p.id)?.build === "ariya"
+          ? "Illustrative masterplan. A6 is marked sold on the price sheet. Its location is inferred from the plot sequence."
+          : designFor(p.id)?.build === "noma"
+            ? "Select a villa number on the masterplan. Plot 11 is marked sold in the brochure. Layout and dimensions estimated."
+            : shared
+              ? "Illustrative masterplan. Showing " +
+                shared.name +
+                " on plot " +
+                shared.plot +
+                ". Dimensions and elevations estimated."
+              : p.id === "bang-por-hillside-custom-seaview-estate-villas"
+                ? "Example custom villa based on the developer’s renders. Layout and dimensions estimated."
+                : p.type === "Land"
+                  ? "Land for sale. Three concept villas based on the project brief. Positions and dimensions estimated."
+                  : p.type === "Resort"
+                    ? "Proposed resort based on listing renders. Layout and elevations estimated."
+                    : p.type === "Condominium"
+                      ? "3D estimate. See listing images for building details."
+                      : "Exterior study based on listing photos. Dimensions estimated."
         : p.type !== "Land"
           ? "Queued for 3D modeling."
           : "Satellite view.");
@@ -216,8 +235,8 @@ export async function start() {
   }
   function modelList(category: string) {
     const categories = [
-      ["offPlan", "Off-plan villas", filtered.filter((p) => p.offPlan)],
-      ["ready", "Villas", filtered.filter((p) => p.model && p.type !== "Condominium")],
+      ["offPlan", "Off-plan", filtered.filter((p) => p.offPlan)],
+      ["ready", "Villas", filtered.filter((p) => p.model && p.type === "Villa")],
       ["condos", "Condos", filtered.filter((p) => p.model && p.type === "Condominium")],
       ["waiting", "Queued", filtered.filter((p) => !p.model && p.type !== "Land")],
     ] as const;

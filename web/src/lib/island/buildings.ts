@@ -51,7 +51,7 @@ export const buildings: Record<string, Building> = {
   },
   "r-phuket-laguna-oceanview-2bed-deluxe": oceanview,
   "r-phuket-laguna-oceanview-2bed-penthouse": oceanview,
-  "anava-samui": { style: "anava", floors: 4, count: 14, width: 35, depth: 14, heading: 3.12 },
+  "anava-samui": { style: "anava", floors: 4, count: 14, width: 35, depth: 14, heading: 2.73 },
   // The drive exits on local +X. The road runs ~28° south of east at the pin.
   "the-astra-samui-bophut": { style: "astra", floors: 4, count: 3, width: 118, depth: 72, heading: 1.08 },
   "address-bali-pererenan-beachfront-residences": {
@@ -267,7 +267,7 @@ export const buildings: Record<string, Building> = {
 };
 
 export function campus(b: Building) {
-  if (b.style === "anava") return [146, 134];
+  if (b.style === "anava") return [124, 108];
   if (b.style === "astra") return [b.width, b.depth];
   if (["angsana", "eden", "peylaa", "vela", "terraced"].includes(b.style)) return [b.width, b.depth];
   if (b.style === "forest") return [158, 200];

@@ -1,3 +1,11 @@
+import { project } from "./projects";
+import { neighbourhood } from "./neighbourhood";
+import { ariya } from "./ariya";
+import { noma } from "./noma";
+import { wayoo } from "./wayoo";
+import { palms } from "./astra";
+import { fahsai } from "./fahsai";
+import { kelingking } from "./kelingking";
 import { glasshouse } from "./glasshouse";
 import { headland } from "./headland";
 import { bangRak } from "./bangRak";
@@ -5,7 +13,7 @@ import { courtyard, circles, arched, twinwing } from "./lombok";
 import { kerem, beachfront, seaview } from "./kerem";
 import { mansion } from "./mansion";
 import { estates } from "./stays";
-import { plans } from "./plans";
+import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
 import { buildPlan, buildEstate } from "./residences";
 import { development } from "./condos";
@@ -23,6 +31,8 @@ import {
   coal,
   tile,
   linen,
+  leaf,
+  hedge,
   glass,
   pool,
   deep,
@@ -194,6 +204,11 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  ariya,
+  noma,
+  wayoo,
+  fahsai,
+  kelingking,
   headland,
   glasshouse,
   bangRak,
@@ -222,10 +237,71 @@ export function buildHome(id: string) {
   if (!design) return;
   const group = new T.Group();
   group.name = id;
-  if (design.build === "estate") buildEstate(group, estates[id]);
+  const shared = project(design.build);
+  if (shared) neighbourhood(group, shared.layout);
+  else if (design.build === "estate") buildEstate(group, estates[id]);
   else if (design.build === "plan") buildPlan(group, plans[id]);
   else if (design.build === "development") development(group, buildings[id]);
   else builders[design.build](group);
+  if (id === "taling-ngam-tong-krut-beachfront-villa") {
+    const grove = new T.Group();
+    grove.position.y = -0.75;
+    group.add(grove);
+    palms(grove, [
+      [-13, 12, 7],
+      [-11, 15, 6],
+      [13, 12, 8],
+      [-12, -17, 9],
+      [12, -17, 7],
+    ]);
+    for (let j = 0; j < 7; j++) box(group, stone, 3, 0.19, 0.36, -6, -0.17 - j * 0.15, 17.05 + j * 0.35);
+    for (let j = 0; j < 3; j++) chair(group, -6 - j * 1.5, 11.7);
+    for (const x of [-9.7, -5.2]) for (const z of [8.2, 13.4]) box(group, teak, 0.16, 3, 0.16, x, 0, z);
+    for (let j = 0; j < 19; j++) box(group, teak, 0.14, 0.18, 5.5, -9.9 + j * 0.27, 3, 10.8);
+  }
+  if (id === "thong-krut-four-villa-beachfront-estate") {
+    const { width, depth, stride, totalWidth } = plot(plans[id]);
+    const grove = new T.Group();
+    grove.position.y = -0.68;
+    group.add(grove);
+    function gardenStrip(center: number, breadth: number) {
+      box(group, leaf, breadth, 0.45, depth, center, -0.53, 0);
+      const trees = [];
+      for (let row = 0; row < 5; row++) {
+        const side = row % 2 ? -1 : 1;
+        trees.push([center + side * breadth * 0.21, -11 + row * 5.6, 5 + ((row * 5) % 4)]);
+      }
+      palms(grove, trees);
+      for (let j = 0; j < 32; j++) {
+        const z = j * 0.83 - 13;
+        const radius = 1 + 0.28 * Math.sin(j * 4);
+        mesh(
+          group,
+          sphere,
+          j % 3 ? leaf : hedge,
+          center + Math.cos(j * 2) * breadth * 0.18,
+          0.47,
+          z,
+        ).scale.set(radius, radius * (1.3 + 0.46 * Math.cos(j)), 1.06);
+      }
+    }
+    gardenStrip(-totalWidth / 2 - 5, 10);
+    for (let i = 0; i < 4; i++) {
+      const x = (i - 1.5) * stride;
+      if (i < 3) gardenStrip(x + stride / 2, stride - width);
+      palms(grove, [
+        [x + 6, 13, 6 + (i % 2)],
+        [x - 6.6, 8, 8],
+        [x + 6, -13, 8],
+      ]);
+      for (let j = 0; j < 5; j++)
+        box(group, ash, 2, 0.16, 0.42, x + 3.8, -0.16 - j * 0.11, depth / 2 + 0.18 + j * 0.4);
+      planter(group, x + 6.7, 4, 13, true);
+      for (let j = 0; j < 6; j++) box(group, ash, 0.88, 0.11, 0.37, x + 3.8, 0, 11.26 + j * 0.47);
+      for (let j = 0; j < 5; j++)
+        palms(grove, [[x - 7 + j * 3.4, -16 - (j % 2) * 2, 7 + Math.cos(j * 3 + i) * 2]]);
+    }
+  }
   // Bake repeated facade and garden parts in local coordinates before site placement.
   group.updateMatrixWorld(true);
   for (const geometry of [cube, sphere]) {
@@ -239,6 +315,9 @@ export function buildHome(id: string) {
       if (items.length < 3) continue;
       const batch = new T.InstancedMesh(geometry, material, items.length);
       items.forEach((item, i) => {
+        // The shared plans mirror paired wings. Unit boxes and spheres are
+        // symmetric, so remove the reflection before GPU instancing.
+        if (item.matrixWorld.determinant() < 0) item.matrixWorld.scale(new T.Vector3(-1, 1, 1));
         batch.setMatrixAt(i, item.matrixWorld);
         item.removeFromParent();
       });

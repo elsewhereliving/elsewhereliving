@@ -177,19 +177,6 @@ export const plans: Record<string, Plan> = {
     wings: [],
     features: ["planted", "fins"],
   },
-  "bang-por-hillside-custom-seaview-estate-villas": {
-    heading: -2.96,
-    roof: "hip",
-    finish: "dark",
-    lower: 1,
-    main: [20, 9, 1],
-    pool: [15, 5, 0],
-    wings: [
-      [-7, 6, 1, true],
-      [8, 4, 1, true],
-    ],
-    features: ["loungeLeft", "parasols"],
-  },
   "bang-rak-3bed-garden-pool-villa-deluxe": {
     heading: -2.72,
     roof: "flat",
@@ -232,26 +219,6 @@ export const plans: Record<string, Plan> = {
     pool: [4, 12, -2],
     wings: [[6, 9, 2]],
     features: ["pergolaLeft", "spa"],
-  },
-  "bangpor-3bed-seaview-pool-villa-type-a": {
-    heading: -2.96,
-    roof: "flat",
-    finish: "sand",
-    lower: 1,
-    main: [10, 8.4, 1],
-    pool: [4.2, 9, -1.9],
-    wings: [],
-    features: ["roofDining", "fins"],
-  },
-  "bangpor-3bed-seaview-pool-villa-type-b": {
-    heading: -2.96,
-    roof: "gable",
-    finish: "sand",
-    lower: 1,
-    main: [12.4, 8.2, 1],
-    pool: [8.4, 4, 1.8],
-    wings: [[-4, 0, 1]],
-    features: ["salaLeft"],
   },
   "bangrak-beachfront-villa": {
     heading: -2.72,
@@ -1040,16 +1007,6 @@ export const plans: Record<string, Plan> = {
     wings: [[-5.6, 9, 1]],
     features: ["pergolaRight", "lawn"],
   },
-  "maenam-beachside-pool-villa-collection": {
-    heading: 3.1,
-    roof: "flat",
-    finish: "sand",
-    lower: 0,
-    main: [16.4, 7.6, 2],
-    pool: [11.8, 4, 1],
-    wings: [[-5.8, 4, 2]],
-    features: ["lawn", "fins", "balcony"],
-  },
   "nathon-seaview-resort-pool-villas": {
     heading: -1.73,
     roof: "flat",
@@ -1167,17 +1124,17 @@ export const plans: Record<string, Plan> = {
     features: ["planted", "pergolaRight"],
   },
   "taling-ngam-tong-krut-beachfront-villa": {
-    heading: -1.23,
+    heading: -0.44,
     roof: "hip",
     finish: "teak",
     lower: 0,
-    main: [20, 9.6, 2],
+    main: [12, 9.6, 2],
     pool: [6, 16, 0],
     wings: [
-      [-8, 9, 1, true],
-      [8, 9, 1, true],
+      [-5.5, 9, 1, true],
+      [5.5, 9, 1, true],
     ],
-    features: ["lawn", "salaLeft"],
+    features: ["lawn"],
   },
   "thong-krut-8bed-panoramic-seaview-estate-villa": {
     heading: -0.18,
@@ -1213,14 +1170,14 @@ export const plans: Record<string, Plan> = {
     features: ["loungeRight"],
   },
   "thong-krut-four-villa-beachfront-estate": {
-    heading: -0.18,
+    heading: -0.44,
     roof: "flat",
     finish: "white",
     lower: 0,
-    main: [13, 8, 1],
+    main: [8.6, 8, 1],
     pool: [4.5, 12, 0],
-    wings: [[4, 5, 1]],
-    features: ["four"],
+    wings: [[3.4, 5, 1]],
+    features: ["four", "lawn"],
   },
   "villa-beryl-thong-krut-seaview-pool-villa": {
     heading: -0.18,
@@ -1628,11 +1585,14 @@ export function plot(plan: Plan) {
     depth = front + back;
   const columns = has("six") ? 3 : has("four") ? 4 : 1;
   const rows = has("six") ? 2 : 1;
-  const totalWidth = has("compound") ? 50 : columns * (width + 1.35) - 1.35;
+  // Divide the 76 m frontage between the four terraces and three gardens.
+  const gap = has("four") ? (76 - columns * width) / (columns - 1) : 1.35;
+  const stride = width + gap;
+  const totalWidth = has("compound") ? 50 : columns * width + (columns - 1) * gap;
   const totalDepth = has("compound") ? 46 : rows * (depth + 2) - 2;
   const height =
     3.6 * (plan.lower + Math.max(n, ...plan.wings.map((v) => v[2]))) + (plan.roof === "aframe" ? 2.8 : 0);
-  return { left, right, width, depth, front, back, columns, rows, totalWidth, totalDepth, height };
+  return { left, right, width, depth, front, back, columns, rows, stride, totalWidth, totalDepth, height };
 }
 
 // Pack rows using each home's footprint so neighboring wings and pools stay clear.

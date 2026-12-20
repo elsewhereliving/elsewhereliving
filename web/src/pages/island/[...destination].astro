@@ -1,4 +1,5 @@
 ---
+import { explorerHome, explorerUrl, mainSite } from "../../lib/explorerLinks";
 import { designFor } from "../../lib/island/catalog";
 import { getListings, getRentals } from "../../lib/content";
 import { optImg } from "../../lib/img";
@@ -30,8 +31,9 @@ const records = [
       ? pair
       : null;
   const design = designFor(p.id);
+  const resort = design?.build === "kelingking";
   const condo = design?.build === "development";
-  const offPlan = sale && p.type === "Villa" && p.status.includes("Off-Plan");
+  const offPlan = design?.build === "fahsai" || (sale && (p.type === "Villa" || resort) && p.status.includes("Off-Plan"));
   const model = design ? design.name || p.title : null;
   return {
     id: p.id,
@@ -41,7 +43,7 @@ const records = [
     title: p.title,
     area: p.location.split(" ·")[0],
     coords,
-    type: sale ? p.type : design?.build === "development" ? "Condominium" : "Villa",
+    type: resort ? "Resort" : sale ? p.type : design?.build === "development" ? "Condominium" : "Villa",
 
     bedrooms: p.bedsLabel || p.beds,
 
@@ -51,7 +53,7 @@ const records = [
       : !p.nightlyNum
         ? p.nightly
         : (p.nightlyFixed ? "" : "From ") + p.nightly + " / night",
-    href: `/${sale ? "property" : "rentals"}/${p.id}/`,
+    href: `${mainSite}/${sale ? "property" : "rentals"}/${p.id}/`,
     offPlan,
     gallery: condo || offPlan ? p.gallery : undefined,
     amenities: condo
@@ -87,6 +89,12 @@ const places = records.map((p) => {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <link rel="canonical" href={"https://3d.elsewhere.living/" + id} />
+    <script is:inline define:vars={{ destinationUrl: explorerUrl(id) }}>
+      if (["elsewhere.living", "www.elsewhere.living"].includes(location.hostname)) {
+        location.replace(destinationUrl + location.search + location.hash);
+      }
+    </script>
     <title>{name} in 3D · Elsewhere Living</title>
     <link rel="stylesheet" href={tokens + "/colors.css"} />
     <link rel="stylesheet" href={tokens + "/fonts.css"} />
@@ -99,7 +107,7 @@ const places = records.map((p) => {
       <div id="locationPin" hidden aria-hidden="true"></div>
       <header>
         <div id="regions">
-          <a href="/#destinations">
+          <a href={mainSite + "/#destinations"}>
             <img width="134" src="/assets/logos/elsewhere-white.png" alt="Elsewhere Living" />
           </a>
           <button id="region" popovertarget="destinations" aria-label={`Explore other destinations in 3D. Current map: ${name}`}>
@@ -108,13 +116,13 @@ const places = records.map((p) => {
           <nav id="destinations" popover="auto" aria-label="Other 3D maps">
             <small>Explore 3D homes in</small>
             {destinations.filter(d => d.id !== id).map(d => (
-              <a href={d.id === "samui" ? "/island/" : `/island/${d.id}/`}>
+              <a href={explorerUrl(d.id)}>
                 <img src={`/island/${d.id}-map.webp`} width="46" height="46" alt="" loading="lazy" />
                 <span>{d.name}<small>{d.country}</small></span>
                 <span aria-hidden="true">↗</span>
               </a>
             ))}
-            <a href="/#destinations">All destinations <span aria-hidden="true">↗</span></a>
+            <a href={explorerHome}>All destinations <span aria-hidden="true">↗</span></a>
           </nav>
         </div>
         <div id="tools">
@@ -169,7 +177,7 @@ const places = records.map((p) => {
         <section id="results">
           <h2></h2>
           <div id="queue" hidden>
-            <button id="offPlan">Off-plan villas</button>
+            <button id="offPlan">Off-plan</button>
             <button id="ready">Villas</button>
             <button id="condos">Condos</button>
             <button id="waiting">Queued</button>

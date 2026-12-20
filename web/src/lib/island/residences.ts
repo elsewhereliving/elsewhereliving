@@ -412,7 +412,7 @@ function villa(g: Group, p: Plan) {
 }
 
 export function buildPlan(root: Group, p: Plan) {
-  const { columns, rows, width, depth, left, right, back, front } = plot(p);
+  const { columns, rows, stride, depth, left, right, back, front } = plot(p);
   if (p.features.includes("compound")) {
     terrace(root, 0, 0, 49, 44);
     box(root, grass, 48.8, 0.06, 43.8, 0, 0, 0);
@@ -437,7 +437,7 @@ export function buildPlan(root: Group, p: Plan) {
       const unit = new T.Group();
       root.add(unit);
       unit.position.set(
-        (left - right) / 2 + (i - (columns - 1) / 2) * (width + 1.35),
+        (left - right) / 2 + (i - (columns - 1) / 2) * stride,
         0,
         (back - front) / 2 + (j - (rows - 1) / 2) * (depth + 2),
       );

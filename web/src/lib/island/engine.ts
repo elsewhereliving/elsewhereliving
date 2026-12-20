@@ -1,9 +1,12 @@
+import { featured, ariyaID } from "./ariya";
+import { project, naia } from "./projects";
+import { nomaPlots } from "./noma";
 import { tour } from "./tours";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { HeightField, gridGeometry, imageryTexture, seaMaterial } from "./world";
-import { site } from "./site";
+import { site, tongKrut } from "./site";
 import { designFor } from "./catalog";
 
 export type Place = {
@@ -68,10 +71,28 @@ export async function engine(
   ocean.position.y = 0.35;
   ocean.visible = !city;
   island.add(ocean);
+  const anchors = new Map<Place, T.Vector3>();
   const positions = new Map(
     places.map((p) => {
       const { x, z } = field.toWorld(...p.coords);
-      return [p, new vec(x, Math.max(2, field.h(x, z)), z)];
+      const design = designFor(p.id),
+        shared = project(design?.build);
+      if (shared && design) {
+        const anchor = new vec(x, shared.layout === naia ? 2 : field.h(x, z), z);
+        anchors.set(p, anchor);
+        return [
+          p,
+          anchor
+            .clone()
+            .add(new vec(shared.x, shared.y, shared.z).applyAxisAngle(new vec(0, 1, 0), design.heading)),
+        ];
+      }
+      // Leave a garden between the two conceptual footprints without moving the listing address.
+      if (p.id === tongKrut[0]) {
+        const heading = designFor(p.id)!.heading;
+        return [p, new vec(x + 10 * Math.cos(heading), 2, z - 10 * Math.sin(heading))];
+      }
+      return [p, new vec(x, tongKrut.includes(p.id) ? 2 : Math.max(2, field.h(x, z)), z)];
     }),
   );
   const camera = new T.PerspectiveCamera(42, 1, 10, 250000);
@@ -205,6 +226,79 @@ export async function engine(
   const tools = document.querySelector<HTMLElement>("#tour")!;
   const move = document.querySelector<HTMLButtonElement>("#move")!;
   let viewIndex = -1;
+  let plotIndex = 1;
+  const plotPins = document.createElement("div");
+  plotPins.id = "plotPins";
+  plotPins.hidden = true;
+  pins.after(plotPins);
+  let requestedView = -1;
+  function createPlotPins(ariya: boolean) {
+    plotPins.classList.toggle("ariya", ariya);
+    const plots = ariya ? featured : nomaPlots;
+    plotPins.replaceChildren(
+      ...plots.map(({ n }, i) => {
+        const button = document.createElement("button");
+        button.textContent = String(n);
+        button.title = "Villa " + n + (n === 11 || n === "A6" ? " · Sold in project documents" : "");
+        button.setAttribute("aria-label", button.title);
+        if (n === 11 || n === "A6") button.className = "sold";
+        button.onclick = () => {
+          if (!current || flight) return;
+          if (ariya) return showView(current, i);
+          plotIndex = i;
+          configureTour(current);
+          showView(current, 0);
+        };
+        return button;
+      }),
+    );
+  }
+  function showView(p: Place, index: number) {
+    if (current !== p || flight?.returning || (flight?.destination && flight.destination !== p)) return;
+    if (index >= 0 && index < featured.length && designFor(p.id)?.build === "ariya") {
+      const to = places.find((q) => q.id === ariyaID(featured[index].n));
+      if (to && p !== to) {
+        requestedView = index;
+        choose([to]);
+        requestedView = -1;
+        return;
+      }
+    }
+    viewIndex = index;
+    tools.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.view) === index));
+    });
+    const { end, finish } = closePose(p);
+    fly(end, finish, false, p);
+  }
+  function projectPlots() {
+    const design = current && designFor(current.id);
+    const ariya = design?.build === "ariya";
+    plotPins.hidden = !!flight || viewIndex !== -1 || (!ariya && design?.build !== "noma");
+    if (plotPins.hidden || !current || !design) return;
+    camera.updateMatrixWorld();
+    const at = positions.get(current)!;
+    const axis = new vec(0, 1, 0);
+    const plots = ariya ? featured : nomaPlots;
+    const screen: { x: number; y: number }[] = [];
+    plots.forEach((plot, i) => {
+      const point = new vec(plot.x, "y" in plot ? plot.y + 5 : 8.2, plot.z)
+        .applyAxisAngle(axis, design.heading)
+        .add(at)
+        .project(camera);
+      const button = plotPins.children[i] as HTMLButtonElement;
+      button.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
+      let x = ((1 + point.x) * innerWidth) / 2;
+      const y = ((1 - point.y) * innerHeight) / 2;
+      if (ariya) {
+        for (const q of screen)
+          if (Math.abs(y - q.y) < 35 && Math.abs(x - q.x) < 41) x = q.x + (x < q.x ? -42 : 42);
+        screen.push({ x, y });
+      }
+      button.style.left = x + "px";
+      button.style.top = y + "px";
+    });
+  }
   function pan(active: boolean) {
     move.setAttribute("aria-pressed", String(active));
     orbit.mouseButtons.LEFT = active ? T.MOUSE.PAN : T.MOUSE.ROTATE;
@@ -212,7 +306,7 @@ export async function engine(
   }
   move.onclick = () => pan(move.getAttribute("aria-pressed") !== "true");
   function configureTour(p: Place) {
-    const views = tour(p.id, p.offPlan);
+    const views = tour(p.id, p.offPlan, plotIndex);
 
     tools.hidden = !p.model;
     pan(false);
@@ -220,20 +314,37 @@ export async function engine(
       (label, i) => {
         const button = document.createElement("button");
         button.textContent = label;
-        button.onclick = () => {
-          if (current !== p || flight?.returning || (flight?.destination && flight.destination !== p)) return;
-          viewIndex = i - 1;
-          const { end, finish } = closePose(p);
-          fly(end, finish, false, p);
-        };
+        button.onclick = () => showView(p, i - 1);
         return button;
       },
     );
+    const build = designFor(p.id)?.build;
+    if (build === "noma" || build === "ariya") {
+      buttons[0].textContent = "Masterplan";
+      buttons.forEach((button, i) => {
+        button.dataset.view = String(i - 1);
+        button.setAttribute("aria-pressed", String(i - 1 === viewIndex));
+      });
+      createPlotPins(build === "ariya");
+    }
+    const shared = project(designFor(p.id)?.build);
+    if (shared) {
+      buttons[0].textContent = shared.name;
+      let insert = 2;
+      for (const other of places) {
+        const sibling = project(designFor(other.id)?.build);
+        if (!sibling || other === p || sibling.layout !== shared.layout) continue;
+        const button = document.createElement("button");
+        button.textContent = sibling.name;
+        button.onclick = () => choose([other]);
+        buttons.splice(insert++, 0, button);
+      }
+    }
     tools.replaceChildren(...buttons, move);
   }
   function closePose(p: Place) {
     const design = designFor(p.id);
-    const views = tour(p.id, p.offPlan);
+    const views = tour(p.id, p.offPlan, plotIndex);
     const view = views[viewIndex];
     if (design && p.coastal && viewIndex === views.length) {
       // Look outward past the home, keeping the mapped shore and ridgeline in frame.
@@ -275,15 +386,30 @@ export async function engine(
           .get(p)!
           .clone()
           .add(localVector(...view.target)),
-        finish: localVector(...view.offset).multiplyScalar(
-          mobile() && design.build !== "development" ? 1.45 : 1,
+        finish: localVector(
+          ...(mobile() && view.mobileOffset ? view.mobileOffset : view.offset),
+        ).multiplyScalar(
+          mobile() &&
+            (anchors.has(p) ||
+              design.build === "noma" ||
+              design.build === "ariya" ||
+              design.build === "kelingking" ||
+              design.build === "fahsai" ||
+              tongKrut.includes(p.id))
+            ? 1 / Math.min(1, camera.aspect)
+            : mobile() && design.build !== "development"
+              ? 1.45
+              : 1,
         ),
       };
     }
     const a = design ? design.heading + design.angle : 0;
-    const dist = design
-      ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
-      : 420;
+    const dist =
+      design?.build === "ariya" && mobile()
+        ? Math.max(737, 420 / camera.aspect)
+        : design
+          ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
+          : 420;
     const end = positions.get(p)!.clone();
     end.y += design ? (design.target ?? 2.5) : 0;
     return {
@@ -292,7 +418,8 @@ export async function engine(
     };
   }
   function select(p: Place) {
-    viewIndex = -1;
+    viewIndex = requestedView;
+    plotIndex = 1;
     tools.hidden = true;
     if (current === p) configureTour(p);
     restoreMap();
@@ -306,6 +433,17 @@ export async function engine(
   }
 
   function activate(p: Place) {
+    // Keep one terrain mesh and one set of homes when changing collection.
+    if (
+      local &&
+      current &&
+      ((designFor(p.id)?.build === "ariya" && designFor(current.id)?.build === "ariya") ||
+        anchors.get(p)?.equals(anchors.get(current) ?? positions.get(current)!))
+    ) {
+      current = p;
+      configureTour(p);
+      return;
+    }
     if (local) {
       island.remove(local.group);
       local.dispose();
@@ -322,7 +460,7 @@ export async function engine(
       generator.dispose();
       room.dispose();
     }
-    const radius = Math.max(32, designFor(p.id)?.span ?? 32);
+    const radius = anchors.has(p) ? 145 : Math.max(32, designFor(p.id)?.span ?? 32);
     Object.assign(sun.shadow.camera, {
       left: -radius,
       right: radius,
@@ -331,14 +469,25 @@ export async function engine(
       far: radius * 7,
     });
     sun.shadow.camera.updateProjectionMatrix();
-    sun.target.position.copy(closePose(p).end);
+    sun.target.position.copy(anchors.get(p) ?? (designFor(p.id)?.build === "ariya" ? at : closePose(p).end));
     sun.position.copy(sun.target.position).add(new vec(-75, 85, 46).multiplyScalar(radius / 32));
-    local = site(field, terrain, at, p.id, p.coastal, () => (dirty = true));
+    const neighbour = tongKrut.includes(p.id)
+      ? places.find((q) => p.id !== q.id && tongKrut.includes(q.id))
+      : undefined;
+    local = site(
+      field,
+      terrain,
+      anchors.get(p) ?? at,
+      p.id,
+      p.coastal,
+      () => (dirty = true),
+      neighbour && { id: neighbour.id, at: positions.get(neighbour)! },
+    );
     island.add(local.group);
     configureTour(p);
     orbit.enablePan = orbit.screenSpacePanning = !!p.model;
     orbit.zoomToCursor = !!p.model;
-    orbit.cursor.copy(at);
+    orbit.cursor.copy(anchors.get(p) ?? at);
     orbit.maxTargetRadius = radius * 1.25;
     orbit.minDistance = p.model ? 3 : 165;
     orbit.maxDistance = overview() * 1.45;
@@ -442,9 +591,15 @@ export async function engine(
   });
   let idle: number;
   orbit.addEventListener("change", () => {
-    if (current?.model && !flight) {
+    if (current?.model && !flight && designFor(current.id)?.build !== "ariya") {
       // Screen-space panning can otherwise carry the camera below ground.
-      const lift = Math.max(0, positions.get(current)!.y + 0.35 - orbit.target.y);
+      const lift = Math.max(
+        0,
+        (anchors.get(current)?.y ?? positions.get(current)!.y) +
+          0.35 -
+          (anchors.has(current) ? 14 : 0) -
+          orbit.target.y,
+      );
       orbit.target.y += lift;
       camera.position.y += lift;
     }
@@ -495,7 +650,10 @@ export async function engine(
         innerWidth,
         innerHeight,
         -dx * framing,
-        mobile() ? innerHeight * 0.16 * framing : 0,
+        mobile()
+          ? innerHeight *
+              (designFor(current.id)?.build === "ariya" && viewIndex === -1 ? 0.166 : 0.16 * framing)
+          : 0,
         innerWidth,
         innerHeight,
       );
@@ -526,6 +684,7 @@ export async function engine(
     camera.far = land.visible ? farPlane : 1400;
     camera.updateProjectionMatrix();
     if (!current && dirty) markers();
+    if (!plotPins.hidden || (current && viewIndex === -1)) projectPlots();
     water.uniforms.uTime.value = now / 1000;
     renderer.render(island, camera);
     last = now;

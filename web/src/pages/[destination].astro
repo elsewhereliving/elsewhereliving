@@ -1,0 +1,12 @@
+---
+import Explorer from "./island/[...destination].astro";
+import destinations from "../data/destinations.json";
+
+// Production short paths are host-specific and handled by Pages.
+export function getStaticPaths() {
+  return import.meta.env.DEV ? destinations.map(place => ({
+    params: { destination: place.id }, props: { place },
+  })) : [];
+}
+---
+<Explorer place={Astro.props.place} />

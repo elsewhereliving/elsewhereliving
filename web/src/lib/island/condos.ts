@@ -226,6 +226,17 @@ function anava(g: T.Group, b: Building) {
   palms(g, trees);
   box(g, paving, 18, 0.25, 21, 0, 0, 6);
   box(g, stone, 7, 0.15, 34, 0, 0.08, 49);
+  // Bang Rak coastal road, with parking and the entrance on the inland side.
+  box(g, paving, 146, 0.3, 10, 0, -0.29, 72);
+  box(g, slate, 146, 0.28, 11.6, 0, -0.29, 82.8);
+  box(g, paving, 146, 0.25, 1.6, 0, -0.23, 89.4);
+  box(g, stone, 7, 0.15, 11, 0, 0.08, 71.5);
+  for (const s of [-1, 1]) {
+    box(g, white, 146, 0.025, 0.16, 0, -0.005, 82.8 + s * 5.2);
+    for (let i = 0; i < 19; i++) box(g, white, 0.095, 0.025, 5.5, s * (6 + i * 3.45), 0.016, 70);
+  }
+  for (let i = -12; i <= 12; i++) box(g, white, 2.7, 0.025, 0.16, i * 5.8, -0.005, 82.8);
+
   for (let i = -2; i <= 2; i++) {
     palmPot(g, i * 3, 0.26, 1, 2);
     palmPot(g, i * 3, 0.26, 13, 2);
@@ -302,8 +313,15 @@ export function development(g: T.Group, b: Building) {
   if (b.style === "terraced") return layan(g);
   if (b.style === "vela") return vela(g);
   if (b.style === "astra") return astra(g);
-  if (b.style === "anava") anava(g, b);
-  else if (b.style === "opus") opus(g);
+  if (b.style === "anava") {
+    // Scale the original plan to the parcel rather than centering it on the roadside pin.
+    const site = new T.Group();
+    site.scale.set(w / 146, 1, d / 134);
+    g.add(site);
+    anava(site, b);
+    return;
+  }
+  if (b.style === "opus") opus(g);
   else if (b.style === "bridge") {
     for (const s of [-1, 1]) block(g, b, s * 32, 0, 0, 40, 27, s === 1 ? b.floors : 32);
     poolDeck(g, 22, 34);

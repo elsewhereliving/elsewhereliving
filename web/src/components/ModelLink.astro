@@ -1,4 +1,5 @@
 ---
+import { explorerUrl } from "../lib/explorerLinks";
 import Button from "./Button.astro";
 import destinations from "../data/destinations.json";
 import { designFor } from "../lib/island/catalog";
@@ -10,7 +11,7 @@ interface Props {
 }
 const { id, market, mobile = false } = Astro.props;
 const destination = destinations.find(({ name }) => market.includes(name));
-const path = destination?.id === "samui" ? "/island/" : `/island/${destination?.id}/`;
+const path = destination ? explorerUrl(destination.id) : "";
 ---
 {destination && (
   <div class:list={["model-link", { mobile }]}>
