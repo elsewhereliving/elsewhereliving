@@ -13,6 +13,7 @@ import { bangRak } from "./bangRak";
 import { courtyard, circles, arched, twinwing } from "./lombok";
 import { kerem, beachfront, seaview } from "./kerem";
 import { mansion } from "./mansion";
+import { boomerang } from "./boomerang";
 import { estates } from "./stays";
 import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
@@ -222,6 +223,7 @@ const builders = {
   beachfront,
   seaview,
   mansion,
+  boomerang,
   sunset,
   boutique,
   coral,

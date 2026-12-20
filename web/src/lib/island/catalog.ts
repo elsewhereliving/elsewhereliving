@@ -168,6 +168,16 @@ export const designs = {
     pitch: 0.45,
     angle: -0.28,
   },
+  "villa-boomerang-bophut": {
+    name: "",
+    build: "boomerang",
+    heading: 3.02,
+    angle: 0.42,
+    pitch: 0.36,
+    span: 40,
+    target: 6,
+    pad: 26,
+  },
   "chaweng-hills-double-infinity-mansion": {
     name: "",
     build: "mansion",

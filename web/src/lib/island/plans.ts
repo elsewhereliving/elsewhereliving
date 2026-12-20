@@ -1181,16 +1181,6 @@ export const plans: Record<string, Plan> = {
     wings: [[6.6, 1, 1]],
     features: ["pergolaRight"],
   },
-  "villa-boomerang-bophut": {
-    heading: 3.02,
-    roof: "arc",
-    finish: "dark",
-    lower: 1,
-    main: [23, 8.6, 1],
-    pool: [17.4, 4.4, 0],
-    wings: [],
-    features: ["rocks", "slats"],
-  },
   "white-house-bophut": {
     heading: 3.02,
     roof: "hip",
