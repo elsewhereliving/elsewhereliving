@@ -6,7 +6,7 @@
 // repeats and order don't matter).
 import type { Listing, Rental } from "./types";
 
-type Heavy = "gallery" | "detail" | "features" | "focals" | "mapQuery" | "video";
+type Heavy = "gallery" | "detail" | "features" | "focals" | "mapQuery" | "video" | "instagram";
 
 export type ListingItem = Omit<Listing, Heavy | "highlight"> & { search?: string };
 export type RentalSlim = Omit<Rental, Heavy> & { search?: string };
@@ -25,11 +25,11 @@ function searchWords(item: Listing | Rental): string {
 }
 
 export function slimListing(l: Listing, withSearch = true): ListingItem {
-  const { gallery, detail, features, focals, mapQuery, video, highlight, ...rest } = l;
+  const { gallery, detail, features, focals, mapQuery, video, instagram, highlight, ...rest } = l;
   return withSearch ? { ...rest, search: searchWords(l) } : rest;
 }
 
 export function slimRental(r: Rental, withSearch = true): RentalSlim {
-  const { gallery, detail, features, focals, mapQuery, video, ...rest } = r;
+  const { gallery, detail, features, focals, mapQuery, video, instagram, ...rest } = r;
   return withSearch ? { ...rest, search: searchWords(r) } : rest;
 }

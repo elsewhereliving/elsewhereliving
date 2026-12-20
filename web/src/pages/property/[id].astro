@@ -6,6 +6,7 @@ import Icon from "../../components/Icon.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import PropertyCard from "../../components/PropertyCard.astro";
 import ModelLink from "../../components/ModelLink.astro";
+import { listingVideo } from "../../lib/video";
 import Map from "../../components/Map.astro";
 import Gallery from "../../components/react/Gallery.tsx";
 import SaveButton from "../../components/react/SaveButton.tsx";
@@ -37,21 +38,9 @@ const detail =
 
 const aspect = viewText(l.view);
 
-// YouTube id extraction (port of ewYouTubeId).
-function youTubeId(u?: string): string {
-  if (!u) return "";
-  const m = String(u).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
-  return m ? m[1] : String(u);
-}
-// Instagram post/reel id extraction — supports /p/, /reel/ and /tv/ links.
-function instagramEmbed(u?: string): { id: string; type: string } | null {
-  if (!u) return null;
-  const m = String(u).match(/instagram\.com\/(p|reel|tv)\/([\w-]+)/);
-  return m ? { type: m[1], id: m[2] } : null;
-}
-const isYouTube = /youtu\.?be/.test(l.video || "");
-const videoId = isYouTube ? youTubeId(l.video) : "";
-const instagram = !isYouTube ? instagramEmbed(l.video) : null;
+const film = listingVideo((l as any).video, (l as any).instagram);
+const videoId = film.youtubeId;
+const instagram = film.instagram;
 
 // Spec rows for the sticky rail.
 const specs: [string, string][] = [];
@@ -123,7 +112,7 @@ const jsonLd = [
         <!-- Photos -->
         <div class="ew-detail__gallery reveal is-in" style="grid-area:gallery; min-width:0;">
           <Gallery images={l.gallery.map((s) => optImg(s, "main"))} thumbs={l.gallery.map((s) => optImg(s, "small"))} title={l.title} client:load />
-          {!l.offMarket && <ModelLink id={l.id} market={l.market} />}
+          <ModelLink id={l.id} market={l.market} video={film.url} hide3d={l.offMarket} />
         </div>
 
         <!-- Info card (sticky rail on desktop) -->
@@ -171,7 +160,7 @@ const jsonLd = [
               ))}
             </div>
 
-            {!l.offMarket && <ModelLink mobile id={l.id} market={l.market} />}
+            <ModelLink mobile id={l.id} market={l.market} video={film.url} hide3d={l.offMarket} />
 
             <div style="margin-top:26px; padding-top:26px; border-top:1px solid var(--border-subtle);">
               <div style="color:var(--slate); margin-bottom:16px;"><Label>Enquire</Label></div>

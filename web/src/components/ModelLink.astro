@@ -8,27 +8,43 @@ interface Props {
   id: string;
   market: string;
   mobile?: boolean;
+  /** Link to the listing's video (Instagram / YouTube) — adds a "Watch video" button. */
+  video?: string;
+  /** Hide the 3D button (off-market listings) while still showing the video one. */
+  hide3d?: boolean;
 }
-const { id, market, mobile = false } = Astro.props;
-const destination = destinations.find(({ name }) => market.includes(name));
+const { id, market, mobile = false, video = "", hide3d = false } = Astro.props;
+const destination = hide3d ? undefined : destinations.find(({ name }) => market.includes(name));
 const path = destination ? explorerUrl(destination.id) : "";
+const videoUrl = /^https?:\/\//.test(video.trim()) ? video.trim() : "";
 ---
-{destination && (
+{(destination || videoUrl) && (
   <div class:list={["model-link", { mobile }]}>
-    <Button newTab variant="accent" href={path + "#" + encodeURIComponent(id)} shape="pill" style="min-height:48px; width:100%;">
-      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-        <path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2ZM2 7.5 12 13l10-5.5M12 13v9"/>
-      </svg>
-      {designFor(id) ? "View in 3D" : "View on 3D map"}
-    </Button>
+    {destination && (
+      <Button newTab variant="accent" href={path + "#" + encodeURIComponent(id)} shape="pill" style="min-height:48px; min-width:220px;">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2ZM2 7.5 12 13l10-5.5M12 13v9"/>
+        </svg>
+        {designFor(id) ? "View in 3D" : "View on 3D map"}
+      </Button>
+    )}
+    {videoUrl && (
+      <Button newTab variant="solid" href={videoUrl} shape="pill" style="min-height:48px; min-width:220px;">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7 4.5v15l13-7.5L7 4.5Z"/>
+        </svg>
+        Watch video
+      </Button>
+    )}
   </div>
 )}
 <style>
-  .model-link { margin-top: 20px; width: fit-content; }
+  .model-link { margin-top: 20px; width: fit-content; display: flex; flex-wrap: wrap; gap: 12px; }
   .model-link.mobile { display: none; }
   @media (max-width: 880px) {
     .model-link { display: none; }
-    .model-link.mobile { display: block; width: 100%; }
+    .model-link.mobile { display: flex; flex-direction: column; width: 100%; }
+    .model-link.mobile :global(.ew-btn) { width: 100%; }
   }
 </style>

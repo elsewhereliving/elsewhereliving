@@ -45,7 +45,7 @@ export default function Editor({ collection, id, onClose, onSaved }: { collectio
 
   // Flip an unsaved draft between For sale and Rental: keep everything the two
   // schemas share (photos, story, facts) and reset the money/collection fields.
-  const SHARED = ["id", "image", "gallery", "focals", "location", "place", "mapQuery", "title", "view", "beds", "bedsLabel", "baths", "video", "blurb", "detail", "features", "internalName", "created"];
+  const SHARED = ["id", "image", "gallery", "focals", "location", "place", "mapQuery", "title", "view", "beds", "bedsLabel", "baths", "video", "instagram", "blurb", "detail", "features", "internalName", "created"];
   function switchCollection(c2: string) {
     if (existing || c2 === col) return;
     setCol(c2);
@@ -214,6 +214,7 @@ export default function Editor({ collection, id, onClose, onSaved }: { collectio
               </div>
             )}
             <VideoField value={rec.video} onChange={(v) => set({ video: v })} />
+            <TextField label="Instagram post / reel link" value={rec.instagram} onChange={(v) => set({ instagram: v })} hint="optional — used only if there's no YouTube video" placeholder="https://www.instagram.com/reel/…" />
           </FormSection>
 
           <FormSection eyebrow="The facts" cols="1fr 1fr 1fr">
