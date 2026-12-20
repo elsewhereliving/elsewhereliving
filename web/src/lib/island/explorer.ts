@@ -117,12 +117,33 @@ export async function start() {
   function category(p: Place) {
     return p.type === "Condominium" ? "condos" : p.offPlan ? "offPlan" : "ready";
   }
+  // Order homes as a path through p, so each arrow press moves to a close
+  // neighbour: the path grows from both ends, each end taking its nearest
+  // unvisited home. → walks one way from p and ← the other.
+  function nearestPath(p: Place, homes: Place[]) {
+    const metres = (a: Place, b: Place) =>
+      Math.hypot(a.coords[0] - b.coords[0], (a.coords[1] - b.coords[1]) * Math.cos((a.coords[0] * Math.PI) / 180));
+    const left: Place[] = [],
+      right: Place[] = [];
+    const rest = homes.filter((q) => q !== p);
+    while (rest.length) {
+      const side = right.length <= left.length ? right : left;
+      const end = side.at(-1) ?? p;
+      let best = 0;
+      for (let i = 1; i < rest.length; i++) if (metres(end, rest[i]) < metres(end, rest[best])) best = i;
+      side.push(rest.splice(best, 1)[0]);
+    }
+    return [...left.reverse(), p, ...right];
+  }
   function select(p: Place, fromResults = false) {
     if (!fromResults) {
       scroll = 0;
       previousQuery = "";
       tab = category(p);
-      sequence = filtered.filter((q) => q.model && category(q) === tab);
+      sequence = nearestPath(
+        p,
+        filtered.filter((q) => q.model && category(q) === tab),
+      );
     }
     const photos = el("#photos");
     photos.hidden = !p.gallery?.length;
