@@ -53,7 +53,8 @@ export const ariyaPlots = plots.map(([n, u, v]) => {
     a = n.startsWith("A");
   return { n, x: X(u), z, y: grade(z), yaw: Math.PI - (n === "B16" ? 0.69 : n === "B10" ? 0.5 : 0.31), a };
 });
-export const featured = ariyaPlots.slice(0, 4);
+// Villas currently for sale, in the order their buttons appear.
+export const featured = ["A5", "A6", "B7", "B10", "B15", "B19"].map((n) => ariyaPlots.find((p) => p.n === n)!);
 export const ariyaID = (label: string) => "bangpor-3bed-seaview-pool-villa-type-" + label[0].toLowerCase();
 export function ariyaHeight(x: number, z: number, base: number, raw: number) {
   const blend = T.MathUtils.smoothstep(Math.max(Math.abs(x) - 144, Math.abs(z) - 203), 0, 94);
