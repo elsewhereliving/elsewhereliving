@@ -184,7 +184,7 @@ export async function start() {
           : "Approximate pin. ") +
       (p.model
         ? designFor(p.id)?.build === "ariya"
-          ? "Illustrative masterplan. A6 is marked sold on the price sheet. Its location is inferred from the plot sequence."
+          ? "Illustrative masterplan. A8 is an owner resale."
           : designFor(p.id)?.build === "noma"
             ? "Select a villa number on the masterplan. Plot 11 is marked sold in the brochure. Layout and dimensions estimated."
             : shared

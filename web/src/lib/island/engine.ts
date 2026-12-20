@@ -239,9 +239,9 @@ export async function engine(
       ...plots.map(({ n }, i) => {
         const button = document.createElement("button");
         button.textContent = String(n);
-        button.title = "Villa " + n + (n === 11 || n === "A6" ? " · Sold in project documents" : "");
+        button.title = "Villa " + n + (n === 11 ? " · Sold in project documents" : n === "A8" ? " · Owner resale" : "");
         button.setAttribute("aria-label", button.title);
-        if (n === 11 || n === "A6") button.className = "sold";
+        if (n === 11) button.className = "sold";
         button.onclick = () => {
           if (!current || flight) return;
           if (ariya) return showView(current, i);
