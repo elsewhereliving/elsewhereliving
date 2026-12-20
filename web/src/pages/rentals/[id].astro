@@ -6,6 +6,7 @@ import Icon from "../../components/Icon.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import RentalCard from "../../components/RentalCard.astro";
 import ModelLink from "../../components/ModelLink.astro";
+import { listingVideo } from "../../lib/video";
 import Map from "../../components/Map.astro";
 import Gallery from "../../components/react/Gallery.tsx";
 import SaveButton from "../../components/react/SaveButton.tsx";
@@ -30,20 +31,9 @@ const all = await getRentals();
 // Three other homes by the week (RentalScreen: RENTALS, excluding this one).
 const related = relatedRentals(r, all, 3);
 
-function youTubeId(u?: string): string {
-  if (!u) return "";
-  const m = String(u).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
-  return m ? m[1] : String(u);
-}
-// Instagram post/reel id extraction — supports /p/, /reel/ and /tv/ links.
-function instagramEmbed(u?: string): { id: string; type: string } | null {
-  if (!u) return null;
-  const m = String(u).match(/instagram\.com\/(p|reel|tv)\/([\w-]+)/);
-  return m ? { type: m[1], id: m[2] } : null;
-}
-const isYouTube = /youtu\.?be/.test((r as any).video || "");
-const videoId = isYouTube ? youTubeId((r as any).video) : "";
-const instagram = !isYouTube ? instagramEmbed((r as any).video) : null;
+const film = listingVideo((r as any).video, (r as any).instagram);
+const videoId = film.youtubeId;
+const instagram = film.instagram;
 
 const detail =
   r.detail ||
@@ -122,7 +112,7 @@ const jsonLd = [
         <!-- Photos -->
         <div class="ew-detail__gallery reveal is-in" style="grid-area:gallery; min-width:0;">
           <Gallery images={r.gallery.map((s) => optImg(s, "main"))} thumbs={r.gallery.map((s) => optImg(s, "small"))} title={r.title} client:load />
-          <ModelLink id={r.id} market={r.location} video={(r as any).video} />
+          <ModelLink id={r.id} market={r.location} video={film.url} />
         </div>
 
         <!-- Info card (sticky rail on desktop) -->
@@ -168,7 +158,7 @@ const jsonLd = [
               <p style="margin:12px 0 0; font-family:var(--font-sans); font-weight:300; font-size:12.5px; line-height:1.5; color:var(--slate);">Sleeps {r.occupancy} — configured to your party.</p>
             )}
 
-            <ModelLink mobile id={r.id} market={r.location} video={(r as any).video} />
+            <ModelLink mobile id={r.id} market={r.location} video={film.url} />
 
             <div style="margin-top:26px; padding-top:26px; border-top:1px solid var(--border-subtle);">
               <div style="color:var(--slate); margin-bottom:16px;"><Label>Check availability</Label></div>

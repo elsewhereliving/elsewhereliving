@@ -62,7 +62,10 @@ export interface Listing {
   /** Stock-exchange listing of the developer, e.g. "SET: ORN" — ranks it up
    *  for capital growth on /invest/ and shows as the Developer row there. */
   listedDeveloper?: string;
+  /** YouTube film — embedded in the Film section and opened by "Watch video". */
   video?: string;
+  /** Instagram post/reel — used only when there's no YouTube film. */
+  instagram?: string;
   /** Off-market: reachable only by its direct URL. Left out of the public index,
    *  homepage, search, saved, related rows and the sitemap, and served noindex.
    *  The file name (id) should carry a random token so the link can't be guessed. */
@@ -116,7 +119,10 @@ export interface Rental {
   sleeps?: string;
   /** Epoch ms the property was added — the recency key for the "Newest" sort. */
   created?: number;
+  /** YouTube film — embedded in the Film section and opened by "Watch video". */
   video?: string;
+  /** Instagram post/reel — used only when there's no YouTube film. */
+  instagram?: string;
   featured?: boolean;
   featuredRank?: number | null;
   imageFocal?: string;
