@@ -350,19 +350,6 @@ export const stays: Record<string, Plan> = {
     wings: [[9.0, 6.0, 2.0]],
     features: ["cantilever", "balcony", "second", "planted"],
   },
-  "r-samui-chaweng-hills-6bed-twinpool-seaview-villa": {
-    heading: 1.62,
-    roof: "flat",
-    finish: "sand",
-    lower: 1,
-    main: [21.0, 9.0, 2],
-    pool: [13.0, 5.0, 0.0],
-    wings: [
-      [-7.0, 7.0, 1.0],
-      [6.0, 6.0, 1.0],
-    ],
-    features: ["second", "lawn", "fins"],
-  },
   "r-samui-chaweng-noi-5bed-hillside-infinity-pool-villa": {
     heading: 1.39,
     roof: "flat",

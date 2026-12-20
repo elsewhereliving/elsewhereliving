@@ -166,6 +166,17 @@ export const designs = {
     target: 5.6,
     pad: 24,
   },
+  // Same villa as the sale listing above, offered as a stay.
+  "r-samui-chaweng-hills-6bed-twinpool-seaview-villa": {
+    name: "",
+    build: "mansion",
+    heading: 1.59,
+    angle: 0.36,
+    pitch: 0.26,
+    span: 30.5,
+    target: 5.6,
+    pad: 24,
+  },
   "bangpor-3bed-seaview-infinity-pool-villa": {
     name: "Ang Thong Sunset",
     build: "sunset",
