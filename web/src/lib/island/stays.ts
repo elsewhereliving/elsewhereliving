@@ -1896,7 +1896,19 @@ const rear: Plan = {
   wings: [],
   features: ["balcony"],
 };
+// Bophut sale listing: two identical hillside villas side by side (listing renders 02 and 04).
+const boPhutHillside: Plan = {
+  heading: 3.02,
+  roof: "slope",
+  finish: "stone",
+  lower: 1,
+  main: [17, 9, 2],
+  pool: [12, 3.8, 0],
+  wings: [[-5, 4, 1]],
+  features: ["second", "balcony", "slats"],
+};
 export const estates: Record<string, Plan[][]> = {
+  "bo-phut-smart-4bed-seaview-hillside-villa": [[boPhutHillside, boPhutHillside]],
   "r-samui-bophut-beachfront-residence-estate": [
     [
       stays["r-samui-bophut-hillside-oceanview-pool-villa"],

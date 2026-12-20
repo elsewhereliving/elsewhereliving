@@ -235,16 +235,6 @@ export const plans: Record<string, Plan> = {
     ],
     features: ["lawn", "salaRight", "parasols"],
   },
-  "bo-phut-smart-4bed-seaview-hillside-villa": {
-    heading: 3.02,
-    roof: "slope",
-    finish: "stone",
-    lower: 1,
-    main: [17, 9, 2],
-    pool: [12, 3.8, 0],
-    wings: [[-5, 4, 1]],
-    features: ["second", "balcony", "slats"],
-  },
   "bophut-2bed-single-storey-pool-villa": {
     heading: 3.02,
     roof: "flat",
