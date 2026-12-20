@@ -220,18 +220,20 @@ export const plans: Record<string, Plan> = {
     wings: [[6, 9, 2]],
     features: ["pergolaLeft", "spa"],
   },
+  // Beachfront plot across the road from Anava (Anava site plan), facing the
+  // bay like Anava. White flat-roof pavilions behind a long beach-side pool.
   "bangrak-beachfront-villa": {
-    heading: -2.72,
+    heading: 2.73,
     roof: "flat",
     finish: "white",
     lower: 0,
-    main: [15, 8, 1],
-    pool: [10, 4.6, 1],
+    main: [14, 11, 1],
+    pool: [18, 4.5, 0],
     wings: [
-      [-5, 4, 1, true],
-      [5, 3, 1, true],
+      [-5, 8, 2],
+      [5, 7, 1],
     ],
-    features: ["arches", "lawn"],
+    features: ["lawn", "salaRight", "parasols"],
   },
   "bo-phut-smart-4bed-seaview-hillside-villa": {
     heading: 3.02,
