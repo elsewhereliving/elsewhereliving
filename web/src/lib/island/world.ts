@@ -6,7 +6,6 @@
 // Imagery streamed at runtime and draped in the same Mercator grid, so the two
 // line up pixel-for-pixel.
 import * as THREE from "three";
-import { ARCGIS_KEY, KEYED_TILE_URL, PUBLIC_TILE_URL } from "./imagery";
 
 export interface HeightMeta {
   zoom: number;
@@ -177,13 +176,14 @@ export function gridGeometry(
 // ---------------------------------------------------------------------------
 // Satellite imagery
 // ---------------------------------------------------------------------------
-const TILE_URL = PUBLIC_TILE_URL;
+const TILE_URL = (z: number, x: number, y: number) =>
+  `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
 
 // Small shared request queue so a 500-tile load doesn't flood the browser.
 const queue: (() => void)[] = [];
 let active = 0;
 const MAX_ACTIVE = 12;
-function loadTile(z: number, x: number, y: number, url = TILE_URL(z, x, y), urgent = z >= 16): Promise<HTMLImageElement | null> {
+function loadTile(z: number, x: number, y: number): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const run = () => {
       active++;
@@ -198,10 +198,10 @@ function loadTile(z: number, x: number, y: number, url = TILE_URL(z, x, y), urge
       };
       img.onload = () => done(true);
       img.onerror = () => done(false);
-      img.src = url;
+      img.src = TILE_URL(z, x, y);
     };
     if (active < MAX_ACTIVE) run();
-    else if (urgent)
+    else if (z >= 16)
       queue.unshift(run); // Load the selected site before distant tiles.
     else queue.push(run);
   });
@@ -234,40 +234,20 @@ export async function imageryTexture(
   // A touch of punch: satellite mosaics read hazy once lit in 3D.
   if ("filter" in ctx) ctx.filter = "saturate(1.18) contrast(1.06) brightness(1.03)";
 
-  const size = ARCGIS_KEY ? 512 : 256;
-  const tx0 = Math.floor(p0x / size),
-    tx1 = Math.floor(p1x / size);
-  const ty0 = Math.floor(p0y / size),
-    ty1 = Math.floor(p1y / size);
+  const tx0 = Math.floor(p0x / 256),
+    tx1 = Math.floor(p1x / 256);
+  const ty0 = Math.floor(p0y / 256),
+    ty1 = Math.floor(p1y / 256);
   let failed = false;
   const jobs: Promise<void>[] = [];
-  // Public 256 px tiles at level Z covering one tile slot.
-  const publicTiles = async (tx: number, ty: number) => {
-    const n = size / 256;
-    const parts = [];
-    for (let j = 0; j < n; j++)
-      for (let i = 0; i < n; i++) {
-        const x = tx * n + i,
-          y = ty * n + j;
-        parts.push(
-          loadTile(Z, x, y).then((img) => {
-            if (!img) failed = true;
-            else ctx.drawImage(img, x * 256 - fx0, y * 256 - fy0);
-          }),
-        );
-      }
-    await Promise.all(parts);
-  };
   for (let ty = ty0; ty <= ty1; ty++)
     for (let tx = tx0; tx <= tx1; tx++) {
-      const keyed = ARCGIS_KEY ? loadTile(Z - 1, tx, ty, KEYED_TILE_URL(Z - 1, tx, ty), Z >= 16) : Promise.resolve(null);
       jobs.push(
-        keyed
-          .then((img) => {
-            if (img) ctx.drawImage(img, tx * size - fx0, ty * size - fy0, size, size);
-            else return publicTiles(tx, ty);
-          })
-          .then(() => onTile?.()),
+        loadTile(Z, tx, ty).then((img) => {
+          if (!img) failed = true;
+          else ctx.drawImage(img, tx * 256 - fx0, ty * 256 - fy0);
+          onTile?.();
+        }),
       );
     }
   await Promise.all(jobs);
