@@ -66,6 +66,8 @@ const peninsula = {
 const stk = {
   name: "",
   build: "wraparound",
+  // Pool faces Chaweng Bay, approximately 20° east of north (+Z is south).
+  heading: (160 * Math.PI) / 180,
   span: 28,
   pad: 17,
   target: 6.7,
@@ -83,8 +85,8 @@ export const designs = {
     pitch: 0.36,
     target: 5,
   },
-  "chaweng-noi-hilltop-cinema-games-villa-sale": { ...stk, heading: 1.43 },
-  "r-samui-chaweng-noi-cinema-games-villa": { ...stk, heading: 1.44 },
+  "chaweng-noi-hilltop-cinema-games-villa-sale": stk,
+  "r-samui-chaweng-noi-cinema-games-villa": stk,
   "choeng-mon-7bed-seaview-pool-villa": {
     name: "",
     build: "california",
