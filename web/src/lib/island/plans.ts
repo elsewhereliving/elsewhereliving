@@ -1029,19 +1029,6 @@ export const plans: Record<string, Plan> = {
     wings: [[7, 6, 1]],
     features: ["pergolaLeft", "lawn"],
   },
-  "plai-laem-beachside-seaview-2-3bed-pool-villas": {
-    heading: 2.82,
-    roof: "flat",
-    finish: "white",
-    lower: 0,
-    main: [9.5, 6, 2],
-    pool: [7.3, 3, 0],
-    wings: [
-      [-3.5, 1, 1, true],
-      [3.5, 1, 1],
-    ],
-    features: ["fins", "planted"],
-  },
   "plai-laem-samrong-bay-beachfront-estate-villa": {
     heading: 2.82,
     roof: "flat",

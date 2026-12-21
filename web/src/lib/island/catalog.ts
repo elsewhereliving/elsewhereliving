@@ -1,3 +1,4 @@
+import { PENINSULA_HEADING } from "./peninsula";
 // Each entry corresponds to a hand-built exterior in villa.ts. Listing
 // coordinates anchor the site. Heading (radians from south toward east)
 // and dimensions are visual estimates from the gallery, not survey data.
@@ -31,7 +32,18 @@ const signature = {
   target: 2,
   pad: 182,
 } as const;
+const peninsula = {
+  name: "",
+  build: "peninsula",
+  heading: PENINSULA_HEADING,
+  span: 108,
+  angle: 0,
+  pitch: 8,
+  target: 2,
+  pad: 54,
+} as const;
 export const designs = {
+  "plai-laem-beachside-seaview-2-3bed-pool-villas": peninsula,
   "bophut-hillside-two-bed-garden-loft": signature,
   "bophut-hillside-seaview-villa-collection": signature,
   "bangpor-3bed-seaview-pool-villa-type-a": ariya,

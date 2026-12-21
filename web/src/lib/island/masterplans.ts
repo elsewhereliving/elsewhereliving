@@ -1,5 +1,6 @@
 import { featured, ariyaID, ariyaHeight } from "./ariya";
 import { signatureFeatured, signatureHeight } from "./signature";
+import { peninsulaFeatured, peninsulaHeight } from "./peninsula";
 
 // Developments shown as a whole masterplan, with a numbered button on each
 // unit for sale. Each button opens the listing that unit belongs to.
@@ -44,6 +45,12 @@ export const masterplans: Record<string, Masterplan> = {
     height: signatureHeight,
     footprint: [172, 312],
     note: "Illustrative masterplan from the developer’s plan. Buttons mark units on the current price list.",
+  },
+  peninsula: {
+    plots: peninsulaFeatured,
+    height: peninsulaHeight,
+    footprint: [50, 88],
+    note: "Illustrative masterplan from the developer’s site plan. Villas 1–3 are sold; buttons mark the six still for sale.",
   },
 };
 export function masterplan(build?: string) {
