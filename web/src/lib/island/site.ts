@@ -1,4 +1,4 @@
-import { ariyaHeight } from "./ariya";
+import { masterplan } from "./masterplans";
 import { project, naia, riva, grade } from "./projects";
 import { hillsideHeight } from "./fahsai";
 import { resortHeight } from "./kelingking";
@@ -78,7 +78,8 @@ export function site(
     colours = [];
   const pad = design?.pad ?? 13;
   // Rotate terrain samples into the development's local footprint.
-  const footprint = design?.build === "development" ? campus(buildings[id]) : undefined;
+  const footprint =
+    design?.build === "development" ? campus(buildings[id]) : masterplan(design?.build)?.footprint;
   const sin = Math.sin(design?.heading ?? 0),
     cos = Math.cos(design?.heading ?? 0);
   // Extend grading only on the road side of Anava, leaving the shoreline intact.
@@ -99,7 +100,8 @@ export function site(
     shallows = new T.Color(0x74b9ae);
   const height = (dx: number, dz: number) => {
     const h = field.h(x + dx, z + dz);
-    if (design?.build === "ariya") return ariyaHeight(dx, dz, y, h);
+    const master = masterplan(design?.build);
+    if (master) return master.height(dx, dz, y, h);
     if (design?.build === "noma") {
       const u = dx * cos - dz * sin,
         v = dx * sin + dz * cos;

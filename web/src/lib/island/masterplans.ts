@@ -1,0 +1,51 @@
+import { featured, ariyaID, ariyaHeight } from "./ariya";
+import { signatureFeatured, signatureHeight } from "./signature";
+
+// Developments shown as a whole masterplan, with a numbered button on each
+// unit for sale. Each button opens the listing that unit belongs to.
+export type MasterPlot = {
+  n: string;
+  title: string;
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  radius: number;
+  rise: number;
+  turn: number;
+};
+export type Masterplan = {
+  plots: MasterPlot[];
+  height: (x: number, z: number, base: number, raw: number) => number;
+  note: string;
+  // Site rectangle in local metres; omitted, a round lawn is painted.
+  footprint?: [number, number];
+};
+export const masterplans: Record<string, Masterplan> = {
+  ariya: {
+    plots: featured.map(({ n, x, y, z, yaw, a }) => ({
+      n,
+      title: "Villa " + n + (n === "A8" ? " · Owner resale" : ""),
+      id: ariyaID(n),
+      x,
+      y,
+      z,
+      yaw,
+      radius: a ? 31 : 29,
+      rise: a ? 16 : 13,
+      turn: a ? 0.25 : -0.32,
+    })),
+    height: ariyaHeight,
+    note: "Illustrative masterplan. A8 is an owner resale.",
+  },
+  signature: {
+    plots: signatureFeatured,
+    height: signatureHeight,
+    footprint: [172, 312],
+    note: "Illustrative masterplan from the developer’s plan. Buttons mark units on the current price list.",
+  },
+};
+export function masterplan(build?: string) {
+  return build && Object.hasOwn(masterplans, build) ? masterplans[build] : undefined;
+}

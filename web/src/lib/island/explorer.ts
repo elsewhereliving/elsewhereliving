@@ -1,5 +1,7 @@
 import { project } from "./projects";
 import { designFor } from "./catalog";
+import { masterplan } from "./masterplans";
+import { unitTypes } from "./units";
 import { optImg } from "../img";
 import type { Place, engine } from "./engine";
 
@@ -183,8 +185,8 @@ export async function start() {
           ? "Neighborhood location only. "
           : "Approximate pin. ") +
       (p.model
-        ? designFor(p.id)?.build === "ariya"
-          ? "Illustrative masterplan. A8 is an owner resale."
+        ? masterplan(designFor(p.id)?.build)
+          ? masterplan(designFor(p.id)?.build)!.note
           : designFor(p.id)?.build === "noma"
             ? "Select a villa number on the masterplan. Plot 11 is marked sold in the brochure. Layout and dimensions estimated."
             : shared
@@ -206,12 +208,47 @@ export async function start() {
           ? "Queued for 3D modeling."
           : "Satellite view.");
     el<HTMLAnchorElement>("#detail a").href = p.href;
+    showUnits(p.id);
     if (map) map.select(p);
     else {
       pending = p;
       atlas.classList.remove("selected");
     }
     el("#close").focus({ preventScroll: true });
+  }
+  // Developments with published unit types list a tab per type, each with its typical plan and starting prices.
+  function showUnits(id: string) {
+    const units = unitTypes[id],
+      section = el("#units");
+    section.hidden = !units;
+    if (!units) return;
+    const tabs = units.types.map((type, n) => {
+      const tab = document.createElement("button");
+      tab.role = "tab";
+      tab.textContent = type.name;
+      tab.onclick = () => pick(n);
+      return tab;
+    });
+    el("#units nav").replaceChildren(...tabs);
+    el("#units > span").textContent = units.note;
+    function pick(n: number) {
+      const type = units.types[n];
+      tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(i === n)));
+      const image = el<HTMLImageElement>("#units img");
+      image.src = type.plan;
+      image.alt = type.name + " floor plan";
+      el<HTMLAnchorElement>("#units a").href = type.plan;
+      el("#units figcaption").replaceChildren(
+        ...[
+          type.name + " · " + type.size,
+          "Freehold " + (type.freehold ? "from " + type.freehold : "not offered"),
+          type.leasehold ? "Leasehold from " + type.leasehold : "",
+        ]
+          .filter(Boolean)
+          .map((line) => Object.assign(document.createElement("b"), { textContent: line })),
+      );
+    }
+    pick(0);
   }
   function render() {
     const query = search.value.trim().toLowerCase();
@@ -245,7 +282,12 @@ export async function start() {
         row.onclick = () => {
           scroll = panel.scrollTop;
           previousQuery = queue ? search.value : "";
-          sequence = matches.filter((q) => q.model);
+          sequence = p.model
+            ? nearestPath(
+                p,
+                matches.filter((q) => q.model),
+              )
+            : [];
           if (!queue) tab = category(p);
           select(p, true);
         };

@@ -51,6 +51,7 @@ export type Plan = {
   pool: [width: number, depth: number, x: number];
   wings: [signedWidth: number, front: number, floors: number, detached?: boolean][];
   features: Feature[];
+  cap?: "white" | "sand" | "teak" | "dark"; // roof colour, when it differs from the finish's default
 };
 export const plans: Record<string, Plan> = {
   ...stays,
@@ -74,16 +75,6 @@ export const plans: Record<string, Plan> = {
     wings: [[3.7, 2.4, 1]],
     features: ["fins", "lawn", "cantilever", "frame"],
   },
-  "bang-makham-hillside-seaview-pool-villa-collection": {
-    heading: -1.88,
-    roof: "flat",
-    finish: "white",
-    lower: 0,
-    main: [13, 7, 2],
-    pool: [10, 4, -1],
-    wings: [[6, 4, 2]],
-    features: ["balcony", "frame"],
-  },
   "bang-po-2-3bed-seaview-pool-villa": {
     heading: -2.96,
     roof: "wave",
@@ -92,6 +83,7 @@ export const plans: Record<string, Plan> = {
     main: [13.6, 6.6, 1],
     pool: [10.8, 3.4, 0],
     wings: [[5.4, 8.1, 1]],
+    cap: "dark",
     features: ["loungeLeft"],
   },
   "bang-po-3-4bed-seaview-pool-villa": {
@@ -102,6 +94,7 @@ export const plans: Record<string, Plan> = {
     main: [15, 7, 2],
     pool: [10.2, 4.4, 2.1],
     wings: [],
+    cap: "dark",
     features: ["balcony", "loungeLeft"],
   },
   "bang-po-4-5bed-seaview-pool-villa": {
@@ -235,16 +228,6 @@ export const plans: Record<string, Plan> = {
     ],
     features: ["lawn", "salaRight", "parasols"],
   },
-  "bo-phut-smart-4bed-seaview-hillside-villa": {
-    heading: 3.02,
-    roof: "slope",
-    finish: "stone",
-    lower: 1,
-    main: [17, 9, 2],
-    pool: [12, 3.8, 0],
-    wings: [[-5, 4, 1]],
-    features: ["second", "balcony", "slats"],
-  },
   "bophut-2bed-single-storey-pool-villa": {
     heading: 3.02,
     roof: "flat",
@@ -303,6 +286,7 @@ export const plans: Record<string, Plan> = {
     main: [20, 8, 1],
     pool: [12, 4, 1.2],
     wings: [[-4, 3, 1]],
+    cap: "dark",
     features: ["spa", "fins", "court"],
   },
   "bophut-hillside-4bed-seaview-pool-villa": {
@@ -341,12 +325,13 @@ export const plans: Record<string, Plan> = {
   "bophut-panoramic-cinema-resort-pool-villa": {
     heading: 3.02,
     roof: "slope",
-    finish: "teak",
+    finish: "white",
     lower: 1,
     main: [18, 9.1, 2],
     pool: [16, 6.8, 0],
     wings: [[7.5, 7, 2]],
-    features: ["balcony", "lawn", "salaLeft"],
+    cap: "dark",
+    features: ["balcony", "lawn", "salaLeft", "fins"],
   },
   "bophut-seaview-3-4bed-villa-collection": {
     heading: 3.02,
@@ -419,6 +404,7 @@ export const plans: Record<string, Plan> = {
     main: [11.8, 6.8, 2],
     pool: [8, 3, 0],
     wings: [[4.5, 2, 1, true]],
+    cap: "teak",
     features: ["pergolaLeft", "fins", "frame"],
   },
   "chaweng-hillside-4bed-seaview-infinity-pool-villa": {
@@ -619,12 +605,12 @@ export const plans: Record<string, Plan> = {
   "choeng-mon-boutique-3bed-pool-villas": {
     heading: 2.34,
     roof: "slope",
-    finish: "stone",
+    finish: "white",
     lower: 0,
     main: [12.5, 7, 2],
     pool: [4, 8, -1],
     wings: [[5, 4, 2]],
-    features: ["fins", "cascade"],
+    features: ["fins", "cascade", "slats"],
   },
   "choeng-mon-headland-five-bedroom-infinity-villa": {
     heading: 2.34,
@@ -720,7 +706,7 @@ export const plans: Record<string, Plan> = {
     main: [24, 9.4, 2],
     pool: [16.8, 4.2, 1],
     wings: [],
-    features: ["pergolaLeft", "fins", "balcony"],
+    features: ["pergolaLeft", "fins", "balcony", "cantilever"],
   },
   "five-islands-hillside-villa-samui": {
     heading: -1.23,
@@ -753,12 +739,13 @@ export const plans: Record<string, Plan> = {
     main: [7.5, 8.5, 2],
     pool: [5, 12, 0],
     wings: [],
+    cap: "dark",
     features: ["shared", "compound"],
   },
   "koh-samui-cascade-resort-villas": {
     heading: 2.82,
     roof: "flat",
-    finish: "sand",
+    finish: "white",
     lower: 0,
     main: [11.5, 6, 1],
     pool: [8.5, 3.6, 0],
@@ -823,16 +810,6 @@ export const plans: Record<string, Plan> = {
     pool: [10.8, 4.7, 1],
     wings: [[-6, 3, 1, true]],
     features: ["lawn", "spa"],
-  },
-  "laem-sor-eco-beachside-pool-villas": {
-    heading: -0.14,
-    roof: "flat",
-    finish: "white",
-    lower: 0,
-    main: [10, 8, 2],
-    pool: [9, 3.8, 0],
-    wings: [[5, 7, 1]],
-    features: ["balcony", "frame"],
   },
   "lamai-2bed-garden-pool-villa": {
     heading: 1.08,
@@ -956,7 +933,7 @@ export const plans: Record<string, Plan> = {
   "lamai-boutique-3bed-rooftop-pool-villas": {
     heading: 1.08,
     roof: "hip",
-    finish: "stone",
+    finish: "white",
     lower: 0,
     main: [11.2, 7.1, 1],
     pool: [8, 3.4, 0],
@@ -964,6 +941,7 @@ export const plans: Record<string, Plan> = {
       [-4.4, 7.6, 1],
       [4.1, 6.4, 1, true],
     ],
+    cap: "dark",
     features: ["roofSala", "lawn"],
   },
   "lipa-noi-beachfront-infinity-pool-villa": {
@@ -1012,31 +990,23 @@ export const plans: Record<string, Plan> = {
   "nathon-seaview-resort-pool-villas": {
     heading: -1.73,
     roof: "flat",
-    finish: "stone",
+    finish: "sand",
     lower: 0,
     main: [9.6, 6.7, 1],
     pool: [5.2, 3, -0.6],
     wings: [[3.6, 1.8, 1]],
+    cap: "sand",
     features: ["frame"],
-  },
-  "organic-modern-pool-villa-plai-laem": {
-    heading: 2.82,
-    roof: "flat",
-    finish: "sand",
-    lower: 0,
-    main: [14.5, 7.4, 2],
-    pool: [10, 4, 0],
-    wings: [],
-    features: ["cantilever", "pergolaLeft", "solar", "frame"],
   },
   "plai-laem-3bed-sunset-seaview-pool-villas": {
     heading: 2.82,
     roof: "flat",
-    finish: "teak",
+    finish: "white",
     lower: 1,
     main: [12.6, 6.7, 2],
     pool: [7.2, 2.8, 0.8],
     wings: [],
+    cap: "white",
     features: ["fins", "salaRight"],
   },
   "plai-laem-4bed-seaview-infinity-pool-villa": {
@@ -1062,7 +1032,7 @@ export const plans: Record<string, Plan> = {
   "plai-laem-beachside-seaview-2-3bed-pool-villas": {
     heading: 2.82,
     roof: "flat",
-    finish: "stone",
+    finish: "white",
     lower: 0,
     main: [9.5, 6, 2],
     pool: [7.3, 3, 0],
@@ -1138,16 +1108,6 @@ export const plans: Record<string, Plan> = {
     ],
     features: ["lawn"],
   },
-  "thong-krut-8bed-panoramic-seaview-estate-villa": {
-    heading: -0.18,
-    roof: "flat",
-    finish: "white",
-    lower: 3,
-    main: [29, 9, 1],
-    pool: [25, 5, 0],
-    wings: [[-7.4, 3, 1]],
-    features: ["second", "balcony"],
-  },
   "thong-krut-elevated-seaview-pool-villa": {
     heading: -1.23,
     roof: "thai",
@@ -1190,16 +1150,6 @@ export const plans: Record<string, Plan> = {
     pool: [13, 4.4, -1],
     wings: [[6.6, 1, 1]],
     features: ["pergolaRight"],
-  },
-  "villa-boomerang-bophut": {
-    heading: 3.02,
-    roof: "arc",
-    finish: "dark",
-    lower: 1,
-    main: [23, 8.6, 1],
-    pool: [17.4, 4.4, 0],
-    wings: [],
-    features: ["rocks", "slats"],
   },
   "white-house-bophut": {
     heading: 3.02,

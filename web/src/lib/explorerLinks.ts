@@ -1,5 +1,9 @@
-// Keep static previews navigable without a DNS or Pages setup.
-const origin = import.meta.env.PROD ? "https://3d.elsewhere.living" : "";
+// Production builds link to the 3d.elsewhere.living host. Cloudflare branch previews
+// and local servers keep visitors on their own host, using the explorer's own paths.
+const branch = typeof process !== "undefined" ? process.env.CF_PAGES_BRANCH : undefined;
+const live = import.meta.env.PROD && (!branch || branch === "main");
+const origin = live ? "https://3d.elsewhere.living" : "";
 export const explorerHome = origin || "/island/explore/";
-export const explorerUrl = (region: string) => origin + "/" + region;
-export const mainSite = import.meta.env.PROD ? "https://elsewhere.living" : "";
+export const explorerUrl = (region: string) =>
+  live ? origin + "/" + region : region === "samui" ? "/island/" : `/island/${region}/`;
+export const mainSite = live ? "https://elsewhere.living" : "";

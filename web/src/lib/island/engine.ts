@@ -1,4 +1,4 @@
-import { featured, ariyaID } from "./ariya";
+import { masterplan, type Masterplan } from "./masterplans";
 import { project, naia } from "./projects";
 import { nomaPlots } from "./noma";
 import { tour } from "./tours";
@@ -232,19 +232,21 @@ export async function engine(
   plotPins.hidden = true;
   pins.after(plotPins);
   let requestedView = -1;
-  function createPlotPins(ariya: boolean) {
-    plotPins.classList.toggle("ariya", ariya);
-    const plots = ariya ? featured : nomaPlots;
+  function createPlotPins(master?: Masterplan) {
+    plotPins.classList.toggle("master", !!master);
+    const plots = master ? master.plots : nomaPlots;
     plotPins.replaceChildren(
-      ...plots.map(({ n }, i) => {
+      ...plots.map((plot, i) => {
+        const { n } = plot;
         const button = document.createElement("button");
         button.textContent = String(n);
-        button.title = "Villa " + n + (n === 11 ? " · Sold in project documents" : n === "A8" ? " · Owner resale" : "");
+        button.title =
+          "title" in plot ? plot.title : "Villa " + n + (n === 11 ? " · Sold in project documents" : "");
         button.setAttribute("aria-label", button.title);
         if (n === 11) button.className = "sold";
         button.onclick = () => {
           if (!current || flight) return;
-          if (ariya) return showView(current, i);
+          if (master) return showView(current, i);
           plotIndex = i;
           configureTour(current);
           showView(current, 0);
@@ -255,8 +257,9 @@ export async function engine(
   }
   function showView(p: Place, index: number) {
     if (current !== p || flight?.returning || (flight?.destination && flight.destination !== p)) return;
-    if (index >= 0 && index < featured.length && designFor(p.id)?.build === "ariya") {
-      const to = places.find((q) => q.id === ariyaID(featured[index].n));
+    const master = masterplan(designFor(p.id)?.build);
+    if (master && index >= 0 && index < master.plots.length) {
+      const to = places.find((q) => q.id === master.plots[index].id);
       if (to && p !== to) {
         requestedView = index;
         choose([to]);
@@ -273,13 +276,13 @@ export async function engine(
   }
   function projectPlots() {
     const design = current && designFor(current.id);
-    const ariya = design?.build === "ariya";
-    plotPins.hidden = !!flight || viewIndex !== -1 || (!ariya && design?.build !== "noma");
+    const master = masterplan(design?.build);
+    plotPins.hidden = !!flight || viewIndex !== -1 || (!master && design?.build !== "noma");
     if (plotPins.hidden || !current || !design) return;
     camera.updateMatrixWorld();
     const at = positions.get(current)!;
     const axis = new vec(0, 1, 0);
-    const plots = ariya ? featured : nomaPlots;
+    const plots = master ? master.plots : nomaPlots;
     const screen: { x: number; y: number }[] = [];
     plots.forEach((plot, i) => {
       const point = new vec(plot.x, "y" in plot ? plot.y + 5 : 8.2, plot.z)
@@ -290,7 +293,7 @@ export async function engine(
       button.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
       let x = ((1 + point.x) * innerWidth) / 2;
       const y = ((1 - point.y) * innerHeight) / 2;
-      if (ariya) {
+      if (master) {
         for (const q of screen)
           if (Math.abs(y - q.y) < 35 && Math.abs(x - q.x) < 41) x = q.x + (x < q.x ? -42 : 42);
         screen.push({ x, y });
@@ -319,13 +322,13 @@ export async function engine(
       },
     );
     const build = designFor(p.id)?.build;
-    if (build === "noma" || build === "ariya") {
+    if (build === "noma" || masterplan(build)) {
       buttons[0].textContent = "Masterplan";
       buttons.forEach((button, i) => {
         button.dataset.view = String(i - 1);
         button.setAttribute("aria-pressed", String(i - 1 === viewIndex));
       });
-      createPlotPins(build === "ariya");
+      createPlotPins(masterplan(build));
     }
     const shared = project(designFor(p.id)?.build);
     if (shared) {
@@ -392,7 +395,7 @@ export async function engine(
           mobile() &&
             (anchors.has(p) ||
               design.build === "noma" ||
-              design.build === "ariya" ||
+              masterplan(design.build) ||
               design.build === "kelingking" ||
               design.build === "fahsai" ||
               tongKrut.includes(p.id))
@@ -405,8 +408,8 @@ export async function engine(
     }
     const a = design ? design.heading + design.angle : 0;
     const dist =
-      design?.build === "ariya" && mobile()
-        ? Math.max(737, 420 / camera.aspect)
+      masterplan(design?.build) && mobile()
+        ? Math.max(design!.span * 1.89, (design!.span * 1.08) / camera.aspect)
         : design
           ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
           : 420;
@@ -437,7 +440,7 @@ export async function engine(
     if (
       local &&
       current &&
-      ((designFor(p.id)?.build === "ariya" && designFor(current.id)?.build === "ariya") ||
+      ((masterplan(designFor(p.id)?.build) && designFor(p.id)?.build === designFor(current.id)?.build) ||
         anchors.get(p)?.equals(anchors.get(current) ?? positions.get(current)!))
     ) {
       current = p;
@@ -469,7 +472,7 @@ export async function engine(
       far: radius * 7,
     });
     sun.shadow.camera.updateProjectionMatrix();
-    sun.target.position.copy(anchors.get(p) ?? (designFor(p.id)?.build === "ariya" ? at : closePose(p).end));
+    sun.target.position.copy(anchors.get(p) ?? (masterplan(designFor(p.id)?.build) ? at : closePose(p).end));
     sun.position.copy(sun.target.position).add(new vec(-75, 85, 46).multiplyScalar(radius / 32));
     const neighbour = tongKrut.includes(p.id)
       ? places.find((q) => p.id !== q.id && tongKrut.includes(q.id))
@@ -591,7 +594,7 @@ export async function engine(
   });
   let idle: number;
   orbit.addEventListener("change", () => {
-    if (current?.model && !flight && designFor(current.id)?.build !== "ariya") {
+    if (current?.model && !flight && !masterplan(designFor(current.id)?.build)) {
       // Screen-space panning can otherwise carry the camera below ground.
       const lift = Math.max(
         0,
@@ -652,7 +655,7 @@ export async function engine(
         -dx * framing,
         mobile()
           ? innerHeight *
-              (designFor(current.id)?.build === "ariya" && viewIndex === -1 ? 0.166 : 0.16 * framing)
+              (masterplan(designFor(current.id)?.build) && viewIndex === -1 ? 0.166 : 0.16 * framing)
           : 0,
         innerWidth,
         innerHeight,

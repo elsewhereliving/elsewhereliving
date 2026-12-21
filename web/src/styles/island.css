@@ -731,4 +731,65 @@ input {
   background: white;
   color: var(--ink);
 }
-#plotPins.ariya button { width: 36px; }
+#plotPins.master button { width: 36px; }
+#units {
+  padding: 0 22px 22px;
+}
+#units h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+#units nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#units nav button {
+  padding: 7px 11px;
+  border-radius: 30px;
+  font-size: 12px;
+  color: var(--ink);
+  background: #10273914;
+}
+#units nav button[aria-selected="true"] {
+  color: white;
+  background: var(--ink);
+}
+#units figure {
+  margin: 12px 0 8px;
+}
+#detail #units a {
+  display: block;
+  padding: 0;
+  border-radius: 8px;
+  background: white;
+}
+#detail #units img {
+  position: static;
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+  padding: 8px;
+}
+#units figcaption {
+  margin-top: 8px;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+#units figcaption b:not(:first-child) {
+  font-weight: 400;
+}
+#units > span {
+  font-size: 11px;
+  opacity: 0.7;
+}
+@media (max-width: 740px) {
+  #units {
+    margin-left: 28%;
+    padding: 0 14px 14px;
+  }
+  #detail #units img {
+    height: 180px;
+  }
+}

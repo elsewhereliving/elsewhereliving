@@ -1,4 +1,4 @@
-import { featured, ariyaID } from "./ariya";
+import { masterplan } from "./masterplans";
 import { nomaPlots } from "./noma";
 import { project, naia } from "./projects";
 import { designFor } from "./catalog";
@@ -12,11 +12,11 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
-  if (id === ariyaID("A") || id === ariyaID("B")) {
-    return featured.map(({ n, x, z, y, yaw, a }) => {
-      const angle = yaw + (a ? 0.25 : -0.32);
-      const r = a ? 31 : 29;
-      return view(n, [x, y + 0.15, z], [r * Math.sin(angle), a ? 16 : 13, r * Math.cos(angle)]);
+  const master = masterplan(designFor(id)?.build);
+  if (master) {
+    return master.plots.map(({ n, x, z, y, yaw, radius, rise, turn }) => {
+      const angle = yaw + turn;
+      return view(n, [x, y + 0.15, z], [radius * Math.sin(angle), rise, radius * Math.cos(angle)]);
     });
   }
   if (id === "maenam-beachside-pool-villa-collection") {
@@ -61,6 +61,20 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       { ...view("3 · Summit", [52, 19, -30], [49, 14, -13]), mobileOffset: [42, 34, -16] },
       view("Drive", [-20, 0, -8], [-19, 44, 30]),
       view("Tennis", [-62, -9, 11], [-14, 45, 44]),
+    ];
+  if (id === "thong-krut-8bed-panoramic-seaview-estate-villa")
+    return [
+      view("Infinity pool", [-11, 5.5, 4], [9, 6, 22]),
+      view("Living room", [-6, 7.5, -3], [2, 3, 17]),
+      view("Bedroom wing", [14, 7, 2], [10, 8, 30]),
+      view("Apartment", [38, 2, 10], [-6, 9, 22]),
+    ];
+  if (id === "laem-sor-eco-beachside-pool-villas")
+    return [
+      view("Masterplan", [0, 0, -2], [0, 235, 14]),
+      view("Villa", [-16, 4, -0.8], [-18, 14, 24]),
+      view("Clubhouse", [0, 4, -64], [22, 16, 26]),
+      view("Beach", [0, 2, 52], [8, 10, -30]),
     ];
   if (id === "bang-rak-4bed-designer-pool-villa-large-garden")
     return [view("Garden", [0, 3.35, -1.2], [0.9, 7.9, 26])];

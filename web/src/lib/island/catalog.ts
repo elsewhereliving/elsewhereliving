@@ -21,7 +21,19 @@ const ariya = {
   target: 2,
   pad: 222,
 } as const;
+const signature = {
+  name: "",
+  build: "signature",
+  heading: 0,
+  span: 330,
+  angle: 0,
+  pitch: 8,
+  target: 2,
+  pad: 182,
+} as const;
 export const designs = {
+  "bophut-hillside-two-bed-garden-loft": signature,
+  "bophut-hillside-seaview-villa-collection": signature,
   "bangpor-3bed-seaview-pool-villa-type-a": ariya,
   "bangpor-3bed-seaview-pool-villa-type-b": ariya,
   "maenam-beachside-pool-villa-collection": {
@@ -155,6 +167,36 @@ export const designs = {
     target: 4.2,
     pitch: 0.45,
     angle: -0.28,
+  },
+  "thong-krut-8bed-panoramic-seaview-estate-villa": {
+    name: "",
+    build: "cactusVilla",
+    heading: -0.18,
+    angle: 0.3,
+    pitch: 0.36,
+    span: 78,
+    target: 5,
+    pad: 52,
+  },
+  "laem-sor-eco-beachside-pool-villas": {
+    name: "",
+    build: "ecohome",
+    heading: 1.05,
+    angle: 0.55,
+    pitch: 0.95,
+    span: 120,
+    target: 2,
+    pad: 72,
+  },
+  "villa-boomerang-bophut": {
+    name: "",
+    build: "boomerang",
+    heading: 3.02,
+    angle: 0.42,
+    pitch: 0.36,
+    span: 40,
+    target: 6,
+    pad: 26,
   },
   "chaweng-hills-double-infinity-mansion": {
     name: "",

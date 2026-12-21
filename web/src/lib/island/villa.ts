@@ -1,6 +1,7 @@
 import { project } from "./projects";
 import { neighbourhood } from "./neighbourhood";
 import { ariya } from "./ariya";
+import { signature } from "./signature";
 import { noma } from "./noma";
 import { wayoo } from "./wayoo";
 import { palms } from "./astra";
@@ -12,6 +13,9 @@ import { bangRak } from "./bangRak";
 import { courtyard, circles, arched, twinwing } from "./lombok";
 import { kerem, beachfront, seaview } from "./kerem";
 import { mansion } from "./mansion";
+import { boomerang } from "./boomerang";
+import { ecohome } from "./ecohome";
+import { cactusVilla } from "./cactus";
 import { estates } from "./stays";
 import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
@@ -205,6 +209,7 @@ function coral(g: T.Group) {
 }
 const builders = {
   ariya,
+  signature,
   noma,
   wayoo,
   fahsai,
@@ -220,6 +225,9 @@ const builders = {
   beachfront,
   seaview,
   mansion,
+  boomerang,
+  ecohome,
+  cactusVilla,
   sunset,
   boutique,
   coral,
