@@ -56,8 +56,8 @@ export const masterplans: Record<string, Masterplan> = {
   fiveIslands: {
     plots: fiveIslandsPlots,
     height: fiveIslandsHeight,
-    footprint: [74, 64],
-    note: "Baan Sang and Baan Hin, neighbours on the Five Islands Estate. Illustrative, from the developer’s masterplan; each button opens that villa.",
+    footprint: [150, 104],
+    note: "Five Islands Estate: Baan Sang and Baan Hin above the road, the Phase 2 land for a four-villa estate below it. Illustrative, from the developer’s masterplan; each button opens its listing.",
   },
   samrong: {
     plots: samrongPlots,

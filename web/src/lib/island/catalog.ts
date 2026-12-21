@@ -37,11 +37,11 @@ const fiveIslands = {
   name: "",
   build: "fiveIslands",
   heading: FIVE_ISLANDS_HEADING,
-  span: 92,
+  span: 150,
   angle: 0,
   pitch: 8,
   target: 2,
-  pad: 46,
+  pad: 75,
 } as const;
 const samrong = {
   name: "",
@@ -67,6 +67,7 @@ export const designs = {
   "plai-laem-beachside-seaview-2-3bed-pool-villas": peninsula,
   "five-islands-hillside-villa-samui": fiveIslands,
   "five-islands-stone-pavilion-villa-samui": fiveIslands,
+  "five-islands-seaview-hillside-land-4villa-estate": fiveIslands,
   "plai-laem-beachfront-cinema-swimup-villa": samrong,
   "plai-laem-seaview-16m-pool-villa": samrong,
   "bophut-hillside-two-bed-garden-loft": signature,
