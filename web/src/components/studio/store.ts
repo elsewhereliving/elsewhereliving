@@ -5,7 +5,10 @@
 // module instances ("useStudio outside provider" on a blank screen).
 import { createContext, useContext } from "react";
 
-export type Rec = Record<string, any> & { id: string };
+import type { listingPrice, rentalPrice } from "../../lib/price";
+
+export type Rec = Record<string, any> & { id: string } &
+  Parameters<typeof listingPrice>[0] & Parameters<typeof rentalPrice>[0];
 
 export interface Store {
   listings: Rec[];

@@ -9,7 +9,7 @@ export interface CardData {
   title: string;
   location: string;
   price: string;
-  badge?: string;
+  badge?: string | string[];
   facts?: string[];
   saveId?: string;
 }

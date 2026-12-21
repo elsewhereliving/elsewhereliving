@@ -335,7 +335,7 @@ export async function start() {
       button.setAttribute("aria-pressed", String(id === tab));
     }
     list(
-      active[2].sort(
+      [...active[2]].sort(
         (a, b) =>
           Number(a.approximate) - Number(b.approximate) ||
           a.area.localeCompare(b.area) ||
