@@ -241,8 +241,10 @@ export async function start() {
       el("#units figcaption").replaceChildren(
         ...[
           type.name + " · " + type.size,
-          "Freehold " + (type.freehold ? "from " + type.freehold : "not offered"),
-          type.leasehold ? "Leasehold from " + type.leasehold : "",
+          ...(type.lines ?? [
+            "Freehold " + (type.freehold ? "from " + type.freehold : "not offered"),
+            type.leasehold ? "Leasehold from " + type.leasehold : "",
+          ]),
         ]
           .filter(Boolean)
           .map((line) => Object.assign(document.createElement("b"), { textContent: line })),
