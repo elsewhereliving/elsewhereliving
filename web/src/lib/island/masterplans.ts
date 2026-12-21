@@ -1,6 +1,7 @@
 import { featured, ariyaID, ariyaHeight } from "./ariya";
 import { signatureFeatured, signatureHeight } from "./signature";
 import { peninsulaFeatured, peninsulaHeight } from "./peninsula";
+import { fiveIslandsPlots, fiveIslandsHeight, samrongPlots, samrongHeight } from "./pairs";
 
 // Developments shown as a whole masterplan, with a numbered button on each
 // unit for sale. Each button opens the listing that unit belongs to.
@@ -51,6 +52,18 @@ export const masterplans: Record<string, Masterplan> = {
     height: peninsulaHeight,
     footprint: [50, 88],
     note: "Illustrative masterplan from the developer’s site plan. Villas 1–3 are sold; buttons mark the six still for sale.",
+  },
+  fiveIslands: {
+    plots: fiveIslandsPlots,
+    height: fiveIslandsHeight,
+    footprint: [74, 64],
+    note: "Baan Sang and Baan Hin, neighbours on the Five Islands Estate. Illustrative, from the developer’s masterplan; each button opens that villa.",
+  },
+  samrong: {
+    plots: samrongPlots,
+    height: samrongHeight,
+    footprint: [70, 52],
+    note: "Two neighbouring villas above Samrong Bay, modelled from a drone photo. Each button opens that villa.",
   },
 };
 export function masterplan(build?: string) {
