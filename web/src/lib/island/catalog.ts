@@ -74,7 +74,29 @@ const stk = {
   angle: 0.11,
   pitch: 0.32,
 } as const;
+const ivoryEstate = {
+  name: "",
+  build: "ivory",
+  heading: 3.02,
+  span: 71,
+  pad: 42,
+  pitch: 0.91,
+  angle: -0.28,
+  target: 10.5,
+} as const;
 export const designs = {
+  "bophut-three-level-ten-suite-estate": ivoryEstate,
+  "bophut-panoramic-cinema-resort-pool-villa": ivoryEstate,
+  "villa-beryl-thong-krut-seaview-pool-villa": {
+    name: "",
+    build: "beryl",
+    heading: -0.18,
+    span: 38,
+    pad: 25,
+    pitch: 0.34,
+    angle: -0.51,
+    target: 6.4,
+  },
   "thong-krut-estate": {
     name: "",
     build: "azul",

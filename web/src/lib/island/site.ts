@@ -41,7 +41,10 @@ export function site(
     iz = Math.round((z + field.halfZ) / sz);
   // Resolve the narrow driveways while keeping the detailed patch local.
   const shared = project(design?.build);
+  // These sea-view homes sit inland. Retain the coast tour and plant the hillsides.
+  const plantedHill = design?.build === "ivory" || design?.build === "beryl";
   const fineGrid =
+    plantedHill ||
     design?.build === "azul" ||
     design?.build === "sunrise" ||
     !!shared ||
@@ -115,6 +118,13 @@ export function site(
         h,
         T.MathUtils.smoothstep(Math.max(Math.abs(u) - 56, Math.abs(v) - 53), 0, 24),
       );
+    }
+    if (design?.build === "beryl") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      const bank = Math.min(8.3, Math.max(0, -v - 3) * 0.91);
+      const edge = Math.max(Math.abs(u) - 23, Math.abs(v) - 19);
+      return T.MathUtils.lerp(y - 0.32 + bank, h, T.MathUtils.smoothstep(edge, 0, 18));
     }
     if (design?.build === "azul") {
       const u = dx * cos - dz * sin,
@@ -214,7 +224,7 @@ export function site(
       ),
     );
     const t =
-      house && !coastal
+      house && (!coastal || plantedHill)
         ? Math.max(
             T.MathUtils.smoothstep(campusEdge(dx, dz), 1, footprint ? 7 : 26),
             T.MathUtils.smoothstep(alongDrive(dx, dz), 52, 58),
@@ -330,7 +340,7 @@ export function site(
     house.position.copy(at);
     group.add(house);
   }
-  if (house && design && !coastal) {
+  if (house && design && (!coastal || plantedHill)) {
     // Small instanced tree canopy and palms around the site. Leave the
     // terrace's sightline open and avoid planting over water.
     let seed = Math.floor(Math.abs(x * z));

@@ -12,6 +12,13 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "villa-beryl-thong-krut-seaview-pool-villa")
+    return [
+      view("Pool", [-4, 5.6, 5], [-17, 6.6, 14]),
+      { ...view("Living", [1.9, 8.84, -2.1], [-4.7, 2.46, 6.6]), mobileOffset: [-2.3, 1.15, 3.1] },
+      view("Suites", [11, 5, 5], [9, 5.4, 17]),
+      view("Entrance", [2, 9.6, -9], [1, 7, -20]),
+    ];
   if (id === "thong-krut-estate")
     return [
       view("Infinity pool", [0, 5.2, 5.6], [-3, 5.5, 14]),
@@ -82,8 +89,9 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
   if (id === "samui-cantilevered-hilltop-infinity-villa")
     return [
       view("Floating pool", [7, 4.5, 10], [14, 5, 13]),
-      view("Living room", [1, 6.7, -1], [3, 2, 13]),
-      view("Garden wing", [-15, 5.6, 0], [-8, 6, 16]),
+      view("Living & dining", [1, 6.85, -3.3], [1.1, 1.02, 14]),
+      view("Roof deck", [-15, 5.68, -1.9], [7.6, 12, 14]),
+      view("Master suite", [-18.3, 2.19, 1.7], [-2.6, 0.74, 9]),
     ];
   if (id === "thong-krut-8bed-panoramic-seaview-estate-villa")
     return [

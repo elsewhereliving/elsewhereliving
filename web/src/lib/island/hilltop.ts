@@ -18,6 +18,7 @@ import {
   paving,
 } from "./architecture";
 import { local, room, lounge, guard, garden, pane, glow, boards, parasol } from "./fiveIslands";
+import { table } from "./estates";
 import { palms } from "./astra";
 
 const red = finish("#b63130"),
@@ -137,6 +138,97 @@ export function california(g: T.Group) {
   ]);
 }
 
+// Villa Teal's main pavilion is one continuous room. The sliding doors
+// stack at the outer edges, leaving the middle of the terrace open.
+function tealSalon(parent: T.Group) {
+  const g = local(parent, 1, 5.15, 0.36);
+  box(g, white, 14, 0.08, 9.6, 0, -0.07, -4.8);
+  box(g, white, 14, 4.51, 0.18, 0, 0, -9.5);
+  for (const side of [-1, 1]) {
+    box(g, white, 0.19, 4.5, 9.6, side * 6.91, 0, -4.8);
+    box(g, pane, 2.4, 3.4, 0.045, side * 5.78, 0, 0.02).castShadow = false;
+    box(g, steel, 0.09, 5.28, 0.12, side * 6.96, 0, 0.09);
+    box(g, steel, 0.05, 3.42, 0.08, side * 4.58, 0, 0.07);
+    box(g, linen, 0.36, 3.4, 0.29, side * 6.61, 0, -0.25);
+  }
+  box(g, steel, 14, 0.09, 0.13, 0, 3.43, 0.07);
+  box(g, pane, 13.96, 1.86, 0.05, 0, 3.48, 0.05).castShadow = false;
+  for (let i = -3; i <= 3; i++) box(g, steel, 0.055, 1.85, 0.08, i * 1.75, 3.47, 0.08);
+  box(g, white, 14, 0.12, 10, 0, 4.81, -4.48).rotation.x = -0.078;
+  box(g, glow, 13.45, 0.055, 0.06, 0, 4.43, -8.98);
+  table(g, 3.42, 0.01, -3.51, 4.2);
+  box(g, teak, 5.8, 1.02, 0.72, 3.55, 0, -8.96);
+  box(g, coal, 5.93, 0.08, 0.85, 3.55, 1.02, -8.96);
+
+  for (const side of [-1, 1]) {
+    const couch = local(g, -3.35 + side * 1.82, 0.01, -3.67, (-side * Math.PI) / 2);
+    for (let j = -1; j <= 1; j++) {
+      box(couch, tealLeather, 1.04, 0.46, 1.02, j * 1.06, 0, 0);
+      box(couch, tealLeather, 1.04, 0.52, 0.27, j * 1.06, 0.44, -0.38).rotation.x = -0.13;
+      if (j) box(couch, linen, 0.53, 0.47, 0.2, j * 1.16, 0.48, -0.15).rotation.z = j * 0.27;
+    }
+  }
+  box(g, teak, 1.39, 0.4, 2.16, -3.35, 0, -3.67);
+  box(g, coal, 2.7, 0.19, 0.54, -3.35, 0.01, -7.11);
+  box(g, coal, 0.19, 0.3, 0.13, -3.35, 0.2, -7.11);
+  box(g, coal, 2.51, 1.43, 0.09, -3.35, 0.49, -7.11);
+}
+const tealLeather = finish("#965d3c");
+
+// The angled wing has an eight-metre glass bedroom frontage under
+// the open roof terrace, with the dressing area toward the garden.
+function kingWing(wing: T.Group) {
+  box(wing, graniteBase, 12.32, 0.98, 15, 0, -0.34, 0);
+  const suite = local(wing, 0, 0.64, 0);
+  box(suite, white, 12.32, 0.14, 15, 0, -0.13, 0);
+  box(suite, white, 12.32, 4, 0.19, 0, 0, -7.41);
+  box(suite, white, 0.22, 4, 11.8, -6.05, 0, -1.56);
+  box(suite, graniteBase, 0.23, 4, 15, 6.05, 0, 0);
+  box(suite, pane, 12, 3.97, 0.051, 0, 0.01, 7.4).castShadow = false;
+  box(suite, pane, 0.06, 3.98, 3.18, -6.05, 0, 5.87).castShadow = false;
+  for (const x of [-6, -4, -2, 0, 2, 4, 6]) box(suite, steel, 0.078, 4, 0.09, x, 0, 7.43);
+  box(suite, steel, 12, 0.084, 0.09, 0, 3.13, 7.43);
+  for (const x of [-5.69, 1.76, 5.76]) {
+    box(suite, linen, 0.44, 3.9, 0.26, x, 0.02, 7.19);
+    box(suite, red, 0.07, 3.86, 0.07, x - 0.22, 0.04, 7.04);
+  }
+  // Raised marble surround with three broad steps to the lower bed area.
+  box(suite, white, 12, 0.51, 7.42, 0, 0, -3.71);
+  box(suite, white, 3.9, 0.51, 7.35, 4, 0, 3.67);
+  for (let i = 0; i < 3; i++) box(suite, ash, 7.97, 0.17 * (3 - i), 0.36, -1.97, 0, 0.18 + i * 0.36);
+  box(suite, linen, 2.74, 0.34, 2.61, -2, 0.01, 3.81);
+  box(suite, white, 2.8, 0.42, 0.23, -2, 0.14, 2.47);
+  for (const x of [-2.66, -1.34]) box(suite, white, 1.15, 0.19, 0.66, x, 0.35, 2.95);
+  box(suite, ash, 2.74, 0.055, 0.63, -2, 0.35, 4.52);
+  lounge(local(suite, -2, 0.52, -4.39), 0, 0);
+  for (let i = 0; i < 5; i++) box(suite, tealLeather, 0.61, 2.98, 0.55, 2.8 + i * 0.63, 0.52, -6.98);
+  for (const side of [-1, 1]) {
+    box(suite, white, 8, 0.28, 0.51, -2, 3.72, 3.75 + side * 3.15);
+    box(suite, glow, 7.55, 0.045, 0.06, -2, 3.82, 3.75 + side * 2.88);
+    box(suite, white, 0.48, 0.28, 6.3, -2 + side * 3.78, 3.72, 3.75);
+  }
+  box(wing, white, 13.5, 0.51, 16.7, 0, 4.64, 0);
+  const deck = local(wing, 0, 5.15, 0);
+  const side = local(deck, -3.12, 0, -2.76, Math.PI / 2);
+  box(side, white, 6.55, 2.86, 0.18, 0, 0, -3.18);
+  for (const s of [-1, 1]) box(side, white, 0.18, 2.86, 3.27, s * 3.21, 0, -1.62);
+  box(side, teak, 5.96, 1.06, 0.65, 0, 0, -2.74);
+  box(side, coal, 5.98, 0.08, 0.78, 0, 1.06, -2.74);
+  box(side, white, 3.96, 0.97, 0.73, 0, 0, -0.84);
+  box(side, coal, 4.08, 0.08, 0.87, 0, 0.97, -0.84);
+  box(side, steel, 7.38, 0.22, 4.32, 0, 2.86, -1.46);
+  box(side, glow, 5.91, 0.04, 0.09, 0, 2.78, -0.14);
+  box(deck, hedge, 4.12, 0.08, 4.52, -3.17, 0, 3.44);
+  for (const s of [-1, 1]) {
+    guard(local(deck, 6.61 * s, 0, 0, Math.PI / 2), 16.4, 0);
+    guard(deck, 13.25, 8.15 * s);
+  }
+  parasol(deck, 2.3, 1.4);
+  lounge(deck, 2.51, 2.58);
+  chair(deck, -4.02, 3.48, 0.08);
+  chair(deck, -2.51, 3.48, 0.08);
+}
+
 // Villa Teal. A narrow central pier carries the projecting pool, separate
 // from the dark stone plinth and the angled, glass-ended garden wing.
 export function floatingPool(g: T.Group) {
@@ -153,14 +245,11 @@ export function floatingPool(g: T.Group) {
   row(g, 4, 1.44, 3.78, 26.6, 10.5, ["sleep", "sleep", "sleep", "sleep"]);
   box(g, ash, 29, 0.42, 17, 4, 4.64, -2);
   box(g, paving, 29, 0.09, 17, 4, 5.06, -2);
-  row(g, 1, 5.15, 0.36, 14, 9.6, ["living", "dining"], 4.9);
+  tealSalon(g);
   row(g, 12.46, 5.15, -1, 8.68, 7.45, ["sleep"]);
   const roof = box(g, steel, 16.3, 0.28, 11.6, 1, 10.1, -4.2);
   roof.rotation.x = -0.078;
   box(g, steel, 9.76, 0.23, 9.47, 13, 8.35, -4.62);
-  for (let i = 0; i <= 8; i++) box(g, steel, 0.075, 5.32, 0.09, -6 + i * 1.75, 5.15, 0.49);
-  box(g, pane, 14, 0.54, 0.08, 1, 10.05, 0.43);
-  box(g, steel, 14, 0.09, 0.1, 1, 8.58, 0.43);
   for (const x of [14.2, 18.34]) for (const z of [-0.92, 3.5]) box(g, steel, 0.09, 3.18, 0.09, x, 5.15, z);
   box(g, pane, 4.12, 3.13, 0.07, 16.27, 5.15, 3.51);
   box(g, pane, 0.06, 3.13, 4.48, 18.36, 5.15, 1.29);
@@ -183,17 +272,9 @@ export function floatingPool(g: T.Group) {
   guard(local(g, -3.84, 5.15, 6.32), 10.6, 0);
   guard(local(g, 15.36, 5.15, 6.32), 6, 0);
   const wing = local(g, -15, 0, -1.9, -0.37);
-  box(wing, graniteBase, 12.32, 1.78, 15, 0, -0.34, 0);
-  row(wing, 0, 1.44, 7.45, 12.2, 14.8, ["living", "sleep"]);
-  box(wing, white, 13.5, 0.51, 16.7, 0, 4.64, 0);
-  row(wing, 0, 5.15, -1.9, 12.3, 5.2, ["kitchen", "living"]);
-  box(wing, steel, 13.8, 0.24, 7.1, 0, 8.35, -4.5);
-  box(wing, hedge, 5, 0.1, 4.45, -3.5, 5.15, 1.25);
-  parasol(local(wing, 0, 5.15, 0), 2.94, 2.3);
-  lounge(local(wing, 0, 5.15, 0), 2.43, 3.66);
-  guard(local(wing, 0, 5.15, 8.15), 13.25, 0);
+  kingWing(wing);
   box(g, white, 5, 0.36, 5, -9, 4.79, -3);
-  gardenEdge(g, 23, 9);
+  gardenEdge(g, 24, 1);
   palms(g, [
     [19.4, 6.7, 9],
     [-21, -8, 8],

@@ -1,3 +1,4 @@
+import { ivoryPlots, ivoryHeight } from "./ivory";
 import { featured, ariyaID, ariyaHeight } from "./ariya";
 import { signatureFeatured, signatureHeight } from "./signature";
 import { peninsulaFeatured, peninsulaHeight } from "./peninsula";
@@ -19,6 +20,7 @@ export type MasterPlot = {
 };
 export type Masterplan = {
   plots: MasterPlot[];
+  centre?: [number, number];
   height: (x: number, z: number, base: number, raw: number) => number;
   note: string;
   // Site rectangle in local metres; omitted, a round lawn is painted.
@@ -27,6 +29,13 @@ export type Masterplan = {
   base?: number;
 };
 export const masterplans: Record<string, Masterplan> = {
+  ivory: {
+    plots: ivoryPlots,
+    height: ivoryHeight,
+    centre: [9.5456903, 100.0243916],
+    footprint: [58, 58],
+    note: "Two homes on the same hillside. Select a villa to explore its terraces and listing. Layout and elevations are approximate.",
+  },
   ariya: {
     plots: featured.map(({ n, x, y, z, yaw, a }) => ({
       n,

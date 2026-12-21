@@ -1,4 +1,6 @@
 import { azul } from "./azul";
+import { beryl } from "./beryl";
+import { ivory } from "./ivory";
 import { sunrise } from "./sunrise";
 import { project } from "./projects";
 import { neighbourhood } from "./neighbourhood";
@@ -213,6 +215,8 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  beryl,
+  ivory,
   wraparound,
   california,
   azul,

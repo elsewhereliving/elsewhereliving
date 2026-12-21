@@ -96,6 +96,13 @@ export async function engine(
       return [p, new vec(x, tongKrut.includes(p.id) ? 2 : (base ?? Math.max(2, field.h(x, z))), z)];
     }),
   );
+  // Keep both listing pins geolocated while framing the same shared model.
+  function siteOrigin(p: Place) {
+    const centre = masterplan(designFor(p.id)?.build)?.centre;
+    if (!centre) return positions.get(p)!;
+    const { x, z } = field.toWorld(...centre);
+    return new vec(x, field.h(x, z), z);
+  }
   const camera = new T.PerspectiveCamera(42, 1, 10, 250000);
   const orbit = new OrbitControls(camera, canvas);
   orbit.screenSpacePanning = false;
@@ -281,7 +288,7 @@ export async function engine(
     plotPins.hidden = !!flight || viewIndex !== -1 || (!master && design?.build !== "noma");
     if (plotPins.hidden || !current || !design) return;
     camera.updateMatrixWorld();
-    const at = positions.get(current)!;
+    const at = siteOrigin(current);
     const axis = new vec(0, 1, 0);
     const plots = master ? master.plots : nomaPlots;
     const screen: { x: number; y: number }[] = [];
@@ -352,7 +359,7 @@ export async function engine(
     const view = views[viewIndex];
     if (design && p.coastal && viewIndex === views.length) {
       // Look outward past the home, keeping the mapped shore and ridgeline in frame.
-      const at = positions.get(p)!;
+      const at = siteOrigin(p);
       let angle = design.heading,
         nearest = Infinity;
       for (let i = 0; i < 40; i++) {
@@ -386,8 +393,7 @@ export async function engine(
       const localVector = (x: number, y: number, z: number) =>
         new vec(x, y, z).applyAxisAngle(new vec(0, 1, 0), design.heading);
       return {
-        end: positions
-          .get(p)!
+        end: siteOrigin(p)
           .clone()
           .add(localVector(...view.target)),
         finish: localVector(
@@ -395,7 +401,9 @@ export async function engine(
         ).multiplyScalar(
           mobile() &&
             (anchors.has(p) ||
-              ["sunrise", "azul", "wraparound", "california", "cantilever", "cactusVilla"].includes(design.build) ||
+              ["beryl", "sunrise", "azul", "wraparound", "california", "cantilever", "cactusVilla"].includes(
+                design.build,
+              ) ||
               design.build === "noma" ||
               masterplan(design.build) ||
               design.build === "kelingking" ||
@@ -415,7 +423,7 @@ export async function engine(
         : design
           ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
           : 420;
-    const end = positions.get(p)!.clone();
+    const end = siteOrigin(p).clone();
     end.y += design ? (design.target ?? 2.5) : 0;
     return {
       end,
@@ -456,7 +464,7 @@ export async function engine(
     }
     current = p;
     pins.hidden = true;
-    const at = positions.get(p)!;
+    const at = siteOrigin(p);
     if (p.model && !island.environment) {
       const generator = new T.PMREMGenerator(renderer),
         room = new RoomEnvironment();
