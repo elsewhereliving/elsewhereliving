@@ -228,7 +228,7 @@ export const designs = {
   "villa-boomerang-bophut": {
     name: "",
     build: "boomerang",
-    heading: 3.02,
+    heading: 3.81,
     angle: 0.42,
     pitch: 0.36,
     span: 40,
