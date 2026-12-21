@@ -72,6 +72,16 @@ export const designs = {
   "plai-laem-seaview-16m-pool-villa": samrong,
   "bophut-hillside-two-bed-garden-loft": signature,
   "bophut-hillside-seaview-villa-collection": signature,
+  "chaweng-noi-4bed-sunrise-seaview-infinity-villa": {
+    name: "",
+    build: "sunrise",
+    heading: Math.PI / 2,
+    span: 27,
+    pad: 16,
+    angle: 0.46,
+    pitch: 0.43,
+    target: 5.9,
+  },
   "bangpor-3bed-seaview-pool-villa-type-a": ariya,
   "bangpor-3bed-seaview-pool-villa-type-b": ariya,
   "maenam-beachside-pool-villa-collection": {

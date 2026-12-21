@@ -41,7 +41,7 @@ export function site(
     iz = Math.round((z + field.halfZ) / sz);
   // Resolve the narrow driveways while keeping the detailed patch local.
   const shared = project(design?.build);
-  const fineGrid = !!shared || design?.build === "fahsai" || !!beachOrigin;
+  const fineGrid = design?.build === "sunrise" || !!shared || design?.build === "fahsai" || !!beachOrigin;
   const n = fineGrid ? Math.ceil(144 / sx) + 3 : Math.ceil(530 / sx);
   const left = Math.max(0, ix - n),
     right = Math.min(nx, ix + n);
@@ -110,6 +110,14 @@ export function site(
         h,
         T.MathUtils.smoothstep(Math.max(Math.abs(u) - 56, Math.abs(v) - 53), 0, 24),
       );
+    }
+    if (design?.build === "sunrise") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      // The approach runs below the pool. Rise behind the back wall.
+      const rise = Math.min(10, Math.max(0, -v - 3) * 0.88);
+      const blend = T.MathUtils.smoothstep(Math.max(Math.abs(u) - 15, Math.abs(v) - 12), 0, 18);
+      return T.MathUtils.lerp(y - 0.24 + rise, h, blend);
     }
     if (design?.build === "wayoo") {
       const u = dx * cos - dz * sin,

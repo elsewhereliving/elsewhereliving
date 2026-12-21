@@ -450,16 +450,6 @@ export const plans: Record<string, Plan> = {
     wings: [[6, 6, 1]],
     features: ["bend", "balcony"],
   },
-  "chaweng-noi-4bed-sunrise-seaview-infinity-villa": {
-    heading: 1.43,
-    roof: "flat",
-    finish: "sand",
-    lower: 1,
-    main: [20, 8.5, 1],
-    pool: [15.8, 4.5, 0],
-    wings: [],
-    features: ["pergolaRight", "planted"],
-  },
   "chaweng-noi-4level-5bed-seaview-villa": {
     heading: 1.43,
     roof: "flat",

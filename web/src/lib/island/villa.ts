@@ -1,3 +1,4 @@
+import { sunrise } from "./sunrise";
 import { project } from "./projects";
 import { neighbourhood } from "./neighbourhood";
 import { ariya } from "./ariya";
@@ -210,6 +211,7 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  sunrise,
   ariya,
   signature,
   peninsula,

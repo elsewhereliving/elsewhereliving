@@ -395,6 +395,7 @@ export async function engine(
         ).multiplyScalar(
           mobile() &&
             (anchors.has(p) ||
+              design.build === "sunrise" ||
               design.build === "noma" ||
               masterplan(design.build) ||
               design.build === "kelingking" ||
@@ -474,7 +475,9 @@ export async function engine(
     });
     sun.shadow.camera.updateProjectionMatrix();
     sun.target.position.copy(anchors.get(p) ?? (masterplan(designFor(p.id)?.build) ? at : closePose(p).end));
-    sun.position.copy(sun.target.position).add(new vec(-75, 85, 46).multiplyScalar(radius / 32));
+    // Illuminate the east-facing glass facade from the bay in the morning.
+    const light = designFor(p.id)?.build === "sunrise" ? new vec(78, 61, 43) : new vec(-75, 85, 46);
+    sun.position.copy(sun.target.position).add(light.multiplyScalar(radius / 32));
     const neighbour = tongKrut.includes(p.id)
       ? places.find((q) => p.id !== q.id && tongKrut.includes(q.id))
       : undefined;

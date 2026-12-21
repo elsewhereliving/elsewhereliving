@@ -12,6 +12,12 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "chaweng-noi-4bed-sunrise-seaview-infinity-villa")
+    return [
+      view("Pool", [-1, 6.65, 2.35], [-10, 3.3, 6.3]),
+      view("Living", [-2, 7.35, -2.4], [-2.5, 1.05, 11.5]),
+      view("Rooftop", [-2, 10.3, -2], [8, 6.5, 11]),
+    ];
   const master = masterplan(designFor(id)?.build);
   if (master) {
     return master.plots.map(({ n, x, z, y, yaw, radius, rise, turn }) => {
