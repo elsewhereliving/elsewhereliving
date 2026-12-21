@@ -424,6 +424,10 @@ export async function engine(
           ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
           : 420;
     const end = siteOrigin(p).clone();
+    const offset = masterplan(design?.build)?.overviewOffset;
+    if (design && offset) {
+      end.add(new vec(offset[0], 0, offset[1]).applyAxisAngle(new vec(0, 1, 0), design.heading));
+    }
     end.y += design ? (design.target ?? 2.5) : 0;
     return {
       end,

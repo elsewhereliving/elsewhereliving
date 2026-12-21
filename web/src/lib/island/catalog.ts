@@ -78,11 +78,11 @@ const ivoryEstate = {
   name: "",
   build: "ivory",
   heading: 3.02,
-  span: 71,
-  pad: 42,
-  pitch: 0.91,
-  angle: -0.28,
-  target: 10.5,
+  span: 86,
+  pad: 57,
+  pitch: 1.3,
+  angle: -1.08,
+  target: 7,
 } as const;
 export const designs = {
   "bophut-three-level-ten-suite-estate": ivoryEstate,

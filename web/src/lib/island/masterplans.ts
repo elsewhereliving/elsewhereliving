@@ -21,6 +21,7 @@ export type MasterPlot = {
 export type Masterplan = {
   plots: MasterPlot[];
   centre?: [number, number];
+  overviewOffset?: [number, number];
   height: (x: number, z: number, base: number, raw: number) => number;
   note: string;
   // Site rectangle in local metres; omitted, a round lawn is painted.
@@ -33,7 +34,8 @@ export const masterplans: Record<string, Masterplan> = {
     plots: ivoryPlots,
     height: ivoryHeight,
     centre: [9.5456903, 100.0243916],
-    footprint: [58, 58],
+    overviewOffset: [7, 17],
+    footprint: [84, 86],
     note: "Two homes on the same hillside. Select a villa to explore its terraces and listing. Layout and elevations are approximate.",
   },
   ariya: {

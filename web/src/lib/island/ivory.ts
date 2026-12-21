@@ -5,19 +5,21 @@ import { table } from "./estates";
 import { palms } from "./astra";
 import type { MasterPlot } from "./masterplans";
 
-// Offsets in the sea-facing frame about the midpoint of the two map pins.
+// Keep the cinema villa fixed. The adjoining terrace faces local -X,
+// with the sala at the uphill end of the shared boundary.
+const terraceRise = 3.5;
 export const ivoryPlots: MasterPlot[] = [
   {
     n: "10BR",
     title: "Ten-suite estate",
     id: "bophut-three-level-ten-suite-estate",
-    x: 7.35,
-    z: -14,
-    y: 11.6,
-    yaw: 0,
+    x: 26,
+    z: 18,
+    y: 4.1 + terraceRise,
+    yaw: -Math.PI / 2,
     radius: 55,
-    rise: 16,
-    turn: 0.32,
+    rise: 23,
+    turn: 0.46,
   },
   {
     n: "6BR",
@@ -37,11 +39,11 @@ export function ivoryHeight(dx: number, dz: number, base: number, raw: number) {
     s = Math.sin(3.02),
     x = dx * c - dz * s,
     z = dx * s + dz * c;
-  const grade = 7.5 * (1 - T.MathUtils.smoothstep(z, -2.4, 2.4));
+  const grade = terraceRise * T.MathUtils.smoothstep(x, 10.6, 13.6);
   return T.MathUtils.lerp(
     base + grade - 0.32,
     raw,
-    T.MathUtils.smoothstep(Math.max(Math.abs(x), Math.abs(z)), 29, 51),
+    T.MathUtils.smoothstep(Math.max(Math.abs(x - 7) - 34, Math.abs(z - 17) - 25), 0, 21),
   );
 }
 const tile = finish("#544840"),
@@ -161,12 +163,13 @@ function home(g: T.Group, large: boolean) {
   ]);
 }
 export function ivory(root: T.Group) {
-  // Landscaped retaining bank between the upper pool and lower entrance.
-  box(root, basalt, 44, 7.8, 2, 6, -0.54, -1.7);
-  box(root, hedge, 44, 0.24, 2, 6, 7.26, -1.7);
+  // Narrow planted retaining strip between the pool and the cinema villa's stairs.
+  const bank = local(root, 12.65, 0, 18, -Math.PI / 2);
+  box(bank, basalt, 43, terraceRise + 0.3, 1.9, 0, -0.54, 0);
+  box(bank, hedge, 43, 0.24, 1.9, 0, terraceRise - 0.24, 0);
   garden(
-    local(root, 6, 7.5, -1.65),
-    Array.from({ length: 26 }, (_, i) => [i * 1.65 - 21, 0, 1]),
+    local(bank, 0, terraceRise, 0),
+    Array.from({ length: 26 }, (_, i) => [i * 1.65 - 20.625, 0, 0.83]),
   );
-  for (const [i, p] of ivoryPlots.entries()) home(local(root, p.x, p.y - 4.1, p.z), i === 0);
+  for (const p of ivoryPlots) home(local(root, p.x, p.y - 4.1, p.z, p.yaw), p.n === "10BR");
 }
