@@ -12,6 +12,13 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "thong-krut-estate")
+    return [
+      view("Infinity pool", [0, 5.2, 5.6], [-3, 5.5, 14]),
+      view("Courtyard", [0.6, 5.8, -1.3], [2, 5.5, 14.8]),
+      view("Sala", [-16.8, 4.85, -2.36], [-5.2, 0.22, 7.45]),
+      view("Aerial", [0, 4, 0], [0, 55, 4]),
+    ];
   if (id === "chaweng-noi-4bed-sunrise-seaview-infinity-villa")
     return [
       view("Pool", [-1, 6.65, 2.35], [-10, 3.3, 6.3]),
@@ -67,6 +74,16 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       { ...view("3 · Summit", [52, 47, -30], [-50, 14, -9]), mobileOffset: [-44, 34, -16] },
       view("Drive", [-20, 0, -8], [-19, 44, 30]),
       view("Tennis", [-62, -25, 11], [-14, 45, 44]),
+    ];
+  if (id === "chaweng-noi-hilltop-cinema-games-villa-sale" || id === "r-samui-chaweng-noi-cinema-games-villa")
+    return [view("Pool", [0, 8, 3], [5, 4, 14]), view("Terrace", [7.6, 8.35, 3.4], [6, 3.1, 8])];
+  if (id === "choeng-mon-7bed-seaview-pool-villa")
+    return [view("Pool", [0, 1.3, 5], [9, 4.6, 14]), view("Balconies", [0, 6.8, 0], [-6, 3.2, 19])];
+  if (id === "samui-cantilevered-hilltop-infinity-villa")
+    return [
+      view("Floating pool", [7, 4.5, 10], [14, 5, 13]),
+      view("Living room", [1, 6.7, -1], [3, 2, 13]),
+      view("Garden wing", [-15, 5.6, 0], [-8, 6, 16]),
     ];
   if (id === "thong-krut-8bed-panoramic-seaview-estate-villa")
     return [

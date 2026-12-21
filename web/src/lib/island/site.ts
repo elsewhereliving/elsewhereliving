@@ -41,7 +41,12 @@ export function site(
     iz = Math.round((z + field.halfZ) / sz);
   // Resolve the narrow driveways while keeping the detailed patch local.
   const shared = project(design?.build);
-  const fineGrid = design?.build === "sunrise" || !!shared || design?.build === "fahsai" || !!beachOrigin;
+  const fineGrid =
+    design?.build === "azul" ||
+    design?.build === "sunrise" ||
+    !!shared ||
+    design?.build === "fahsai" ||
+    !!beachOrigin;
   const n = fineGrid ? Math.ceil(144 / sx) + 3 : Math.ceil(530 / sx);
   const left = Math.max(0, ix - n),
     right = Math.min(nx, ix + n);
@@ -110,6 +115,14 @@ export function site(
         h,
         T.MathUtils.smoothstep(Math.max(Math.abs(u) - 56, Math.abs(v) - 53), 0, 24),
       );
+    }
+    if (design?.build === "azul") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      const bank = Math.min(7.5, Math.max(0, -v - 4) * 0.62);
+      const fall = Math.max(0, v - 17) * 0.38;
+      const blend = T.MathUtils.smoothstep(Math.max(Math.abs(u) - 26, Math.abs(v) - 19), 0, 19);
+      return T.MathUtils.lerp(y - 0.32 + bank - fall, h, blend);
     }
     if (design?.build === "sunrise") {
       const u = dx * cos - dz * sin,

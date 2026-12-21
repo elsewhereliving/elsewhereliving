@@ -1,3 +1,4 @@
+import { azul } from "./azul";
 import { sunrise } from "./sunrise";
 import { project } from "./projects";
 import { neighbourhood } from "./neighbourhood";
@@ -55,7 +56,8 @@ import {
   chair,
   planter,
 } from "./architecture";
-import { cantilever, ridge, beach, garden, thatch, rooftop, fitness, spa } from "./estates";
+import { wraparound, california, floatingPool as cantilever } from "./hilltop";
+import { ridge, beach, garden, thatch, rooftop, fitness, spa } from "./estates";
 const V = T.Vector3;
 // Bang Por gallery: unequal gables, recessed balcony, glazed double-height
 // living room, timber retaining wall and a stepped infinity pool.
@@ -211,6 +213,9 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  wraparound,
+  california,
+  azul,
   sunrise,
   ariya,
   signature,

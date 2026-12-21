@@ -395,7 +395,7 @@ export async function engine(
         ).multiplyScalar(
           mobile() &&
             (anchors.has(p) ||
-              design.build === "sunrise" ||
+              ["sunrise", "azul", "wraparound", "california", "cantilever", "cactusVilla"].includes(design.build) ||
               design.build === "noma" ||
               masterplan(design.build) ||
               design.build === "kelingking" ||
