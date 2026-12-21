@@ -23,6 +23,8 @@ export type Masterplan = {
   note: string;
   // Site rectangle in local metres; omitted, a round lawn is painted.
   footprint?: [number, number];
+  // Terrace level in metres when the pin sits up a slope from the real pad.
+  base?: number;
 };
 export const masterplans: Record<string, Masterplan> = {
   ariya: {
@@ -63,6 +65,8 @@ export const masterplans: Record<string, Masterplan> = {
     plots: samrongPlots,
     height: samrongHeight,
     footprint: [70, 52],
+    // The pin is up the hill; the pool terraces sit just above the sand.
+    base: 2.6,
     note: "Two neighbouring villas above Samrong Bay, modelled from a drone photo. Each button opens that villa.",
   },
 };

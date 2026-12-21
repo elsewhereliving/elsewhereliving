@@ -221,7 +221,18 @@ export const samrongPlots = [
   plot("Beachfront", "Beachfront Four-Bedroom Villa · cinema & swim-up bar", cinema, -15.5, 4),
   plot("Three-Level", "Three-Level Sea-View Villa · 16 m pool & jacuzzi", threeLevel, 15.5, 4),
 ];
-export const samrongHeight = padHeight(SAMRONG_HEADING, [36, 30], [0, -8], RISE / 10);
+const samrongPad = padHeight(SAMRONG_HEADING, [36, 30], [0, -8], RISE / 10);
+// The elevation tiles keep a bank several metres high in the bay in front of
+// the beach, so let the ground fall away to the sea below the sand.
+export const samrongHeight = (dx: number, dz: number, base: number, raw: number) => {
+  const s = Math.sin(SAMRONG_HEADING),
+    c = Math.cos(SAMRONG_HEADING);
+  const u = dx * c - dz * s,
+    v = dx * s + dz * c;
+  const h = samrongPad(dx, dz, base, raw);
+  const sea = smoothstep(v, 35, 52) * (1 - smoothstep(Math.abs(u), 90, 130));
+  return lerp(h, Math.min(h, -3), sea);
+};
 export function samrong(g: T.Group) {
   // Ground: lawn on the pool terraces, a garden band, the beach below.
   box(g, grass, 70, 0.04, 14, 0, -0.04, 10);

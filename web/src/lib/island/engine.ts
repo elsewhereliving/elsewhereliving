@@ -92,7 +92,8 @@ export async function engine(
         const heading = designFor(p.id)!.heading;
         return [p, new vec(x + 10 * Math.cos(heading), 2, z - 10 * Math.sin(heading))];
       }
-      return [p, new vec(x, tongKrut.includes(p.id) ? 2 : Math.max(2, field.h(x, z)), z)];
+      const base = masterplan(design?.build)?.base;
+      return [p, new vec(x, tongKrut.includes(p.id) ? 2 : (base ?? Math.max(2, field.h(x, z))), z)];
     }),
   );
   const camera = new T.PerspectiveCamera(42, 1, 10, 250000);
