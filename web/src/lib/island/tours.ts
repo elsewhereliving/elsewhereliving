@@ -56,11 +56,11 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
     return [view("Beachfront", [id.startsWith("thong-") ? -20 : 45, 1, 0], [4, 104, 151])];
   if (id === "taling-ngam-ridge-saddle-development-land")
     return [
-      view("1 · Panoramic", [-31, 7, -43], [-58, 33, -11]),
-      view("2 · Lagoon", [1, -4, 19], [14, 24, 52]),
-      { ...view("3 · Summit", [52, 19, -30], [49, 14, -13]), mobileOffset: [42, 34, -16] },
+      view("1 · Panoramic", [-31, 11, -43], [-58, 33, -11]),
+      view("2 · Lagoon", [1, -1, 19], [-54, 24, 12]),
+      { ...view("3 · Summit", [52, 47, -30], [-50, 14, -9]), mobileOffset: [-44, 34, -16] },
       view("Drive", [-20, 0, -8], [-19, 44, 30]),
-      view("Tennis", [-62, -9, 11], [-14, 45, 44]),
+      view("Tennis", [-62, -25, 11], [-14, 45, 44]),
     ];
   if (id === "thong-krut-8bed-panoramic-seaview-estate-villa")
     return [
