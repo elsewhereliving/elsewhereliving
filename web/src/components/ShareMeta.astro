@@ -1,11 +1,10 @@
 ---
 // Link-preview tags for the 3D explorer pages, which don't use the main Base layout.
-import { ogImg } from "../lib/img";
-interface Props { title: string; description: string; url: string; photo: string }
-const { title, description, url, photo } = Astro.props;
-const src = ogImg(photo);
-const image = new URL(src, "https://elsewhere.living").href;
-const sized = src.includes("/_img/");
+// Each destination has a 1200x630 card made from its 3D map (public/island/<id>-share.jpg).
+interface Props { title: string; description: string; url: string; region: string }
+const { title, description, url, region } = Astro.props;
+const image = `https://3d.elsewhere.living/island/${region}-share.jpg`;
+const sized = true;
 ---
 <meta name="description" content={description} />
 <meta property="og:type" content="website" />

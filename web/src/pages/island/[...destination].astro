@@ -101,7 +101,7 @@ const places = records.map((p) => {
       title={`${name} in 3D · Elsewhere Living`}
       description={`Explore ${name}, ${country} in 3D: ${id === "lombok" ? "every villa we have to rent" : city ? "every home we have for sale" : "every villa, condo and plot we have for sale or to rent"}, on the real terrain.`}
       url={"https://3d.elsewhere.living/" + id}
-      photo={place.photo}
+      region={id}
     />
     <link rel="stylesheet" href={tokens + "/colors.css"} />
     <link rel="stylesheet" href={tokens + "/fonts.css"} />

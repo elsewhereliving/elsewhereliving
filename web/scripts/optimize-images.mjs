@@ -75,9 +75,6 @@ for (const coll of ["listings", "rentals"]) {
     } catch { /* unreadable record — the build proper will report it */ }
   }
 }
-// Link previews for the 3D destination pages.
-for (const { photo } of JSON.parse(await readFile(path.join(ROOT, "src", "data", "destinations.json"), "utf8")))
-  if (photo && !covers.has(photo)) covers.set(photo, "");
 let ogSkipped = 0;
 for (const [cover, focal] of covers) {
   const src = path.join(PUBLIC, "." + cover);
