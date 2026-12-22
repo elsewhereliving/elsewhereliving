@@ -1,3 +1,4 @@
+import { chawengPair, porNew, porOffice, porGarden, whiteHouse, cinemaHouse } from "./northHills";
 import { azul } from "./azul";
 import { beryl } from "./beryl";
 import { ivory } from "./ivory";
@@ -215,6 +216,12 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  chawengPair,
+  porNew,
+  porOffice,
+  porGarden,
+  whiteHouse,
+  cinemaHouse,
   beryl,
   ivory,
   wraparound,

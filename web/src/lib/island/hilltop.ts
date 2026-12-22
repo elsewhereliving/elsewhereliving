@@ -103,7 +103,30 @@ export function wraparound(g: T.Group) {
 const graniteBase = finish("#7d766b");
 
 // Choeng Mon: west return and two recessed gallery levels above a lawn.
-export function california(g: T.Group) {
+export function california(root: T.Group) {
+  // The front lawn caps the garage. Leave its right-hand bay open to the drive.
+  const g = local(root, 0, 4.2, 0);
+  box(root, stone, 30, 4.18, 16, 0, -0.34, -4.5);
+  box(root, stone, 22, 4.18, 11, -4, -0.34, 9);
+  box(root, white, 30, 0.38, 27, 0, 3.58, 1);
+  box(root, white, 0.44, 3.98, 11, 14.78, -0.36, 9);
+  box(root, paving, 8, 0.36, 11, 11, -0.33, 9);
+  box(root, ash, 32, 0.34, 6, 0, -0.34, 17.5);
+  for (const x of [7.4, 10.8, 14.2]) box(root, white, 0.1, 0.02, 7, x, 0.035, 10.5);
+  for (const x of [9, 12.5]) {
+    box(root, glow, 0.22, 0.055, 5, x, 3.51, 10);
+    box(root, coal, 1.95, 0.16, 0.28, x, 0.03, 7.6);
+  }
+  for (const x of [-14, -10, -6, -2, 2, 6]) box(root, glow, 0.26, 0.12, 0.1, x, 2.86, 14.54);
+  for (let i = 0; i < 24; i++) {
+    const top = 4.2 - i * 0.175,
+      z = 6.3 + i * 0.35;
+    box(root, stone, 2.5, top + 0.33, 0.35, -16.3, -0.33, z);
+    box(root, glow, 2.15, 0.046, 0.04, -16.3, top - 0.09, z + 0.18);
+  }
+  box(root, white, 2.6, 4.5, 3, -16.3, -0.36, 4.65);
+  box(root, paving, 3, 0.34, 6, -17.5, -0.34, 17.5);
+  guard(local(g, 0, 0, 14.44), 29.8, 0);
   box(g, hedge, 30, 0.26, 27, 0, -0.27, 1);
   for (let i = 0; i < 3; i++) {
     const y = i * 3.65;

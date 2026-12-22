@@ -401,9 +401,21 @@ export async function engine(
         ).multiplyScalar(
           mobile() &&
             (anchors.has(p) ||
-              ["beryl", "sunrise", "azul", "wraparound", "california", "cantilever", "cactusVilla"].includes(
-                design.build,
-              ) ||
+              [
+                "porNew",
+                "porOffice",
+                "porGarden",
+                "whiteHouse",
+                "cinemaHouse",
+                "ridge",
+                "beryl",
+                "sunrise",
+                "azul",
+                "wraparound",
+                "california",
+                "cantilever",
+                "cactusVilla",
+              ].includes(design.build) ||
               design.build === "noma" ||
               masterplan(design.build) ||
               design.build === "kelingking" ||

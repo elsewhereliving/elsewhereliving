@@ -1,3 +1,4 @@
+import { chawengHeight, chawengPlots } from "./northHills";
 import { ivoryPlots, ivoryHeight } from "./ivory";
 import { featured, ariyaID, ariyaHeight } from "./ariya";
 import { signatureFeatured, signatureHeight } from "./signature";
@@ -30,6 +31,12 @@ export type Masterplan = {
   base?: number;
 };
 export const masterplans: Record<string, Masterplan> = {
+  chawengPair: {
+    plots: chawengPlots,
+    height: chawengHeight,
+    footprint: [44, 32],
+    note: "Two neighbouring villas. The 2BR with office is complete. The 3BR is shown from architectural renders. Site layout is approximate.",
+  },
   ivory: {
     plots: ivoryPlots,
     height: ivoryHeight,

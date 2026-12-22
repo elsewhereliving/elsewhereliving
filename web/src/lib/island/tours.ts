@@ -12,6 +12,45 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "bang-por-hilltop-5bed-seaview-infinity-villa")
+    return [
+      view("Pool", [0, 11.4, 4], [5, 10, 17]),
+      view("Living", [6, 12, -0.4], [-2, 2.6, 8.6]),
+      view("Aerial", [0, 10, 0], [0, 34, 2]),
+    ];
+  if (id === "bang-por-4bed-seaview-infinity-pool-villa-new-build")
+    return [
+      view("Pool", [-3, 5.2, 3], [2, 6, 14]),
+      view("Pergola", [-10, 5.3, 5], [7, 2.6, 4]),
+      view("Suites", [7, 5.7, 6], [2, 4, 13]),
+      view("Roof deck", [7, 7.7, -4.5], [5, 8, -10]),
+    ];
+  if (id === "bang-por-3bed-office-gym-seaview-pool-villa")
+    return [
+      view("Sala", [-9, 5.2, 6], [7, 3, 6]),
+      view("Living", [-3, 5.6, -2], [2, 4, 13]),
+      view("Gym", [10, 1.44, 5.8], [0, 1.64, 5.4]),
+    ];
+  if (id === "bang-por-4bed-seaview-infinity-pool-villa")
+    return [
+      view("Infinity pool", [0, 5, 5], [-12, 6, 10]),
+      view("Dining deck", [-11, 5, 6], [6, 4, 10]),
+      view("Aerial", [0, 4, 1], [0, 40, 3]),
+    ];
+  if (id === "white-house-bophut")
+    return [
+      view("Pool", [3, 5, 4], [-10, 5, 11]),
+      view("Veranda", [4, 5.3, 0.5], [-8, 3, 7]),
+      view("Garden", [-3, 2, 9], [9, 7, 17]),
+      view("Arrival", [1, 5, -10], [7, 7, -19]),
+    ];
+  if (id === "bophut-hills-5bed-cinema-seaview-villa")
+    return [
+      view("Pool", [1, 5, 5], [-9, 5, 12]),
+      view("Sun deck", [1, 9, 1], [9, 4, 10]),
+      { ...view("Cinema", [1, 1.7, -4], [0, 1.52, 5.04]), mobileOffset: [0, 0.72, 2.34] },
+      view("Arrival", [1, 4, -7], [-11, 6.8, -20]),
+    ];
   if (id === "villa-beryl-thong-krut-seaview-pool-villa")
     return [
       view("Pool", [-4, 5.6, 5], [-17, 6.6, 14]),
@@ -34,10 +73,20 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
     ];
   const master = masterplan(designFor(id)?.build);
   if (master) {
-    return master.plots.map(({ n, x, z, y, yaw, radius, rise, turn }) => {
+    const views = master.plots.map(({ n, x, z, y, yaw, radius, rise, turn }) => {
       const angle = yaw + turn;
       return view(n, [x, y + 0.15, z], [radius * Math.sin(angle), rise, radius * Math.cos(angle)]);
     });
+    if (designFor(id)?.build === "chawengPair") {
+      const plot = master.plots.find((p) => p.id === id)!;
+      const completed = plot.n === "2BR";
+      views.push(
+        view("Pool", [plot.x - 2, 5.1, 3.2], [-6, 5, 12]),
+        view("Master suite", [plot.x + 5.9, 5.1, 3.55], [-4.3, 2.3, 6.45]),
+      );
+      if (completed) views.push(view("Office", [plot.x + 0.42, 8.45, -3.3], [0.7, 1.9, 6.2]));
+    }
+    return views;
   }
   if (id === "maenam-beachside-pool-villa-collection") {
     const { x, z, yaw, n } = nomaPlots[plotIndex],
@@ -85,7 +134,12 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
   if (id === "chaweng-noi-hilltop-cinema-games-villa-sale" || id === "r-samui-chaweng-noi-cinema-games-villa")
     return [view("Pool", [0, 8, 3], [5, 4, 14]), view("Terrace", [7.6, 8.35, 3.4], [6, 3.1, 8])];
   if (id === "choeng-mon-7bed-seaview-pool-villa")
-    return [view("Pool", [0, 1.3, 5], [9, 4.6, 14]), view("Balconies", [0, 6.8, 0], [-6, 3.2, 19])];
+    return [
+      view("Parking", [10.7, 1.68, 12], [2.25, 3.62, 12]),
+      view("Elevation", [0, 6.5, 4], [22, 14, 36]),
+      view("Pool", [0, 5.5, 5], [9, 4.6, 14]),
+      view("Balconies", [0, 11, 0], [-6, 3.2, 19]),
+    ];
   if (id === "samui-cantilevered-hilltop-infinity-villa")
     return [
       view("Floating pool", [7, 4.5, 10], [14, 5, 13]),

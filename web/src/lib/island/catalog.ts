@@ -1,3 +1,4 @@
+import { chawengHeading } from "./northHills";
 import { PENINSULA_HEADING } from "./peninsula";
 import { FIVE_ISLANDS_HEADING, SAMRONG_HEADING } from "./pairs";
 // Each entry corresponds to a hand-built exterior in villa.ts. Listing
@@ -84,7 +85,69 @@ const ivoryEstate = {
   angle: -1.08,
   target: 7,
 } as const;
+const chawengDuo = {
+  name: "",
+  build: "chawengPair",
+  heading: chawengHeading,
+  span: 53,
+  angle: 0,
+  pitch: 1.18,
+  pad: 27,
+  target: 4,
+} as const;
 export const designs = {
+  "chaweng-hills-2bed-office-seaview-pool-villa": chawengDuo,
+  "chaweng-hills-3bed-offplan-seaview-pool-villa": chawengDuo,
+  "bang-por-4bed-seaview-infinity-pool-villa-new-build": {
+    name: "",
+    build: "porNew",
+    heading: -2.96,
+    span: 32,
+    pad: 21,
+    target: 4.7,
+    angle: 0.22,
+    pitch: 0.32,
+  },
+  "bang-por-3bed-office-gym-seaview-pool-villa": {
+    name: "",
+    build: "porOffice",
+    heading: -2.96,
+    span: 32,
+    pad: 21,
+    target: 4.6,
+    angle: -0.27,
+    pitch: 0.38,
+  },
+  "bang-por-4bed-seaview-infinity-pool-villa": {
+    name: "",
+    build: "porGarden",
+    heading: -2.96,
+    span: 35,
+    pad: 23,
+    target: 4.6,
+    angle: -0.35,
+    pitch: 0.36,
+  },
+  "white-house-bophut": {
+    name: "",
+    build: "whiteHouse",
+    heading: 3.02,
+    span: 38,
+    pad: 25,
+    target: 4.4,
+    angle: -0.55,
+    pitch: 0.45,
+  },
+  "bophut-hills-5bed-cinema-seaview-villa": {
+    name: "",
+    build: "cinemaHouse",
+    heading: 3.02,
+    span: 27,
+    pad: 19,
+    target: 6.1,
+    angle: 0.12,
+    pitch: 0.28,
+  },
   "bophut-three-level-ten-suite-estate": ivoryEstate,
   "bophut-panoramic-cinema-resort-pool-villa": ivoryEstate,
   "villa-beryl-thong-krut-seaview-pool-villa": {
@@ -113,9 +176,9 @@ export const designs = {
     name: "",
     build: "california",
     heading: 2.34,
-    span: 32,
-    pad: 21,
-    target: 5,
+    span: 37,
+    pad: 25,
+    target: 7.5,
     angle: -0.26,
     pitch: 0.32,
   },

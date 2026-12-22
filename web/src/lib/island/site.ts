@@ -42,7 +42,19 @@ export function site(
   // Resolve the narrow driveways while keeping the detailed patch local.
   const shared = project(design?.build);
   // These sea-view homes sit inland. Retain the coast tour and plant the hillsides.
-  const plantedHill = design?.build === "ivory" || design?.build === "beryl";
+  const northHill =
+    design &&
+    [
+      "chawengPair",
+      "porNew",
+      "porOffice",
+      "porGarden",
+      "whiteHouse",
+      "cinemaHouse",
+      "california",
+      "ridge",
+    ].includes(design.build);
+  const plantedHill = northHill || design?.build === "ivory" || design?.build === "beryl";
   const fineGrid =
     plantedHill ||
     design?.build === "azul" ||
@@ -117,6 +129,17 @@ export function site(
         y - 0.36,
         h,
         T.MathUtils.smoothstep(Math.max(Math.abs(u) - 56, Math.abs(v) - 53), 0, 24),
+      );
+    }
+    if (northHill) {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      const bank = design.build === "ridge" ? 10.8 : 4.1;
+      const top = design.build === "cinemaHouse" ? 0 : bank * T.MathUtils.smoothstep(-v, 3, 10);
+      return T.MathUtils.lerp(
+        y - 0.3 + top,
+        h,
+        T.MathUtils.smoothstep(Math.max(Math.abs(u) - 21, Math.abs(v) - 22), 0, 21),
       );
     }
     if (design?.build === "beryl") {
