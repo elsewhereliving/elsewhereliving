@@ -1,6 +1,7 @@
 ---
 import destinations from "../../data/destinations.json";
 import { explorerUrl, mainSite } from "../../lib/explorerLinks";
+import ShareMeta from "../../components/ShareMeta.astro";
 const tokens = "/_ds/design-system-abef38a9-b4ec-454e-999b-5c22fa6c925a/tokens";
 ---
 <!DOCTYPE html>
@@ -10,6 +11,12 @@ const tokens = "/_ds/design-system-abef38a9-b4ec-454e-999b-5c22fa6c925a/tokens";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Explore in 3D · Elsewhere Living</title>
+    <ShareMeta
+      title="Explore in 3D · Elsewhere Living"
+      description="Explore Koh Samui, Phuket, Bangkok, Bali, Lombok and Dubai in 3D, with every property we have on the real terrain."
+      url="https://3d.elsewhere.living/"
+      photo="/assets/imagery/og-image.jpg"
+    />
     {["colors", "fonts", "typography"].map(file => <link rel="stylesheet" href={tokens + "/" + file + ".css"} />)}
   </head>
   <body>

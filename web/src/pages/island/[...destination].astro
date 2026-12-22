@@ -3,6 +3,7 @@ import { explorerHome, explorerUrl, mainSite } from "../../lib/explorerLinks";
 import { designFor } from "../../lib/island/catalog";
 import { getListings, getRentals } from "../../lib/content";
 import { optImg } from "../../lib/img";
+import ShareMeta from "../../components/ShareMeta.astro";
 import "../../styles/island.css";
 
 import destinations from "../../data/destinations.json";
@@ -96,6 +97,12 @@ const places = records.map((p) => {
       }
     </script>
     <title>{name} in 3D · Elsewhere Living</title>
+    <ShareMeta
+      title={`${name} in 3D · Elsewhere Living`}
+      description={`Explore ${name}, ${country} in 3D: ${id === "lombok" ? "every villa we have to rent" : city ? "every home we have for sale" : "every villa, condo and plot we have for sale or to rent"}, on the real terrain.`}
+      url={"https://3d.elsewhere.living/" + id}
+      photo={place.photo}
+    />
     <link rel="stylesheet" href={tokens + "/colors.css"} />
     <link rel="stylesheet" href={tokens + "/fonts.css"} />
     <link rel="stylesheet" href={tokens + "/typography.css"} />

@@ -1,0 +1,25 @@
+---
+// Link-preview tags for the 3D explorer pages, which don't use the main Base layout.
+import { ogImg } from "../lib/img";
+interface Props { title: string; description: string; url: string; photo: string }
+const { title, description, url, photo } = Astro.props;
+const src = ogImg(photo);
+const image = new URL(src, "https://elsewhere.living").href;
+const sized = src.includes("/_img/");
+---
+<meta name="description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Elsewhere Living" />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:secure_url" content={image} />
+{sized && <meta property="og:image:type" content="image/jpeg" />}
+{sized && <meta property="og:image:width" content="1200" />}
+{sized && <meta property="og:image:height" content="630" />}
+<meta property="og:image:alt" content={title} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />

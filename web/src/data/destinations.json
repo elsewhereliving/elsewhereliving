@@ -15,7 +15,8 @@
       9.508,
       0.253,
       11
-    ]
+    ],
+    "photo": "/assets/imagery/samui-card.jpg"
   },
   {
     "id": "phuket",
@@ -33,7 +34,8 @@
       7.993,
       0.538,
       10
-    ]
+    ],
+    "photo": "/assets/imagery/phuket-card.jpg"
   },
   {
     "id": "bangkok",
@@ -51,7 +53,8 @@
       13.73,
       0.126,
       12
-    ]
+    ],
+    "photo": "/assets/listings/noble-form-thonglor-skyline-tower/ext-001.jpg"
   },
   {
     "id": "bali",
@@ -69,7 +72,8 @@
       -8.425,
       1.417,
       9
-    ]
+    ],
+    "photo": "/assets/imagery/bali-card.jpg"
   },
   {
     "id": "lombok",
@@ -87,7 +91,8 @@
       -8.56,
       0.987,
       9
-    ]
+    ],
+    "photo": "/assets/imagery/rental-lombok-twinwing.jpg"
   },
   {
     "id": "dubai",
@@ -105,6 +110,7 @@
       25.143,
       0.318,
       11
-    ]
+    ],
+    "photo": "/assets/listings/vela-pool-penthouse/ext-001.jpg"
   }
 ]
