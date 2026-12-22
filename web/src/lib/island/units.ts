@@ -1,5 +1,13 @@
 // Unit types shown under a development's 3D card: a typical floor plan and the lowest price still on the list.
-export type UnitType = { name: string; size: string; plan: string; freehold?: string; leasehold?: string };
+export type UnitType = {
+  name: string;
+  size: string;
+  plan: string;
+  freehold?: string;
+  leasehold?: string;
+  // Replaces the freehold and leasehold lines when a development needs its own wording.
+  lines?: string[];
+};
 
 export const unitTypes: Record<string, { note: string; types: UnitType[] }> = {
   // Typical layouts STU2-L, 1B2-L, 1BP1-R and 2B2-R from the sales kit; prices from the Buildings A & C list of 11 December 2026.
@@ -27,6 +35,42 @@ export const unitTypes: Record<string, { note: string; types: UnitType[] }> = {
         plan: "/assets/imagery/astra-2bed-plan.jpg",
         freehold: "฿9.32M",
         leasehold: "฿8.65M",
+      },
+    ],
+  },
+  // Villa Peninsula brochure, pp. 9–13: typical plans, areas and list prices per villa type.
+  "plai-laem-beachside-seaview-2-3bed-pool-villas": {
+    note: "Brochure plans and list prices in THB. 30-year registered lease. Completion Q4 2027.",
+    types: [
+      {
+        name: "Sea view 2 bed",
+        size: "187 m² · land 300 m²",
+        plan: "/assets/imagery/peninsula-seaview-2bed-plan.jpg",
+        lines: ["Villas 6 & 7 · ฿12.99M each", "Sea view, beach access · single level"],
+      },
+      {
+        name: "Sea view 3 bed",
+        size: "241 m² · land 260 m²",
+        plan: "/assets/imagery/peninsula-seaview-3bed-plan.jpg",
+        lines: ["Villas 8 & 9 · ฿16.49M each", "Sea view, beach access · two levels"],
+      },
+      {
+        name: "2nd row 2 bed",
+        size: "168 m² · land 300 m²",
+        plan: "/assets/imagery/peninsula-second-2bed-plan.jpg",
+        lines: ["Villas 4 & 5 · ฿9.99M each", "Beachfront second row · single level"],
+      },
+      {
+        name: "Beachfront 2 bed",
+        size: "181 m² · land 320 m²",
+        plan: "/assets/imagery/peninsula-front-2bed-plan.jpg",
+        lines: ["Villa 2 · sold (listed ฿15.99M)", "Beachfront first row · single level"],
+      },
+      {
+        name: "Beachfront 3 bed",
+        size: "217 m² · land 345 m²",
+        plan: "/assets/imagery/peninsula-front-3bed-plan.jpg",
+        lines: ["Villas 1 & 3 · sold (listed ฿19.99M)", "Beachfront first row · single level"],
       },
     ],
   },

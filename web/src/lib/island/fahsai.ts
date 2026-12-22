@@ -25,12 +25,15 @@ import {
 
 // FahSai project summary, pp. 5–6 and 11. Local +Z points north as on the
 // printed plan. Heights and footprints are illustrative, in metres.
+// The real ridge climbs toward +X; this tilt keeps the site from reading as a
+// bowl sunk below the surrounding terrain.
+const lift = (x: number, z: number) => 6 + 0.32 * x - 0.18 * z;
 const plots = [
   { name: "Prime Panoramic Estate", x: -31, z: -43, y: 6, a: -1.14, w: 38, d: 28 },
-  { name: "Lagoon-Facing Estate", x: 1, z: 19, y: -6, a: 0.28, w: 16, d: 33 },
-  { name: "Elevated Summit Estate", x: 52, z: -30, y: 17, a: 2.54, w: 33, d: 24 },
+  { name: "Lagoon-Facing Estate", x: 1, z: 19, y: -6, a: -1.35, w: 16, d: 33 },
+  { name: "Elevated Summit Estate", x: 52, z: -30, y: 17, a: -1.75, w: 33, d: 24 },
   { name: "Plot A · Tennis", x: -62, z: 11, y: -9, a: 0.16, w: 19, d: 37 },
-];
+].map((p) => ({ ...p, y: p.y + lift(p.x, p.z) }));
 const forest = finish("#294b28"),
   clay = finish("#b95742"),
   court = finish("#779359"),
@@ -47,7 +50,7 @@ function margin(p: (typeof plots)[number], u: number, v: number) {
 // Control points are [right on the page, down the page, deck-relative height].
 // The drives meet at common stations and finish at the villa thresholds.
 function drive(width: number, nodes: number[][]) {
-  const curve = new T.CatmullRomCurve3(nodes.map(([x, z, y]) => new T.Vector3(x, y, z)));
+  const curve = new T.CatmullRomCurve3(nodes.map(([x, z, y]) => new T.Vector3(x, y + lift(x, z), z)));
   const line = curve.getSpacedPoints(Math.ceil(curve.getLength() / 0.55));
   return { width, line };
 }
@@ -69,9 +72,10 @@ const roads = [
     [-6, -15, 4.9],
     [15, -14, 8],
     [37, 5, 11],
-    [49, 4, 13],
-    [55, -6, 15],
-    [49, -15.8, 17],
+    [50, 3, 13],
+    [60, -5, 15],
+    [65, -16, 16.5],
+    [63.8, -27, 17],
   ]),
   drive(1.9, [
     [-44, 36, -11],
@@ -81,8 +85,10 @@ const roads = [
   drive(2.8, [
     [-28, 14, -6],
     [-19, 5, -6.4],
-    [-10, -1, -6.3],
-    [-4, 3.2, -6],
+    [-6, -2, -6.3],
+    [8, 2, -6.2],
+    [15, 9, -6.1],
+    [17, 14.5, -6],
   ]),
   drive(2.8, [
     [-6, -15, 4.9],
@@ -178,7 +184,7 @@ function accessRoads(g: T.Group) {
 }
 
 function contour(x: number, z: number) {
-  let h = -3 - 0.21 * z + 0.085 * x + 10 * Math.exp(-((x - 52) ** 2 + (z + 30) ** 2) / 1100);
+  let h = lift(x, z) - 3 - 0.21 * z + 0.085 * x + 10 * Math.exp(-((x - 52) ** 2 + (z + 30) ** 2) / 1100);
   for (const p of plots) {
     const { u, v } = local(p, x, z);
     const grade = p === plots[3] ? -0.22 : -2.6 - 0.19 * v;

@@ -112,7 +112,7 @@ function rails(g: Group, x: number, y: number, z: number, w: number) {
   for (const t of [0.16, 0.46, 0.78, 0.95]) box(g, white, w, 0.055, 0.068, x, y + t, z);
   for (let i = 0; i <= n; i++) box(g, white, 0.075, 1, 0.085, x + w * (i / n - 0.5), y, z);
 }
-function bed(g: Group, x: number, z: number) {
+export function bed(g: Group, x: number, z: number) {
   box(g, cedar, 2.12, 0.32, 2.28, x, 0, z);
   box(g, linen, 2.08, 0.28, 2.24, x, 0.32, z);
   for (const s of [-1, 1]) box(g, white, 0.87, 0.22, 0.55, x + s * 0.5, 0.61, z - 0.77);

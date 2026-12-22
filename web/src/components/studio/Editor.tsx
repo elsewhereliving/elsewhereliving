@@ -335,8 +335,7 @@ function PriceEditor({ isRental, rec, set }: { isRental: boolean; rec: Rec; set:
   const cur = (rec[curKey] || "").toUpperCase();
   const amt = rec[amtKey];
   const onRequest = !cur;
-  const computed = isRental ? rentalPrice(rec) : listingPrice(rec);
-  const display = isRental ? computed.nightly : computed.price;
+  const display = isRental ? rentalPrice(rec).nightly : listingPrice(rec).price;
   const native = cur && cur !== "USD" && amt ? formatNative(amt, cur) : "";
 
   const setOnRequest = (v: boolean) =>

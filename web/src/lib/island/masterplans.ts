@@ -1,5 +1,9 @@
+import { chawengHeight, chawengPlots } from "./northHills";
+import { ivoryPlots, ivoryHeight } from "./ivory";
 import { featured, ariyaID, ariyaHeight } from "./ariya";
 import { signatureFeatured, signatureHeight } from "./signature";
+import { peninsulaFeatured, peninsulaHeight } from "./peninsula";
+import { fiveIslandsPlots, fiveIslandsHeight, samrongPlots, samrongHeight } from "./pairs";
 
 // Developments shown as a whole masterplan, with a numbered button on each
 // unit for sale. Each button opens the listing that unit belongs to.
@@ -17,12 +21,30 @@ export type MasterPlot = {
 };
 export type Masterplan = {
   plots: MasterPlot[];
+  centre?: [number, number];
+  overviewOffset?: [number, number];
   height: (x: number, z: number, base: number, raw: number) => number;
   note: string;
   // Site rectangle in local metres; omitted, a round lawn is painted.
   footprint?: [number, number];
+  // Terrace level in metres when the pin sits up a slope from the real pad.
+  base?: number;
 };
 export const masterplans: Record<string, Masterplan> = {
+  chawengPair: {
+    plots: chawengPlots,
+    height: chawengHeight,
+    footprint: [44, 32],
+    note: "Two neighbouring villas. The 2BR with office is complete. The 3BR is shown from architectural renders. Site layout is approximate.",
+  },
+  ivory: {
+    plots: ivoryPlots,
+    height: ivoryHeight,
+    centre: [9.5456903, 100.0243916],
+    overviewOffset: [7, 17],
+    footprint: [84, 86],
+    note: "Two homes on the same hillside. Select a villa to explore its terraces and listing. Layout and elevations are approximate.",
+  },
   ariya: {
     plots: featured.map(({ n, x, y, z, yaw, a }) => ({
       n,
@@ -44,6 +66,26 @@ export const masterplans: Record<string, Masterplan> = {
     height: signatureHeight,
     footprint: [172, 312],
     note: "Illustrative masterplan from the developer’s plan. Buttons mark units on the current price list.",
+  },
+  peninsula: {
+    plots: peninsulaFeatured,
+    height: peninsulaHeight,
+    footprint: [50, 88],
+    note: "Illustrative masterplan from the developer’s site plan. Villas 1–3 are sold; buttons mark the six still for sale.",
+  },
+  fiveIslands: {
+    plots: fiveIslandsPlots,
+    height: fiveIslandsHeight,
+    footprint: [150, 104],
+    note: "Five Islands Estate: Baan Sang and Baan Hin above the road, the Phase 2 land for a four-villa estate below it. Illustrative, from the developer’s masterplan; each button opens its listing.",
+  },
+  samrong: {
+    plots: samrongPlots,
+    height: samrongHeight,
+    footprint: [70, 52],
+    // The pin is up the hill; the pool terraces sit just above the sand.
+    base: 2.6,
+    note: "Two neighbouring villas above Samrong Bay, modelled from a drone photo. Each button opens that villa.",
   },
 };
 export function masterplan(build?: string) {

@@ -41,7 +41,27 @@ export function site(
     iz = Math.round((z + field.halfZ) / sz);
   // Resolve the narrow driveways while keeping the detailed patch local.
   const shared = project(design?.build);
-  const fineGrid = !!shared || design?.build === "fahsai" || !!beachOrigin;
+  // These sea-view homes sit inland. Retain the coast tour and plant the hillsides.
+  const northHill =
+    design &&
+    [
+      "chawengPair",
+      "porNew",
+      "porOffice",
+      "porGarden",
+      "whiteHouse",
+      "cinemaHouse",
+      "california",
+      "ridge",
+    ].includes(design.build);
+  const plantedHill = northHill || design?.build === "ivory" || design?.build === "beryl";
+  const fineGrid =
+    plantedHill ||
+    design?.build === "azul" ||
+    design?.build === "sunrise" ||
+    !!shared ||
+    design?.build === "fahsai" ||
+    !!beachOrigin;
   const n = fineGrid ? Math.ceil(144 / sx) + 3 : Math.ceil(530 / sx);
   const left = Math.max(0, ix - n),
     right = Math.min(nx, ix + n);
@@ -110,6 +130,40 @@ export function site(
         h,
         T.MathUtils.smoothstep(Math.max(Math.abs(u) - 56, Math.abs(v) - 53), 0, 24),
       );
+    }
+    if (northHill) {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      const bank = design.build === "ridge" ? 10.8 : 4.1;
+      const top = design.build === "cinemaHouse" ? 0 : bank * T.MathUtils.smoothstep(-v, 3, 10);
+      return T.MathUtils.lerp(
+        y - 0.3 + top,
+        h,
+        T.MathUtils.smoothstep(Math.max(Math.abs(u) - 21, Math.abs(v) - 22), 0, 21),
+      );
+    }
+    if (design?.build === "beryl") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      const bank = Math.min(8.3, Math.max(0, -v - 3) * 0.91);
+      const edge = Math.max(Math.abs(u) - 23, Math.abs(v) - 19);
+      return T.MathUtils.lerp(y - 0.32 + bank, h, T.MathUtils.smoothstep(edge, 0, 18));
+    }
+    if (design?.build === "azul") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      const bank = Math.min(7.5, Math.max(0, -v - 4) * 0.62);
+      const fall = Math.max(0, v - 17) * 0.38;
+      const blend = T.MathUtils.smoothstep(Math.max(Math.abs(u) - 26, Math.abs(v) - 19), 0, 19);
+      return T.MathUtils.lerp(y - 0.32 + bank - fall, h, blend);
+    }
+    if (design?.build === "sunrise") {
+      const u = dx * cos - dz * sin,
+        v = dx * sin + dz * cos;
+      // The approach runs below the pool. Rise behind the back wall.
+      const rise = Math.min(10, Math.max(0, -v - 3) * 0.88);
+      const blend = T.MathUtils.smoothstep(Math.max(Math.abs(u) - 15, Math.abs(v) - 12), 0, 18);
+      return T.MathUtils.lerp(y - 0.24 + rise, h, blend);
     }
     if (design?.build === "wayoo") {
       const u = dx * cos - dz * sin,
@@ -193,7 +247,7 @@ export function site(
       ),
     );
     const t =
-      house && !coastal
+      house && (!coastal || plantedHill)
         ? Math.max(
             T.MathUtils.smoothstep(campusEdge(dx, dz), 1, footprint ? 7 : 26),
             T.MathUtils.smoothstep(alongDrive(dx, dz), 52, 58),
@@ -309,7 +363,7 @@ export function site(
     house.position.copy(at);
     group.add(house);
   }
-  if (house && design && !coastal) {
+  if (house && design && (!coastal || plantedHill)) {
     // Small instanced tree canopy and palms around the site. Leave the
     // terrace's sightline open and avoid planting over water.
     let seed = Math.floor(Math.abs(x * z));
