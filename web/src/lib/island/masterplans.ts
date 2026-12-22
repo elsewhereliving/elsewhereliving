@@ -1,3 +1,4 @@
+import { miraHeight, miraPlots } from "./casaMira";
 import { chawengHeight, chawengPlots } from "./northHills";
 import { ivoryPlots, ivoryHeight } from "./ivory";
 import { featured, ariyaID, ariyaHeight } from "./ariya";
@@ -31,6 +32,14 @@ export type Masterplan = {
   base?: number;
 };
 export const masterplans: Record<string, Masterplan> = {
+  casaMira: {
+    plots: miraPlots,
+    height: miraHeight,
+    centre: [9.560931, 100.019387],
+    footprint: [71, 90],
+    note: "Casa Mira · Illustrative plot numbering. Plots 1–6 offer either Type A (3 beds) or B (4 beds). The plan shows A on 1–3 and B on 4–6 as examples. Plots 7–8 are Type C (2 beds).",
+  },
+
   chawengPair: {
     plots: chawengPlots,
     height: chawengHeight,

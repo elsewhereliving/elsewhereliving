@@ -1,3 +1,5 @@
+import { taiModern, taiEarthy, taiHill } from "./banTai";
+import { casaMira } from "./casaMira";
 import { chawengPair, porNew, porLease, porOffice, porGarden, whiteHouse, cinemaHouse } from "./northHills";
 import { azul } from "./azul";
 import { beryl } from "./beryl";
@@ -216,6 +218,10 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  taiModern,
+  taiEarthy,
+  taiHill,
+  casaMira,
   chawengPair,
   porNew,
   porLease,

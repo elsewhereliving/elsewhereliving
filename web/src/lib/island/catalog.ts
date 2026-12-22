@@ -1,3 +1,4 @@
+import { miraDesign } from "./casaMira";
 import { chawengHeading } from "./northHills";
 import { PENINSULA_HEADING } from "./peninsula";
 import { FIVE_ISLANDS_HEADING, SAMRONG_HEADING } from "./pairs";
@@ -96,6 +97,39 @@ const chawengDuo = {
   target: 4,
 } as const;
 export const designs = {
+  "ban-tai-modern-3bed-seaview-pool-villa": {
+    name: "",
+    build: "taiModern",
+    heading: 3.08,
+    span: 16,
+    pad: 16,
+    target: 2.6,
+    angle: -0.28,
+    pitch: 0.34,
+  },
+  "ban-tai-earthy-3bed-seaview-pool-villa": {
+    name: "",
+    build: "taiEarthy",
+    heading: 3.08,
+    span: 21,
+    pad: 18,
+    target: 1.35,
+    angle: 0.18,
+    pitch: 0.52,
+  },
+  "koh-samui-hillside-seaview-infinity-pool-villa": {
+    name: "",
+    build: "taiHill",
+    heading: 3.08,
+    span: 24,
+    pad: 18,
+    target: 5.5,
+    angle: 0.22,
+    pitch: 0.39,
+  },
+  "bophut-2bed-single-storey-pool-villa": miraDesign,
+  "bophut-3-4bed-rooftop-pool-villas": miraDesign,
+
   "bang-por-3bed-seaview-infinity-pool-villa-leasehold": {
     name: "",
     build: "porLease",

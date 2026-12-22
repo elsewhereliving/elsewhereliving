@@ -47,6 +47,9 @@ export function site(
     [
       "chawengPair",
       "porNew",
+      "taiModern",
+      "taiEarthy",
+      "taiHill",
       "porLease",
       "porOffice",
       "porGarden",
@@ -136,7 +139,9 @@ export function site(
       const u = dx * cos - dz * sin,
         v = dx * sin + dz * cos;
       const bank = design.build === "ridge" ? 10.8 : 4.1;
-      const top = design.build === "cinemaHouse" ? 0 : bank * T.MathUtils.smoothstep(-v, 3, 10);
+      const top = ["cinemaHouse", "taiModern", "taiEarthy"].includes(design.build)
+        ? 0
+        : bank * T.MathUtils.smoothstep(-v, 3, 10);
       return T.MathUtils.lerp(
         y - 0.3 + top,
         h,

@@ -12,6 +12,27 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "ban-tai-modern-3bed-seaview-pool-villa")
+    return [
+      view("Pool", [-1, 1.5, 2], [4, 3.8, 13]),
+      view("Living", [-1.85, 1.26, -1], [0, 2.26, 7.31]),
+      view("Balconies", [-2, 4.7, 1], [-4, 3, 10]),
+      view("Arrival", [2, 2, -4], [2, 6, -15]),
+    ];
+  if (id === "ban-tai-earthy-3bed-seaview-pool-villa")
+    return [
+      view("Courtyard", [0, 1, 0], [0, 3.5, 11]),
+      view("Sala", [0, 1, -5], [0, 2.8, 8]),
+      view("Aerial", [0, 0, 0], [0, 32, 3]),
+    ];
+  if (id === "koh-samui-hillside-seaview-infinity-pool-villa")
+    return [
+      view("Infinity pool", [0, 4, 4], [9, 5, 15]),
+      view("Living", [4.6, 5, -1], [1, 2.4, 7.7]),
+      view("Lower level", [2, 1.8, 5], [4, 4.8, 14]),
+      view("Arrival", [0, 6, -7], [-4, 9, -20]),
+    ];
+
   if (id === "bang-por-3bed-seaview-infinity-pool-villa-leasehold")
     return [
       view("Pool", [-2.7, 5, 4], [-10, 5, 11]),
@@ -87,6 +108,25 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       const angle = yaw + turn;
       return view(n, [x, y + 0.15, z], [radius * Math.sin(angle), rise, radius * Math.cos(angle)]);
     });
+    if (designFor(id)?.build === "casaMira") {
+      const [a, , , , , b, c] = master.plots;
+      if (id === c.id)
+        views.push(
+          view("Pool", [c.x + 2, 1, c.z - 2], [3, 2.8, 9]),
+          view("Daybed", [c.x + 4, 1.4, c.z - 10], [0, 2.2, 7.4]),
+          view("Lounge", [c.x - 0.6, 1, c.z - 1], [8.8, 2.67, -1]),
+        );
+      else
+        for (const [label, p, s] of [
+          ["A", a, -1],
+          ["B", b, 1],
+        ] as const) {
+          views.push(
+            view("Type " + label, [p.x + s * 2, 2.9, p.z], [s * 16.4, 5.8, 2]),
+            view(label + " roof", [p.x - s * 2, 7.1, p.z - s * 3.5], [s * 7, 6, -4]),
+          );
+        }
+    }
     if (designFor(id)?.build === "chawengPair") {
       const plot = master.plots.find((p) => p.id === id)!;
       const completed = plot.n === "2BR";
