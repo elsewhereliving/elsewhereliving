@@ -137,14 +137,7 @@ const RENTALS_RAW: Rental[] = collect<Rental>(rentalFiles, "Rental").map((r) => 
 // excludes them, so they can't reach the index, homepage, search, saved page,
 // related rows or (via astro.config.mjs) the sitemap. Only the detail page's
 // getStaticPaths uses getAllListings().
-// Off-market villas always show "Price on request" publicly (owner's rule): the
-// real price stays in the JSON for the Studio (*Admin getters read RAW), but the
-// number is removed here so it can't reach the page or any serialized props.
-const hideOffMarketPrice = (l: Listing): Listing =>
-  l.offMarket
-    ? { ...l, priceOriginalNum: null, priceNum: 0, price: "Price on request", priceOriginal: undefined, priceFrom: false }
-    : l;
-const LISTINGS_ALL: Listing[] = LISTINGS_RAW.map(stripInternal).map(hideOffMarketPrice);
+const LISTINGS_ALL: Listing[] = LISTINGS_RAW.map(stripInternal);
 const LISTINGS: Listing[] = LISTINGS_ALL.filter((l) => !l.offMarket);
 const RENTALS: Rental[] = RENTALS_RAW.map(stripInternal);
 
