@@ -403,6 +403,7 @@ export async function engine(
             (anchors.has(p) ||
               [
                 "porNew",
+                "porLease",
                 "porOffice",
                 "porGarden",
                 "whiteHouse",

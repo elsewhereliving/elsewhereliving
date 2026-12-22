@@ -1,4 +1,4 @@
-import { chawengPair, porNew, porOffice, porGarden, whiteHouse, cinemaHouse } from "./northHills";
+import { chawengPair, porNew, porLease, porOffice, porGarden, whiteHouse, cinemaHouse } from "./northHills";
 import { azul } from "./azul";
 import { beryl } from "./beryl";
 import { ivory } from "./ivory";
@@ -218,6 +218,7 @@ function coral(g: T.Group) {
 const builders = {
   chawengPair,
   porNew,
+  porLease,
   porOffice,
   porGarden,
   whiteHouse,

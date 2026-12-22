@@ -230,47 +230,99 @@ function slattedSala(g: T.Group, x: number, z: number, hanging: boolean) {
     mesh(s, sphere, linen, 1.06, 0.61, 1.21).scale.set(0.62, 0.22, 0.57);
   }
 }
+const emerald = finish("#096250");
+function officeTerraces(g: T.Group) {
+  for (const x of [-4.83, 0.35]) {
+    for (let i = 0; i < 32; i++) box(g, teak, 0.88, 0.085, 0.1, x, 0.09 + i * 0.161, 0.14);
+    for (const s of [-1, 1]) box(g, white, 0.045, 5.2, 0.13, x + s * 0.46, 0, 0.14);
+  }
+  box(g, white, 1.23, 3.15, 0.2, 7.84, -3.67, 8.12);
+  box(g, boards, 10.72, 0.18, 2.12, 7.42, -0.16, 7.54);
+  box(g, white, 10.75, 0.25, 2.18, 7.42, -0.41, 7.54);
+  for (const [y, z] of [
+    [0.02, 8.56],
+    [-3.65, 9.97],
+  ]) {
+    for (let j = 0; j < 7; j++) box(g, teak, 0.055, 1, 0.06, 2.66 + j * 1.63, y, z);
+    for (const level of [0.24, 0.52, 0.78, 1])
+      box(g, teak, 9.87, level === 1 ? 0.06 : 0.014, 0.06, 7.55, y + level, z);
+    for (const x of [8.91, 11.25]) {
+      mesh(g, sphere, emerald, x, y + 0.26, z - 0.91).scale.set(0.65, 0.31, 0.68);
+      mesh(g, sphere, emerald, x, y + 0.49, z - 1.25).scale.set(0.61, 0.51, 0.38);
+    }
+  }
+  for (const x of [3.2, 7.48]) box(g, white, 0.23, 3.16, 0.24, x, -3.67, 8.08);
+  box(g, pane, 1.19, 3.06, 0.05, 3.89, -3.64, 8.05).castShadow = false;
+  for (let j = 0; j < 10; j++) box(g, paving, 1.32, 0.06, 0.48, 1.95, 0, -j * 0.63);
+  for (const x of [1.12, 2.72]) palmPot(g, x, 0, -0.54, 0.94);
+  garden(
+    local(g, 0, -4.35, 0),
+    Array.from({ length: 12 }, (_, i) => [-12 + i * 1.17, 10.82, 2.35 + 0.45 * Math.cos(i)]),
+  );
+}
 function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
   const wide = kind === "garden",
     office = kind === "office";
   const g = local(root, 0, 4.1, 0);
   box(g, paving, 26, 0.42, 16, 0, -0.42, 0);
   box(g, stone, 24, 4.13, 10, 0, -4.54, -3);
-  // Leave the lower bedroom and gym openings clear of the timber skirt.
+  // Screen only the service bays below each terrace.
   if (wide) {
     screen(g, 0, -4.4, 7.8, 10, 3.97);
     screen(g, 11.15, -4.4, 7.8, 3.35, 3.97);
   } else if (office) screen(g, -4.97, -4.4, 7.8, 15.8, 3.97);
-  else screen(g, -0.44, -4.4, 7.8, 15.82, 3.97);
-  for (const x of [-12.64, -6, 0, 6, 12.64]) box(g, walnut, 0.23, 3.97, 5.8, x, -4.4, 4.89);
+  else {
+    // New build, sea elevation: only the bay below the pergola is glazed.
+    screen(g, -3.27, -4.4, 7.8, 10.4, 3.97);
+    screen(g, 7.43, -3.12, 7.8, 11, 2.69);
+    box(g, walnut, 11, 0.19, 0.22, 7.43, -4.14, 7.8);
+  }
+  for (const x of [-12.64, -6, 0, office ? 7.55 : 6, 12.64]) box(g, walnut, 0.23, 3.97, 5.8, x, -4.4, 4.89);
   box(g, white, 25.9, 0.13, 6, 0, -0.54, 5);
   greatRoom(g, -4, office);
   const z = wide ? 0 : 6.6;
   const wing = local(g, 7.47, 0, z);
   if (kind === "new") {
-    for (const x of [-2.63, 2.63]) room(local(wing, x, 0, 0), 5.26, 3.18, 7, "sleep", white);
+    for (const x of [-2.63, 2.63]) room(local(wing, x, 0, 0), 5.26, 3.18, 7, "sleep", white, false);
   } else {
-    room(wing, 9, 3.18, 7, "sleep", white);
+    if (!office) room(wing, 9, 3.18, 7, "sleep", white);
     if (office) {
-      room(local(wing, 0, 0, -7), 9, 3.25, 6.4, "sleep", white);
+      room(local(wing, -1.58, 0, 0), 5.84, 3.18, 7, "sleep", white, false);
+      const study = local(wing, 2.92, 0, 0);
+      box(study, white, 0.17, 3.2, 7, 1.5, 0, -3.5);
+      box(study, boards, 3.16, 0.12, 7, 0, -0.11, -3.5);
+      box(study, walnut, 2.4, 0.74, 0.75, 0, 0, -3.55);
+      box(study, coal, 1.1, 0.68, 0.08, 0, 0.74, -3.73);
+      box(study, linen, 0.68, 0.52, 0.68, 0, 0, -2.6);
+      box(study, linen, 0.68, 0.58, 0.12, 0, 0.52, -2.28);
+      box(study, pane, 3.12, 3.14, 0.04, 0, 0, 0);
+      box(study, white, 3.16, 0.16, 0.19, 0, 3.06, 0);
+      room(local(wing, 0, 0, -13.4, Math.PI), 9, 3.25, 6.4, "sleep", white);
       box(wing, white, 9, 0.28, 6.4, 0, 3.25, -10.2);
-      box(g, boards, 3.76, 0.78, 1, -10.97, 0, -4);
-      box(g, coal, 1.1, 0.72, 0.09, -11, 0.78, -4.2);
-      box(g, white, 3.7, 3.6, 0.2, -11, 0, -7.5);
-      box(g, white, 0.2, 3.6, 7.6, -12.86, 0, -3.8);
-      box(g, white, 3.8, 0.24, 8, -11, 3.6, -3.5);
+      shade(g, -11.1, 0, -3.32, 3.9, 6.5, teak);
+      for (const x of [-4.95, -3.19, -1.43]) chair(g, x, 1.5, 0.04);
+      box(g, white, 10.66, 1.24, 0.29, -3.27, -1.48, 7.94);
+      for (const x of [3, 7.5, 12.2]) box(g, white, 0.24, 0.68, 0.24, x, -4.44, 9.72);
+      officeTerraces(g);
+    }
+  }
+  if (!wide) {
+    box(wing, white, office ? 9 : 10.52, 0.18, 0.14, 0, 3.1, 0.06);
+    for (const x of office ? [-4.16, 3.9] : [-4.94, 4.94]) {
+      box(wing, linen, 0.46, 4.93, 0.18, x, 0, -0.28);
     }
   }
   const width = kind === "new" ? 10.52 : 9;
-  box(wing, pane, width, 2, 0.06, 0, 3.18, 0);
-  for (const x of [-width / 2 + 0.1, 0, width / 2 - 0.1]) box(wing, white, 0.23, 2.03, 0.19, x, 3.18, 0);
+  box(wing, pane, width, 2, 0.06, 0, 3.18, 0).castShadow = false;
+  for (const x of [-width / 2 + 0.1, office ? 1.34 : 0, width / 2 - 0.1])
+    box(wing, white, 0.23, 2.03, 0.19, x, 3.18, 0);
   for (const x of [-width / 2 + 0.1, width / 2 - 0.1]) {
     box(wing, white, 0.2, 1.27, 7, x, 3.18, -3.5);
     box(wing, white, 0.2, 0.8, 7, x, 4.08, -3.5).rotation.x = -0.104;
   }
   box(wing, white, width, 1.35, 0.15, 0, 3.18, -6.95);
   canopy(wing, 0, -3.23, wide ? 10.4 : 11.48, 9.25);
-  guard(local(g, 7.5, 0, 7.94), 10.65, 0);
+  if (!office) guard(local(g, 7.5, 0, 7.94), 10.65, 0);
   const px = wide ? -0.55 : -3.27;
   water(g, px, 5.36, wide ? 11 : 10.4, kind === "new" ? 4.9 : 4.56, 0);
   box(g, pool, wide ? 11 : 10.4, 0.31, 0.09, px, -0.21, 7.99);
@@ -287,16 +339,16 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
     box(g, boards, 8, 0.33, 2, -10, -4, 9);
     guard(local(g, -10, -3.67, 10), 8, 0);
   } else {
-    for (const x of [-6.4, -4.74, -3.08, -1.42]) chair(g, x, 1.46, 0.04);
+    if (!office) for (const x of [-6.4, -4.74, -3.08, -1.42]) chair(g, x, 1.46, 0.04);
     if (office) {
-      room(local(g, 5.33, -3.67, 8.1), 4.63, 3.25, 6, "sleep", white);
-      box(g, boards, 4.7, 0.22, 6.12, 10, -3.89, 5.08);
-      box(g, white, 4.7, 3.25, 0.14, 10, -3.67, 2.12);
-      box(g, white, 0.22, 3.25, 6, 12.34, -3.67, 5.1);
-      box(g, blue, 3.51, 0.05, 3.18, 10, -3.67, 5.8);
-      exercise(local(g, 10, -3.67, 6.5));
+      room(local(g, 10, -3.67, 8.1), 4.63, 3.25, 6, "sleep", white);
+      box(g, boards, 4.7, 0.22, 6.12, 5.33, -3.89, 5.08);
+      box(g, white, 4.7, 3.25, 0.14, 5.33, -3.67, 2.12);
+      box(g, white, 0.22, 3.25, 6, 3.02, -3.67, 5.1);
+      box(g, blue, 3.51, 0.05, 3.18, 5.33, -3.67, 5.8);
+      exercise(local(g, 5.33, -3.67, 6.5));
       box(g, boards, 10, 0.35, 2.1, 7.6, -4, 9);
-      guard(local(g, 7.6, -3.65, 10), 10, 0);
+      box(g, white, 10, 0.26, 2.12, 7.6, -4.23, 9);
       for (const x of [-11.8, -9.59]) {
         box(g, walnut, 2.19, 0.15, 2.6, x, -0.15, 9);
         for (let i = 0; i < 13; i++) box(g, coal, 0.075, 0.05, 2.42, x - 1 + i * 0.16, 0, 9);
@@ -304,8 +356,11 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
       }
     } else {
       room(local(g, -10.7, -3.67, 8.08), 4.44, 3.25, 6, "sleep", white);
-      room(local(g, 10, -3.67, 8.08), 5, 3.25, 6, "sleep", white);
-      box(g, white, 10, 3.12, 6.9, 7.2, 0, -4.29);
+      // Third main-floor bedroom beneath the rear roof terrace.
+      room(local(g, 9.22, 0, -7.74, Math.PI), 5.96, 3.12, 6.9, "sleep", white);
+      box(g, white, 4.04, 3.12, 6.9, 4.22, 0, -4.29);
+      box(g, boards, 4.44, 0.23, 1.26, -10.7, -3.9, 8.71);
+      guard(local(g, -10.7, -3.67, 9.3), 4.44, 0);
       box(g, boards, 10, 0.28, 6.9, 7.2, 3.12, -4.29);
       for (const x of [2.27, 12.13]) guard(local(g, x, 3.4, -4.29, Math.PI / 2), 6.86, 0);
       for (let i = 0; i < 18; i++)
@@ -315,10 +370,11 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
     }
   }
   if (kind !== "new") for (let j = 0; j < 8; j++) box(g, teak, 2, 0.13, 0.16, 2, 3.09, -0.32 - j * 0.47);
-  garden(
-    root,
-    Array.from({ length: 16 }, (_, i) => [i * 1.7 - 13, 11.8, 0.98 + 0.3 * Math.sin(i)]),
-  );
+  if (!office)
+    garden(
+      root,
+      Array.from({ length: 16 }, (_, i) => [i * 1.7 - 13, 11.8, 0.98 + 0.3 * Math.sin(i)]),
+    );
   palms(root, [
     [-14.3, 4, 7],
     [14.2, 6, 6],
@@ -594,4 +650,64 @@ export function cinemaHouse(g: T.Group) {
     g,
     Array.from({ length: 18 }, (_, i) => [i * 1.14 - 9.6, 10.43, 0.93 + 0.33 * Math.cos(i)]),
   );
+}
+
+// Leasehold villa, gallery plan 44. All suites are on the pool floor.
+// Looking inland from the water, the sala is left and the bedroom wing right.
+export function porLease(root: T.Group) {
+  const g = local(root, 0, 4.1, 0);
+  box(g, paving, 26, 0.45, 16, 0, -0.45, 0);
+  box(g, stone, 25, 4, 15, 0, -4.44, -0.1);
+  screen(g, 0, -4.45, 7.72, 25.7, 4);
+  for (const x of [-12.75, -8.4, 2.15, 12.75]) box(g, walnut, 0.16, 4, 0.12, x, -4.45, 7.95);
+  greatRoom(g, -4, true);
+  for (const x of [-8.34, 0.31])
+    for (let j = 0; j < 31; j++) box(g, teak, 0.82, 0.074, 0.12, x, 0.1 + j * 0.165, 0.09);
+  box(g, coal, 1.05, 0.93, 3.78, -7.24, 0, -3.39);
+  box(g, white, 1.17, 0.09, 3.86, -7.24, 0.93, -3.39);
+  box(g, white, 1.17, 0.93, 0.11, -7.24, 0, -1.52);
+  // Screened entrance walk and connection between the pavilions.
+  box(g, teak, 1.92, 2.97, 0.16, 2.02, 0, -6.59);
+  for (let j = 0; j < 15; j++) box(g, boards, 1.35, 0.065, 0.4, 1.97, 0, -6 + j * 0.56);
+  for (const x of [1.12, 2.88]) palmPot(g, x, 0, -0.56, 0.87);
+  box(g, white, 2.48, 0.16, 2.26, 2, 2.94, -0.15);
+  const wing = local(g, 7.65, 0, 5.8);
+  room(local(wing, -1.91, 0, 0), 5.46, 3, 7, "sleep", white, false);
+  room(local(wing, 2.73, 0, 0), 3.82, 3, 7, "sleep", white, false);
+  room(local(g, 9.62, 0, -7.82, Math.PI), 5.34, 3.05, 6.62, "sleep", white);
+  box(g, white, 3.94, 3.12, 6.62, 4.98, 0, -4.51);
+  box(wing, white, 9.26, 0.22, 0.12, 0, 2.91, 0.06);
+  box(wing, pane, 9.25, 2.19, 0.05, 0, 3, 0).castShadow = false;
+  for (const x of [-4.52, 0.82, 4.52]) box(wing, white, 0.23, 2.23, 0.21, x, 3, 0.04);
+  for (const x of [-4.52, 4.52]) box(wing, white, 0.23, 1.96, 7, x, 3, -3.5).rotation.x = -0.104;
+  box(wing, white, 9.26, 1.55, 0.12, 0, 3, -6.94);
+  canopy(wing, 0, -3.25, 11.38, 9.15);
+  box(g, white, 9.46, 0.27, 6.65, 7.65, 3.1, -4.56);
+  box(g, boards, 10.86, 0.42, 2.62, 7.49, -0.4, 7.1);
+  for (const x of [3.14, 6.72, 8.45, 11.51])
+    mesh(g, sphere, linen, x, 0.36, 6.83).scale.set(0.59, 0.44, 0.62);
+  for (let j = 0; j < 7; j++) box(g, teak, 0.052, 1.06, 0.06, 2.16 + j * 1.78, 0.01, 8.33);
+  for (const y of [0.22, 0.46, 0.7, 1.04])
+    box(g, teak, 10.74, y === 1.04 ? 0.067 : 0.018, 0.05, 7.49, y, 8.33);
+  water(g, -3.19, 5.56, 10.41, 4.74, 0.01);
+  box(g, white, 10.99, 1.44, 0.45, -3.19, -1.78, 7.99);
+  box(g, pool, 10.44, 0.49, 0.18, -3.19, -0.36, 8.06);
+  slattedSala(g, -10.72, 5.61, true);
+  box(g, boards, 4.62, 0.53, 5.25, -10.72, -0.52, 5.61);
+  for (const x of [-3.06, -1.86, -0.66]) chair(g, x, 1.72, 0.04);
+  box(g, coal, 1.92, 1, 0.79, -11.73, 0, 0.29);
+  box(g, stone, 2, 0.1, 0.86, -11.73, 1, 0.29);
+  garden(
+    root,
+    Array.from({ length: 27 }, (_, i) => [
+      -13 + i,
+      9.84 + 0.4 * Math.sin(i),
+      1.3 + i * 0.045 + 0.25 * Math.cos(i),
+    ]),
+  );
+  palms(root, [
+    [-14, 2, 7],
+    [14.5, 4, 8],
+    [12, 11, 3],
+  ]);
 }

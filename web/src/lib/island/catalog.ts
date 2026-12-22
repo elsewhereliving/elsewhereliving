@@ -96,6 +96,16 @@ const chawengDuo = {
   target: 4,
 } as const;
 export const designs = {
+  "bang-por-3bed-seaview-infinity-pool-villa-leasehold": {
+    name: "",
+    build: "porLease",
+    heading: -2.96,
+    span: 29,
+    pad: 22,
+    target: 4.9,
+    angle: 0,
+    pitch: 0.18,
+  },
   "chaweng-hills-2bed-office-seaview-pool-villa": chawengDuo,
   "chaweng-hills-3bed-offplan-seaview-pool-villa": chawengDuo,
   "bang-por-4bed-seaview-infinity-pool-villa-new-build": {
@@ -112,11 +122,11 @@ export const designs = {
     name: "",
     build: "porOffice",
     heading: -2.96,
-    span: 32,
+    span: 29,
     pad: 21,
     target: 4.6,
-    angle: -0.27,
-    pitch: 0.38,
+    angle: -0.09,
+    pitch: 0.16,
   },
   "bang-por-4bed-seaview-infinity-pool-villa": {
     name: "",

@@ -12,6 +12,13 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "bang-por-3bed-seaview-infinity-pool-villa-leasehold")
+    return [
+      view("Pool", [-2.7, 5, 4], [-10, 5, 11]),
+      view("Sala", [-10.4, 5.2, 5.5], [7, 2.65, 4]),
+      view("Bedrooms", [7.3, 5.65, 4.9], [2, 4, 13]),
+      view("Aerial", [0, 4.3, 0], [0, 39, 2]),
+    ];
   if (id === "bang-por-hilltop-5bed-seaview-infinity-villa")
     return [
       view("Pool", [0, 11.4, 4], [5, 10, 17]),
@@ -22,14 +29,17 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
     return [
       view("Pool", [-3, 5.2, 3], [2, 6, 14]),
       view("Pergola", [-10, 5.3, 5], [7, 2.6, 4]),
-      view("Suites", [7, 5.7, 6], [2, 4, 13]),
+      view("Front suites", [7, 5.7, 6], [2, 4, 13]),
+      view("Rear bedroom", [9.2, 5.32, -6], [-1, 2.48, -8]),
+      view("Lower bedroom", [-10.7, 1.71, 7.6], [1.6, 2.4, 7.5]),
       view("Roof deck", [7, 7.7, -4.5], [5, 8, -10]),
     ];
   if (id === "bang-por-3bed-office-gym-seaview-pool-villa")
     return [
       view("Sala", [-9, 5.2, 6], [7, 3, 6]),
       view("Living", [-3, 5.6, -2], [2, 4, 13]),
-      view("Gym", [10, 1.44, 5.8], [0, 1.64, 5.4]),
+      view("Office", [10.39, 5.39, 4.4], [0, 1.41, 4.5]),
+      view("Gym", [5.33, 1.44, 5.8], [0, 1.64, 5.4]),
     ];
   if (id === "bang-por-4bed-seaview-infinity-pool-villa")
     return [
