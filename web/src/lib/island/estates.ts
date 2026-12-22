@@ -137,46 +137,6 @@ function parasol(g: Group, x: number, y: number, z: number) {
   mesh(g, new T.ConeGeometry(1.62, 0.53, 8), linen, x, y + 2.56, z);
 }
 
-// Southern hilltop gallery, aerial views 3, 9 and 11. An angled guest
-// wing meets the promenade. The pool projects beyond the lower lounge.
-export function cantilever(g: Group) {
-  terrace(g, 4, -3, 28, 15);
-  room(g, 4, 0, 3, 26, 12, white);
-  deck(g, 4, h, -2, 29, 17);
-  room(g, 1, h, 0.4, 14, 9.6, white, 5);
-  room(g, 13.2, h, -1, 8.5, 7.4, ash);
-  const roof = box(g, slate, 16, 0.32, 11.6, 1, h + 5.12, -4.2);
-  roof.rotation.z = 0.057;
-  box(g, coal, 15, 0.17, 0.21, 1, h + 4.82, 1.39).rotation.z = 0.057;
-  box(g, slate, 9.6, 0.21, 9.2, 13.2, h + 3.62, -4.62);
-  for (const x of [-6.1, 7.95]) box(g, coal, 0.14, 5, 0.14, x, h, 1.12);
-  // Glass cube outboard of the bedroom.
-  box(g, glass, 4.2, 3.1, 4.4, 16.3, h + 0.13, 1.3);
-  for (const x of [14.2, 18.4]) box(g, coal, 0.09, 3.25, 0.09, x, h, 3.5);
-  box(g, ash, 4.7, 0.19, 4.9, 16.3, h + 3.22, 1.3);
-  box(g, slate, 10.6, 1.23, 12, 7, h - 1.58, 10.2);
-  box(g, glass, 10, 0.85, 0.14, 7, h - 0.75, 16.08);
-  water(g, 7, 10.45, 9.9, 11.05, h, ash);
-  box(g, teak, 2.18, 0.19, 2.8, 7, h + 0.02, 6.2);
-  sunbeds(g, -1.4, h, 3.2, 3);
-  guard(g, -3.8, h, 6.36, 10.6);
-  guard(g, 15, h, 6.36, 6);
-  const wing = new T.Group();
-  g.add(wing);
-  wing.position.set(-15, 0, -1.9);
-  wing.rotation.y = -0.37;
-  terrace(wing, 0, 0, 12.5, 16);
-  room(wing, 0, 0, 7.45, 12.2, 15, white);
-  deck(wing, 0, h, 0, 13.5, 16.7);
-  room(wing, 0, h, -1.9, 12.3, 5.2, white);
-  box(wing, slate, 13.8, 0.24, 7.1, 0, 7.28, -4.5);
-  box(wing, grass, 5, 0.1, 4.45, -3.5, h, 1.25);
-  parasol(wing, 2.94, h, 2.3);
-  lounge(wing, 2.43, h, 3.66);
-  guard(wing, 0, h, 8.15, 13.25);
-  box(g, white, 5, 0.32, 5, -9, h - 0.32, -3);
-}
-
 // Bang Por ridge. Three stepped bedroom fronts beneath a fourth living
 // level. The L-shaped water runs along the open side into a broad basin.
 export function ridge(g: Group) {
@@ -191,24 +151,47 @@ export function ridge(g: Group) {
   const y = 3 * h;
   deck(g, 0, y, -0.45, 20, 20);
   room(g, 0, y, -5.15, 18.5, 5, white);
-  room(g, 6.54, y, 5.55, 5.7, 10.55, white);
-  box(g, grass, 5.6, 0.14, 10.24, 6.5, y + h, 0.27);
-  box(g, grass, 6, 0.1, 6, -0.22, y, -1.82);
-  water(g, 1.6, 6.56, 15, 5.34, y, coal);
-  box(g, pool, 3.74, 0.14, 8, -4.05, y, 0);
-  box(g, ash, 0.17, 0.16, 8, -6, y, -0.08);
-  for (const s of [-1, 1]) box(g, white, 0.23, 3.4, 0.23, -6 + s * 3.04, y, 2.56);
-  box(g, white, 7.15, 0.41, 8.35, -6, y + 3.34, -1.1);
-  for (let j = 0; j < 15; j++) box(g, oak, 0.21, 0.09, 7.7, -9.1 + j * 0.44, y + 3.75, -1.1);
-  table(g, -7.6, y, -1.4, 2.34);
-  box(g, white, 6, 0.23, 0.36, 0.9, y + 3.17, 2.53);
-  sunbeds(g, -7.57, y, 6.9, 2);
-  parasol(g, -8.66, y, 5.24);
+  // Open lounge and dining pavilion on the right as seen from the sea.
+  for (const x of [2.84, 9.05]) {
+    for (const z of [-4.81, 2.29]) box(g, stone, 0.4, 3.28, 0.44, x, y, z);
+  }
+  box(g, white, 7.7, 0.36, 8.4, 6, y + 3.24, -1.2);
+  box(g, cedar, 5, 0.08, 5.9, 6, y + 3.16, -1.1);
+  box(g, grass, 7.25, 0.12, 7.88, 6, y + h, -1.2);
+  lounge(g, 6, y, 0.52);
+  table(g, 6, y, -3.04, 3.8);
+  for (const x of [4.7, 7.3]) {
+    box(g, coal, 0.05, 0.44, 0.05, x, y + 2.72, 0.2);
+    for (const angle of [0, Math.PI / 2])
+      box(g, walnut, 1.68, 0.045, 0.1, x, y + 2.71, 0.2).rotation.y = angle;
+  }
+  box(g, grass, 4.8, 0.09, 6.6, 0.42, y, -1.02);
+  water(g, -0.28, 6.56, 15, 5.34, y, coal);
+  box(g, pool, 2.45, 0.14, 8.6, -3.35, y, -0.4);
+  // Poolside bar and long stone-roofed sala opposite the sun deck.
+  box(g, white, 5.55, 0.36, 13.9, -7.4, y + 3.24, 1.65);
+  box(g, sand, 5.17, 0.12, 13.54, -7.4, y + h, 1.65);
+  box(g, stone, 0.42, 3.24, 12, -9.58, y, 1.02);
+  for (const z of [-4.6, 2.6, 7.8]) box(g, white, 0.22, 3.24, 0.22, -4.96, y, z);
+  box(g, white, 0.93, 1, 4.4, -5.5, y, -0.45);
+  box(g, walnut, 1.08, 0.1, 4.52, -5.5, y + 1, -0.45);
+  box(g, coal, 0.84, 0.34, 1.14, -5.5, y + 1.1, -1.97);
+  box(g, slate, 1.05, 0.48, 4.3, -8.86, y, 5.76);
+  box(g, slate, 2.64, 0.48, 0.92, -7.86, y, 7.72);
+  box(g, white, 3.82, 0.42, 5.8, 9.14, y - 0.42, 6.36);
+  for (const z of [4.6, 6.1, 7.6]) {
+    const bed = new T.Group();
+    bed.position.set(9.15, y, z);
+    bed.rotation.y = -Math.PI / 2;
+    g.add(bed);
+    chair(bed, 0, 0);
+  }
+  for (const z of [4.72, 7.81]) parasol(g, 10.38, y, z);
   for (let i = 0; i < 3; i++) {
     box(g, sand, 4.32, 0.48, 1.06, -3.13, i * h, 7.18 - i * 1.25);
     palmPot(g, 7.73, i * h, 7.32 - i * 1.25);
   }
-  for (let i = 0; i < 12; i++) box(g, ash, 0.14, 0.05, 10, 3.98 + i * 0.449, y + h + 0.14, 0.27);
+  for (let i = 0; i < 12; i++) box(g, ash, 0.14, 0.05, 7.88, 2.67 + i * 0.6, y + h + 0.12, -1.2);
 }
 
 // Bang Por residence. In the beach plan the bedroom blocks are inland,

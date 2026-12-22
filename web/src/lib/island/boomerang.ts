@@ -18,7 +18,8 @@ import {
 } from "./architecture";
 import { walnut, table, palmPot } from "./estates";
 
-// Villa Boomerang, Bophut. Traced from listing renders 01, 04 and 05: a low
+// Villa Boomerang, Bophut. Traced from listing renders 01, 04 and 05; the heading turns the pool
+// down the real slope, toward the sea to the north-west: a low
 // black hip roof on slim steel columns over a glass pavilion, a white
 // board-formed deck with an infinity pool, sunken lounge and timber
 // loungers, planted terraces over the bedroom level, and a garage under a
@@ -84,9 +85,16 @@ export function boomerang(parent: T.Group) {
   // The slope the house steps down, behind each level.
   box(g, hill, 40, 9, 16, 0, -9, -17);
   box(g, hill, 40, 4.6, 10, 0, -9, -4);
-  // Main deck slab and board-formed concrete fascia.
-  box(g, concrete, 34, 1.3, 20, 0, top - 1.3, 0);
-  box(g, paving, 34, 0.06, 20, 0, top - 0.02, 0);
+  // Main deck slab and board-formed concrete fascia. As in the aerial renders
+  // the east end of the deck swings forward, carrying the sunken lounge.
+  box(g, concrete, 22, 1.3, 20, -6, top - 1.3, 0);
+  box(g, paving, 22, 0.06, 20, -6, top - 0.02, 0);
+  const swing = new T.Group();
+  swing.position.set(5, 0, -10);
+  swing.rotation.y = -0.38;
+  g.add(swing);
+  box(swing, concrete, 13, 1.3, 21.5, 6.5, top - 1.3, 10.75);
+  box(swing, paving, 13, 0.06, 21.5, 6.5, top - 0.02, 10.75);
   // Glass pavilion: living, dining and kitchen behind sliding walls.
   const back = -9.5,
     front = -1.5;
@@ -112,15 +120,20 @@ export function boomerang(parent: T.Group) {
   water(g, 6.6, 3.2, 3.4, 2.4, top, concrete);
   for (let i = 0; i < 3; i++) box(g, white, 3, 0.18, 0.5, 6.6, top - 0.5 + i * 0.16, 4.7 - i * 0.5);
   box(g, concrete, 17.8, 0.9, 0.35, -3, top - 0.9, 6.75);
-  box(g, white, 5.8, 0.06, 4.2, 11.4, top - 0.5, 3.4);
-  box(g, linen, 5.6, 0.55, 0.9, 11.4, top - 0.5, 1.7);
-  box(g, linen, 0.9, 0.55, 3.2, 14, top - 0.5, 3.4);
-  // Timber sun mats either side of the pool.
+  box(swing, white, 5.8, 0.06, 4.2, 6.2, top - 0.5, 14.6);
+  box(swing, linen, 5.6, 0.55, 0.9, 6.2, top - 0.5, 12.9);
+  box(swing, linen, 0.9, 0.55, 3.2, 8.8, top - 0.5, 14.6);
+  // Timber sun mats beside the pool and at the end of the swung deck.
   loungerMat(g, -14, top, 2.2, 0.1);
-  for (const x of [11.2, 13.8]) loungerMat(g, x, top, 7.6, -0.2);
+  for (const x of [5.2, 8.2]) loungerMat(swing, x, top, 18.8, 0);
   // Planted edges with vines falling over the fascia.
   vines(g, -14, top, 9.6, 5, 1.6);
-  vines(g, 12, top, 9.6, 9, 2.2);
+  vines(swing, 6.5, top, 21.1, 12, 2.2);
+  const side = new T.Group();
+  side.position.set(13, 0, 10.75);
+  side.rotation.y = Math.PI / 2;
+  swing.add(side);
+  vines(side, 0, top, 0.35, 20, 2);
   for (const x of [-15.6, 16.2]) palmPot(g, x, top, -1);
   // Glass rail along the open deck edge.
   box(g, rail, 17.6, 1, 0.05, -3, top, 9.9);
@@ -155,7 +168,18 @@ export function boomerang(parent: T.Group) {
   }
   const wall = box(g, gabion, 16, 4.4, 1.4, 5, base, 14.2);
   wall.rotation.y = -0.38;
-  box(g, asphalt, 22, 0.1, 14, -10, base - 0.05, 27);
+  // Parking court: a wide wedge of dark paving in front of the garage that
+  // opens out toward the estate road.
+  const court = new T.Shape([
+    new T.Vector2(-19, 13),
+    new T.Vector2(-5, 13),
+    new T.Vector2(1, 22),
+    new T.Vector2(-8, 33),
+    new T.Vector2(-30, 35),
+    new T.Vector2(-36, 22),
+  ]);
+  const parking = mesh(g, new T.ShapeGeometry(court), asphalt, 0, base + 0.02, 0);
+  parking.rotation.x = Math.PI / 2;
   // Hillside planting behind the house.
   for (let i = 0; i < 26; i++) {
     const m = mesh(g, sphere, i % 3 ? leaf : hedge, -18 + (i % 13) * 3, top + 0.5 + (i % 3), -14 - (i % 2) * 3);

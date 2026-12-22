@@ -12,7 +12,8 @@ export async function start() {
     detail = el("#detail"),
     results = el("#results");
   const places: Place[] = JSON.parse(atlas.dataset.places!);
-  const search = el<HTMLInputElement>("input");
+  const search = el<HTMLInputElement>("#results input"),
+    find = el<HTMLInputElement>("#find input");
   let map: Awaited<ReturnType<typeof engine>> | undefined;
   let pending: Place | undefined;
   let filtered = places,
@@ -23,7 +24,9 @@ export async function start() {
     el("#status").hidden = !message;
   };
   let queue = false,
-    tab = "ready";
+    tab = "ready",
+    // "models" browses the 3D homes; "sale" browses every listing for sale.
+    mode: "models" | "sale" = "models";
   let selected: Place | undefined;
   let origin: Place | undefined;
   const nearby = el<HTMLButtonElement>("#nearby");
@@ -174,7 +177,8 @@ export async function start() {
     el("#detail small").textContent =
       p.area + " · " + p.kind + (p.bedrooms ? " · " + p.bedrooms + " beds" : "");
     el("#detail h2").textContent = p.model || p.title;
-    el("#backQueue").hidden = !filtered.some((home) => home.model);
+    el("#backQueue").hidden = mode === "models" && !filtered.some((home) => home.model);
+    el("#backQueue").textContent = mode === "sale" ? "For sale" : "3D homes";
     history.replaceState(null, "", "#" + encodeURIComponent(p.id));
     el("#detail strong").textContent = p.price;
     const shared = project(designFor(p.id)?.build);
@@ -241,8 +245,10 @@ export async function start() {
       el("#units figcaption").replaceChildren(
         ...[
           type.name + " · " + type.size,
-          "Freehold " + (type.freehold ? "from " + type.freehold : "not offered"),
-          type.leasehold ? "Leasehold from " + type.leasehold : "",
+          ...(type.lines ?? [
+            "Freehold " + (type.freehold ? "from " + type.freehold : "not offered"),
+            type.leasehold ? "Leasehold from " + type.leasehold : "",
+          ]),
         ]
           .filter(Boolean)
           .map((line) => Object.assign(document.createElement("b"), { textContent: line })),
@@ -256,7 +262,9 @@ export async function start() {
       [p.area, p.title, p.type, p.kind, p.model].join(" ").toLowerCase().includes(query),
     );
     el("#results h2").textContent = queue
-      ? "3D homes"
+      ? mode === "sale"
+        ? "For sale"
+        : "3D homes"
       : origin && subset !== filtered
         ? "Nearby homes"
         : matches.length + " properties";
@@ -296,13 +304,25 @@ export async function start() {
     );
     if (!matches.length) el("#rows").textContent = "Try another name or area.";
   }
-  function modelList(category: string) {
-    const categories = [
-      ["offPlan", "Off-plan", filtered.filter((p) => p.offPlan)],
-      ["ready", "Villas", filtered.filter((p) => p.model && p.type === "Villa")],
-      ["condos", "Condos", filtered.filter((p) => p.model && p.type === "Condominium")],
-      ["waiting", "Queued", filtered.filter((p) => !p.model && p.type !== "Land")],
-    ] as const;
+  function modelList(category: string, browse: typeof mode = "models") {
+    mode = browse;
+    const sale = filtered.filter((p) => p.kind === "Buy");
+    const categories =
+      mode === "sale"
+        ? ([
+            ["offPlan", "Off-plan", sale.filter((p) => p.offPlan)],
+            ["ready", "Villas", sale.filter((p) => !p.offPlan && !["Condominium", "Land"].includes(p.type))],
+            ["condos", "Condos", sale.filter((p) => !p.offPlan && p.type === "Condominium")],
+            ["land", "Land", sale.filter((p) => p.type === "Land")],
+            ["waiting", "Queued", []],
+          ] as const)
+        : ([
+            ["offPlan", "Off-plan", filtered.filter((p) => p.offPlan)],
+            ["ready", "Villas", filtered.filter((p) => p.model && p.type === "Villa")],
+            ["condos", "Condos", filtered.filter((p) => p.model && p.type === "Condominium")],
+            ["land", "Land", []],
+            ["waiting", "Queued", filtered.filter((p) => !p.model && p.type !== "Land")],
+          ] as const);
     const active =
       categories.find(([key, , homes]) => key === category && homes.length) ??
       categories.find(([, , homes]) => homes.length);
@@ -315,7 +335,7 @@ export async function start() {
       button.setAttribute("aria-pressed", String(id === tab));
     }
     list(
-      active[2].sort(
+      [...active[2]].sort(
         (a, b) =>
           Number(a.approximate) - Number(b.approximate) ||
           a.area.localeCompare(b.area) ||
@@ -325,12 +345,12 @@ export async function start() {
     );
   }
   el("#models").onclick = () => (places.some((p) => p.model) ? modelList("ready") : list(filtered));
-  el("#offPlan").onclick = () => modelList("offPlan");
-  el("#ready").onclick = () => modelList("ready");
-  el("#condos").onclick = () => modelList("condos");
-  el("#waiting").onclick = () => modelList("waiting");
+  for (const id of ["offPlan", "ready", "condos", "land", "waiting"]) el("#" + id).onclick = () => modelList(id, mode);
+  // With Buy picked, the list opens on the same tabs as the 3D homes.
+  const buying = () => filtered !== places && filtered.every((p) => p.kind === "Buy");
+  const browse = () => (buying() ? modelList("ready", "sale") : list(filtered));
   el("#backQueue").onclick = () => {
-    modelList(tab);
+    modelList(tab, mode);
     if (previousQuery) {
       search.value = previousQuery;
       render();
@@ -351,7 +371,25 @@ export async function start() {
     render();
   }
   search.oninput = render;
-  el("#browse").onclick = () => list(filtered);
+  el("#browse").onclick = browse;
+  // Map search: open the list on every matching property.
+  find.oninput = () => {
+    if (panel.hidden || !detail.hidden || queue || subset !== filtered) {
+      leaveArea();
+      list(filtered);
+    }
+    search.value = find.value;
+    render();
+  };
+  find.onkeydown = (e) => {
+    if (e.key === "Enter") el<HTMLButtonElement>("#rows button")?.click();
+  };
+  // On phones the bar is an icon; tapping it opens the list with its search box.
+  el("#find").onclick = () => {
+    if (getComputedStyle(find).display !== "none") return;
+    list(filtered);
+    search.focus();
+  };
   el("#home").onclick = () => {
     leaveArea();
     if (!selected) map?.reset();
@@ -371,7 +409,9 @@ export async function start() {
         filtered = places.filter((p) => button.textContent === "All" || p.kind === button.textContent);
         count();
         map?.filter(filtered);
-        if (!panel.hidden) origin ? localList() : list(filtered);
+        if (button.textContent !== "Buy") mode = "models";
+        if (button.textContent === "Buy") modelList("ready", "sale");
+        else if (!panel.hidden) origin ? localList() : list(filtered);
       }),
   );
   window.addEventListener("hashchange", () => {

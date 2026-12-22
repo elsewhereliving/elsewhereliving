@@ -126,6 +126,10 @@ const places = records.map((p) => {
           </nav>
         </div>
         <div id="tools">
+          <label id="find">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" placeholder="Search area or property" aria-label="Search properties on the map" />
+          </label>
           <div id="filters">
             {["All", "Buy", "Stay"]
               .filter((kind) => kind === "All" || places.some((p) => p.kind === kind))
@@ -180,6 +184,7 @@ const places = records.map((p) => {
             <button id="offPlan">Off-plan</button>
             <button id="ready">Villas</button>
             <button id="condos">Condos</button>
+            <button id="land" hidden>Land</button>
             <button id="waiting">Queued</button>
           </div>
           <input type="search" placeholder="Search by area or property" aria-label="Search properties" />
