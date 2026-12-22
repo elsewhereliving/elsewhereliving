@@ -1,0 +1,92 @@
+{
+  "id": "plai-laem-sunset-3bed-seaview-duplex-pool-villa",
+  "internalName": "Sunset Cove SC24",
+  "image": "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/04.jpg",
+  "gallery": [
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/04.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/01.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/02.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/03.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/05.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/06.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/07.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/08.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/09.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/10.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/11.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/12.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/13.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/14.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/15.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/16.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/17.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/18.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/19.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/20.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/21.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/22.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/23.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/24.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/25.jpg",
+    "/assets/listings/plai-laem-sunset-3bed-seaview-duplex-pool-villa/26.jpg"
+  ],
+  "location": "Plai Laem · Koh Samui · Thailand",
+  "place": "Plai Laem, Bo Phut, Ko Samui District, Surat Thani, Thailand",
+  "market": "Koh Samui",
+  "title": "Three-Bedroom Sea-View Duplex Villa with Pool & Games Room",
+  "type": "Villa",
+  "view": [
+    "Sea View"
+  ],
+  "status": "Move-In Ready",
+  "beds": 3,
+  "bedsLabel": "3+1",
+  "baths": null,
+  "interior": "",
+  "plot": "",
+  "year": null,
+  "ownership": "Freehold",
+  "priceOriginalNum": 24900000,
+  "priceCurrency": "THB",
+  "priceFrom": false,
+  "created": 1797862852791,
+  "video": "",
+  "imageFocal": "",
+  "blurb": "A newly styled three-plus-one-bedroom duplex villa in a gated enclave at Plai Laem — a private pool with sea views over the bay, warm natural-wood interiors and a games room with billiards. ฿24,900,000.",
+  "detail": "Within a small gated residence on the Plai Laem peninsula, this duplex villa looks out over the bay towards Bang Rak and the hills of the north coast, with the sun setting across the water in the evenings.\n\nThe ground floor opens onto a private pool and terrace with loungers and an outdoor lounge. Inside, a double-height living room with a stone feature wall and floating staircase flows to a designer kitchen with a waterfall island and a round dining table for eight — all finished in warm oak, soft whites and terracotta accents.\n\nThree bedrooms with stylish en-suite bathrooms include sea-view rooms with balconies over the bay. A fourth space is set up as a games and media room with a billiard table, adding flexibility for families or rental guests.\n\nPlai Laem is five minutes from Choeng Mon and Bang Rak and around ten from Fisherman’s Village — a turnkey, well-priced entry to one of Samui’s most sought-after corners.",
+  "features": [
+    {
+      "l": "Three bedrooms + games room",
+      "i": "bed"
+    },
+    {
+      "l": "Private pool with sea views",
+      "i": "pool"
+    },
+    {
+      "l": "Sunset views over the bay",
+      "i": "view"
+    },
+    {
+      "l": "Double-height living · floating stair",
+      "i": "home"
+    },
+    {
+      "l": "Designer kitchen with waterfall island",
+      "i": "utensils"
+    },
+    {
+      "l": "Billiards & media room",
+      "i": "sparkles"
+    },
+    {
+      "l": "Gated residence",
+      "i": "shield"
+    },
+    {
+      "l": "5 min to Choeng Mon & Bang Rak",
+      "i": "car"
+    }
+  ],
+  "mapQuery": "9.589719,100.066900"
+}

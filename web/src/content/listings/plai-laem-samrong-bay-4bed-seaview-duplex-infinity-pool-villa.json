@@ -1,0 +1,91 @@
+{
+  "id": "plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa",
+  "internalName": "Villa Maya — Samui Bayside BY20",
+  "image": "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/01.jpg",
+  "gallery": [
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/01.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/02.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/03.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/04.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/05.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/06.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/07.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/08.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/09.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/10.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/11.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/12.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/13.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/14.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/15.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/16.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/17.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/18.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/19.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/20.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/21.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/22.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/23.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/24.jpg",
+    "/assets/listings/plai-laem-samrong-bay-4bed-seaview-duplex-infinity-pool-villa/25.jpg"
+  ],
+  "location": "Plai Laem · Koh Samui · Thailand",
+  "place": "Samrong Bay, Plai Laem, Bo Phut, Ko Samui District, Surat Thani, Thailand",
+  "market": "Koh Samui",
+  "title": "Four-Bedroom Sea-View Duplex Villa with Infinity Pool on a Corner Plot",
+  "type": "Villa",
+  "view": [
+    "Sea View"
+  ],
+  "status": "Move-In Ready",
+  "beds": 4,
+  "bedsLabel": "4+1",
+  "baths": null,
+  "interior": "",
+  "plot": "",
+  "year": null,
+  "ownership": "Freehold",
+  "priceOriginalNum": 42000000,
+  "priceCurrency": "THB",
+  "priceFrom": false,
+  "created": 1797862852738,
+  "video": "",
+  "imageFocal": "",
+  "blurb": "A light, airy four-plus-one-bedroom duplex villa on a corner plot above Samrong Bay, Plai Laem — an infinity pool framing the bay and Koh Phangan, a rooftop bar terrace for sunset, and a gated estate with 24/7 security. ฿42,000,000.",
+  "detail": "Rising above Samrong Bay on the north-eastern tip of Koh Samui, this duplex villa sits on a corner plot within a gated beachfront estate, with open views over the treetops to the cove, the headland and Koh Phangan beyond.\n\nThe main living level opens onto a terrace and infinity pool that seem to spill into the bay. A bright open-plan living room, dining area and white Scandinavian-style kitchen with breakfast bar sit behind sliding glass, while an upper terrace with a long timber bar counter is made for evening drinks as the sky changes colour.\n\nFour bedrooms plus a flexible fifth room are spread over the levels in a calm coastal palette — whitewashed timber, soft blues and natural textures — with sea-view bedrooms opening to balconies and en-suite shower rooms throughout. The estate offers 24/7 security and private road access down to the bay.\n\nSamrong Bay is around five minutes from Choeng Mon, ten from Bang Rak and Fisherman’s Village, and fifteen from Chaweng — an easy, low-maintenance home or a proven holiday-rental layout.",
+  "features": [
+    {
+      "l": "Four bedrooms + flex room",
+      "i": "bed"
+    },
+    {
+      "l": "Infinity pool over Samrong Bay",
+      "i": "pool"
+    },
+    {
+      "l": "Views to the bay & Koh Phangan",
+      "i": "view"
+    },
+    {
+      "l": "Rooftop bar terrace for sunsets",
+      "i": "terrace"
+    },
+    {
+      "l": "Corner plot · duplex layout",
+      "i": "home"
+    },
+    {
+      "l": "Open-plan kitchen with breakfast bar",
+      "i": "utensils"
+    },
+    {
+      "l": "Gated estate · 24/7 security",
+      "i": "shield"
+    },
+    {
+      "l": "5 min to Choeng Mon · 15 to Chaweng",
+      "i": "car"
+    }
+  ],
+  "mapQuery": "9.588654,100.070742"
+}

@@ -131,7 +131,23 @@ console.log(
 );
 console.log(`prune: ${total} files in dist (Cloudflare Pages limit ${LIMIT})`);
 
-if (total > LIMIT) {
-  console.error("prune: FAIL — still over the file limit; the deploy would be rejected");
+// When the R2 settings are present, scripts/upload-r2.mjs (next build step)
+// moves dist/_img/ to R2 and deletes it, so only the rest of dist/ deploys.
+// Check the limit against what will actually ship, not against _img.
+const R2_VARS = ["R2_ACCOUNT_ID", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "PUBLIC_MEDIA_BASE"];
+const r2 = R2_VARS.every((k) => String(process.env[k] || "").trim());
+let deployed = total;
+if (r2) {
+  let imgFiles = 0;
+  for await (const _ of walk(IMG)) imgFiles++;
+  deployed = total - imgFiles;
+  console.log(`prune: R2 configured — dist/_img/ (${imgFiles} files) moves to R2; ${deployed} files will deploy`);
+}
+
+if (deployed > LIMIT) {
+  console.error(
+    "prune: FAIL — still over the file limit; the deploy would be rejected" +
+    (r2 ? "" : " (locally this is expected without the R2 settings: images ship via R2 on Cloudflare)")
+  );
   process.exit(1);
 }
