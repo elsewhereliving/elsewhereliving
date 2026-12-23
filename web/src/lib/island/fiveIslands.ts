@@ -87,6 +87,7 @@ function room(
   d: number,
   use: "living" | "dining" | "sleep" | "kitchen",
   skin: T.Material = granite,
+  ceiling = true,
 ) {
   box(g, boards, w, 0.13, d, 0, -0.12, -d / 2);
   box(g, teak, w, h, 0.14, 0, 0, -d + 0.07);
@@ -99,7 +100,7 @@ function room(
   }
   box(g, walnut, w, 0.14, 0.23, 0, h - 0.14, 0);
   box(g, glow, w - 0.86, 0.045, 0.09, 0, h - 0.17, -0.12);
-  box(g, white, w, 0.1, d, 0, h - 0.1, -d / 2);
+  if (ceiling) box(g, white, w, 0.1, d, 0, h - 0.1, -d / 2);
   if (use === "sleep") bed(g, 0, -d + 1.7);
   else if (use === "living") lounge(g, 0, -3.05);
   else if (use === "dining") dining(g, 0, -2.42, h);

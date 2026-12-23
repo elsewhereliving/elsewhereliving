@@ -1,4 +1,7 @@
-import { chawengPair, porNew, porOffice, porGarden, whiteHouse, cinemaHouse } from "./northHills";
+import { naiaSite } from "./naia";
+import { taiModern, taiEarthy, taiHill } from "./banTai";
+import { casaMira } from "./casaMira";
+import { chawengPair, porNew, porLease, porOffice, porGarden, whiteHouse, cinemaHouse } from "./northHills";
 import { azul } from "./azul";
 import { beryl } from "./beryl";
 import { ivory } from "./ivory";
@@ -60,7 +63,8 @@ import {
   planter,
 } from "./architecture";
 import { wraparound, california, floatingPool as cantilever } from "./hilltop";
-import { ridge, beach, garden, thatch, rooftop, fitness, spa } from "./estates";
+import { ridge } from "./estates";
+import { thatch, rooftop, fitness, spa } from "./rivaVillas";
 const V = T.Vector3;
 // Bang Por gallery: unequal gables, recessed balcony, glazed double-height
 // living room, timber retaining wall and a stepped infinity pool.
@@ -216,8 +220,14 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  taiModern,
+  taiEarthy,
+  taiHill,
+  casaMira,
+  miraSingle:casaMira,
   chawengPair,
   porNew,
+  porLease,
   porOffice,
   porGarden,
   whiteHouse,
@@ -256,8 +266,8 @@ const builders = {
   coral,
   cantilever,
   ridge,
-  beach,
-  garden,
+  beach: naiaSite,
+  garden: naiaSite,
   thatch,
   rooftop,
   fitness,

@@ -38,6 +38,24 @@ export const unitTypes: Record<string, { note: string; types: UnitType[] }> = {
       },
     ],
   },
+  // ETRO sales sheets for B202 and B301 (leasehold list prices); freehold is the leasehold price plus 10%.
+  "etro-residences-phuket-gardens-of-eden": {
+    note: "Two units on offer in Building B, each with one parking space. Prices in THB. Freehold is 10% above leasehold.",
+    types: [
+      {
+        name: "B202 · Residence",
+        size: "221 m² · level 2",
+        plan: "/assets/listings/etro-residences/plan-b202.jpg",
+        lines: ["3 bedrooms · beach-facing terrace", "Leasehold ฿183.43M", "Freehold ฿201.77M"],
+      },
+      {
+        name: "B301 · Penthouse",
+        size: "438 m² · level 3 + rooftop",
+        plan: "/assets/listings/etro-residences/plan-b301.jpg",
+        lines: ["3 bedrooms · private rooftop pool", "Leasehold ฿363.54M", "Freehold ฿399.89M"],
+      },
+    ],
+  },
   // Villa Peninsula brochure, pp. 9–13: typical plans, areas and list prices per villa type.
   "plai-laem-beachside-seaview-2-3bed-pool-villas": {
     note: "Brochure plans and list prices in THB. 30-year registered lease. Completion Q4 2027.",

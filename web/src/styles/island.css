@@ -449,7 +449,7 @@ input {
   min-height: 36px;
   font-size: 13px;
 }
-#tour button:first-child:not([data-view]) {
+#tour > button:first-child:not([data-view]) {
   background: #fff;
   color: var(--ink);
 }
@@ -700,6 +700,85 @@ input {
   }
 }
 
+#tour.collection {
+  overflow: visible;
+  white-space: nowrap;
+}
+#tour.collection select {
+  font: inherit;
+  font-size: 13px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--butter);
+  color: var(--ink);
+  cursor: pointer;
+}
+#tour.collection button {
+  min-width: 34px;
+  padding: 0 8px;
+}
+#tour.collection .tourMore {
+  display: none;
+}
+#collectionActions {
+  display: contents;
+}
+@media (min-width: 741px) and (max-width: 1030px) {
+  #tour.collection {
+    gap: 0;
+    max-width: none;
+  }
+  #tour.collection button {
+    min-width: 30px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 741px) and (max-width: 920px) {
+  #atlas.selected:has(#tour.collection) aside {
+    top: calc(var(--gap) + 112px);
+    max-height: calc(100% - 2 * var(--gap) - 184px);
+  }
+}
+@media (max-width: 740px) {
+  #tour.collection {
+    gap: 0;
+  }
+  #tour.collection button {
+    min-width: 26px;
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  #tour.collection .tourMore {
+    display: block;
+  }
+  #collectionActions {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--ink);
+    border-radius: 18px;
+    padding: 5px;
+    box-shadow: 0 5px 18px #0003;
+  }
+  #tour.collection .tourMore[aria-expanded="true"] + #collectionActions {
+    display: grid;
+  }
+  #tour.collection #collectionActions button {
+    padding: 0 18px;
+    text-align: left;
+    min-height: 40px;
+  }
+}
+@media (max-width: 365px) {
+  #tour.collection button {
+    min-width: 22px;
+    padding: 0 3px;
+  }
+}
+
 #plotPins {
   position: absolute;
   inset: 0;
@@ -732,6 +811,12 @@ input {
   color: var(--ink);
 }
 #plotPins.master button { width: 36px; }
+@media (max-width: 900px) {
+  #plotPins.master.dense button {
+    width: 26px;
+    font-size: 11px;
+  }
+}
 #units {
   padding: 0 22px 22px;
 }

@@ -1,17 +1,46 @@
+import { isNaia } from "./naia";
 import { masterplan } from "./masterplans";
 import { nomaPlots } from "./noma";
-import { project, naia } from "./projects";
+import { isRiva } from "./riva";
 import { designFor } from "./catalog";
 import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
 type XYZ = [number, number, number];
-export type View = { label: string; target: XYZ; offset: XYZ; mobileOffset?: XYZ };
+export type View = { label: string; target: XYZ; offset: XYZ; mobileOffset?: XYZ; maxPolarAngle?: number };
 function view(label: string, target: XYZ, offset: XYZ): View {
   return { label, target, offset };
 }
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "ban-tai-modern-3bed-seaview-pool-villa")
+    return [
+      view("Pool", [-1, 1.5, 2], [4, 3.8, 13]),
+      view("Living", [-1.85, 1.26, -1], [0, 2.26, 7.31]),
+      view("Balconies", [-2, 4.7, 1], [-4, 3, 10]),
+      view("Arrival", [2, 2, -4], [2, 6, -15]),
+    ];
+  if (id === "ban-tai-earthy-3bed-seaview-pool-villa")
+    return [
+      view("Courtyard", [0, 1, 0], [0, 3.5, 11]),
+      view("Sala", [0, 1, -5], [0, 2.8, 8]),
+      view("Aerial", [0, 0, 0], [0, 32, 3]),
+    ];
+  if (id === "koh-samui-hillside-seaview-infinity-pool-villa")
+    return [
+      view("Infinity pool", [0, 4, 4], [9, 5, 15]),
+      view("Living", [4.6, 5, -1], [1, 2.4, 7.7]),
+      view("Lower level", [2, 1.8, 5], [4, 4.8, 14]),
+      view("Arrival", [0, 6, -7], [-4, 9, -20]),
+    ];
+
+  if (id === "bang-por-3bed-seaview-infinity-pool-villa-leasehold")
+    return [
+      view("Pool", [-2.7, 5, 4], [-10, 5, 11]),
+      view("Sala", [-10.4, 5.2, 5.5], [7, 2.65, 4]),
+      view("Bedrooms", [7.3, 5.65, 4.9], [2, 4, 13]),
+      view("Aerial", [0, 4.3, 0], [0, 39, 2]),
+    ];
   if (id === "bang-por-hilltop-5bed-seaview-infinity-villa")
     return [
       view("Pool", [0, 11.4, 4], [5, 10, 17]),
@@ -22,19 +51,26 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
     return [
       view("Pool", [-3, 5.2, 3], [2, 6, 14]),
       view("Pergola", [-10, 5.3, 5], [7, 2.6, 4]),
-      view("Suites", [7, 5.7, 6], [2, 4, 13]),
-      view("Roof deck", [7, 7.7, -4.5], [5, 8, -10]),
+      view("Front suites", [7, 5.7, 6], [2, 4, 13]),
+      view("Rear bedroom", [9.2, 5.32, -6], [-1, 2.48, -8]),
+      view("Lower bedroom", [-10.7, 1.71, 7.6], [1.6, 2.4, 7.5]),
+      view("Side stairs", [-12.1, 2.22, 2.42], [-7.7, 6.85, -1.72]),
     ];
   if (id === "bang-por-3bed-office-gym-seaview-pool-villa")
     return [
       view("Sala", [-9, 5.2, 6], [7, 3, 6]),
       view("Living", [-3, 5.6, -2], [2, 4, 13]),
-      view("Gym", [10, 1.44, 5.8], [0, 1.64, 5.4]),
+      view("Office", [10.39, 5.39, 4.4], [0, 1.41, 4.5]),
+      view("Stairs", [13.46, 2.1, -2.92], [2, 8, 1]),
+      view("Gym", [5.33, 1.44, 5.8], [0, 1.64, 5.4]),
     ];
   if (id === "bang-por-4bed-seaview-infinity-pool-villa")
     return [
       view("Infinity pool", [0, 5, 5], [-12, 6, 10]),
       view("Dining deck", [-11, 5, 6], [6, 4, 10]),
+      view("Garage", [-11.6, 5.48, -5], [-4, 3.4, -10]),
+      view("Deck stairs", [-8.1, 3.9, 0.82], [-3, 9.6, 1.24]),
+      view("Sala stairs", [11.42, 3.32, 1.34], [4.4, 8, 1.9]),
       view("Aerial", [0, 4, 1], [0, 40, 3]),
     ];
   if (id === "white-house-bophut")
@@ -77,6 +113,64 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       const angle = yaw + turn;
       return view(n, [x, y + 0.15, z], [radius * Math.sin(angle), rise, radius * Math.cos(angle)]);
     });
+    const build = designFor(id)?.build;
+    if (isRiva(master)) {
+      const p = master.plots[plotIndex] ?? master.plots[0];
+      const front = build === "spa" || build === "rooftop" ? 6.5 : 8.2;
+      views.push({
+        ...view("Pool deck", [p.x, p.y - 0.06, p.z + front], [1.1, 1.94, -5.8]),
+        mobileOffset: [0.6, 1.38, -4.3],
+        maxPolarAngle: 1.53,
+      });
+      if (build === "fitness" || build === "spa") {
+        const spa = build === "spa";
+        views.push({
+          ...view(
+            spa ? "Wellness" : "Training",
+            [p.x + (spa ? 3.24 : -0.48), p.y - 2.36, p.z + (spa ? 3.28 : 5.1)],
+            [0.15, 0.45, spa ? 10 : 7.3],
+          ),
+          maxPolarAngle: 1.53,
+        });
+      }
+    }
+    if (isNaia(master)) {
+      const p = master.plots[plotIndex] ?? master.plots[0];
+      const n = Number(p.n),
+        beach = n < 5;
+      const side = beach ? (n <= 2 ? 1 : -1) : n % 2 ? -1 : 1;
+      const x = p.x,
+        z = p.z;
+      if (beach) {
+        // Stand beside the loungers on the mirrored decks, facing out to sea.
+        views.push({
+          ...view("Sea view", [x, 1.19, z + 13.65], [side * 1.6, 0.76, -5.55]),
+          mobileOffset: [side * 1.25, 0.32, -4.3],
+          maxPolarAngle: 1.53,
+        });
+      }
+      views.push(view("Boardwalk", [1.25, 0.94, 32], [-0.26, 2, -6]));
+    }
+    const selected = master.plots[plotIndex] ?? master.plots[0];
+    if (build === "miraSingle") {
+      const { x, z } = selected;
+      views.push(
+        view("Pool", [x + 2, 1, z - 2], [3, 2.8, 9]),
+        view("Daybed", [x + 4, 1.4, z - 10], [0, 2.2, 7.4]),
+        view("Lounge", [x - 0.6, 1, z - 1], [8.8, 2.67, -1]),
+      );
+    } else if (build === "casaMira") {
+      // Both rows face the same north coast, but their roof decks are mirrored.
+      const { x, z, yaw } = selected,
+        s = Math.sin(yaw);
+      const eyeX = x - s * 1.55,
+        eyeZ = z - (s > 0 ? 1.67 : 4.88) * s,
+        across = s > 0 ? 4 : 7.4;
+      views.push(view("Aerial", [x, 3.2, z], [s * 14, 41, -5]), {
+        ...view("Roof Top", [eyeX - across, 8.45, eyeZ + 6], [across, 0.72, -6]),
+        maxPolarAngle: 1.53,
+      });
+    }
     if (designFor(id)?.build === "chawengPair") {
       const plot = master.plots.find((p) => p.id === id)!;
       const completed = plot.n === "2BR";
@@ -112,15 +206,6 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       view("Waterfalls", [-16, 3.4, 6], [-17, 5, 21]),
       view("Terrace", [0, 6, -2], [5, 1.75, 12]),
     ];
-  const shared = project(designFor(id)?.build);
-  if (shared) {
-    const { x, y, z, layout } = shared;
-    return [
-      view("Masterplan", [-x, -y, -z], layout === naia ? [38, 181, 0] : [0, 278, -31]),
-      ...(layout === naia ? [view("Boardwalk", [-x, 0.65, 45 - z], [0, 1.75, -5.5])] : []),
-      view("Pool", [0, layout === naia ? 1 : 5, 2], [4, 7, 19]),
-    ];
-  }
   if (id === "thong-krut-four-villa-beachfront-estate" || id === "taling-ngam-tong-krut-beachfront-villa")
     return [view("Beachfront", [id.startsWith("thong-") ? -20 : 45, 1, 0], [4, 104, 151])];
   if (id === "taling-ngam-ridge-saddle-development-land")
@@ -240,6 +325,13 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
         view("Penthouse", [0, 23, -18], [-7, 6, 12]),
       ];
     case "eden":
+      if (b.units === "etro")
+        return [
+          view("B202 · Level 2", [-68, 5.7, 23.4], [-32, 1.5, 22]),
+          view("B301 · Penthouse", [-70, 11, 23.4], [-26, 14, 16]),
+          view("Sky bar", [-78, 7, 0], [-30, 10, 3]),
+          view("Garden", [20, 4, 0], [-34, 11, 2]),
+        ];
       return [
         view("Sky bar", [-78, 7, 0], [-30, 10, 3]),
         view("Garden", [20, 4, 0], [-34, 11, 2]),

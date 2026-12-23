@@ -308,7 +308,7 @@ export function development(g: T.Group, b: Building) {
   if (b.style === "angsana") return angsana(g);
   terrace(g, 0, 0, w, d, stone);
   box(g, b.floors > 14 ? paving : grass, w - 0.5, 0.06, d - 0.5, 0, 0, 0);
-  if (b.style === "eden") return eden(g);
+  if (b.style === "eden") return eden(g, b.units === "etro");
   if (b.style === "peylaa") return peylaa(g);
   if (b.style === "terraced") return layan(g);
   if (b.style === "vela") return vela(g);
