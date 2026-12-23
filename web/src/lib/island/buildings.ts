@@ -243,7 +243,7 @@ export const buildings: Record<string, Building> = {
     depth: 18,
     heading: -1.6,
   },
-  "layan-verde-4bed-seaview-penthouse-a4-101": {
+  "layan-verde-5bed-seaview-penthouse-a5-104": {
     style: "forest",
     floors: 7,
     count: 15,
