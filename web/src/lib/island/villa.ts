@@ -1,3 +1,4 @@
+import { naiaSite } from "./naia";
 import { taiModern, taiEarthy, taiHill } from "./banTai";
 import { casaMira } from "./casaMira";
 import { chawengPair, porNew, porLease, porOffice, porGarden, whiteHouse, cinemaHouse } from "./northHills";
@@ -62,7 +63,8 @@ import {
   planter,
 } from "./architecture";
 import { wraparound, california, floatingPool as cantilever } from "./hilltop";
-import { ridge, beach, garden, thatch, rooftop, fitness, spa } from "./estates";
+import { ridge } from "./estates";
+import { thatch, rooftop, fitness, spa } from "./rivaVillas";
 const V = T.Vector3;
 // Bang Por gallery: unequal gables, recessed balcony, glazed double-height
 // living room, timber retaining wall and a stepped infinity pool.
@@ -222,6 +224,7 @@ const builders = {
   taiEarthy,
   taiHill,
   casaMira,
+  miraSingle:casaMira,
   chawengPair,
   porNew,
   porLease,
@@ -263,8 +266,8 @@ const builders = {
   coral,
   cantilever,
   ridge,
-  beach,
-  garden,
+  beach: naiaSite,
+  garden: naiaSite,
   thatch,
   rooftop,
   fitness,

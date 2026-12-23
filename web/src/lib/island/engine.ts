@@ -1,4 +1,6 @@
-import { masterplan, type Masterplan } from "./masterplans";
+import { beachPlan, isNaia } from "./naia";
+import { isRiva } from "./riva";
+import { collection, masterplan, type Masterplan } from "./masterplans";
 import { project, naia } from "./projects";
 import { nomaPlots } from "./noma";
 import { tour } from "./tours";
@@ -98,7 +100,9 @@ export async function engine(
   );
   // Keep both listing pins geolocated while framing the same shared model.
   function siteOrigin(p: Place) {
-    const centre = masterplan(designFor(p.id)?.build)?.centre;
+    const plan = masterplan(designFor(p.id)?.build);
+    if (plan && anchors.has(p)) return anchors.get(p)!;
+    const centre = plan?.centre;
     if (!centre) return positions.get(p)!;
     const { x, z } = field.toWorld(...centre);
     return new vec(x, field.h(x, z), z);
@@ -106,7 +110,8 @@ export async function engine(
   const camera = new T.PerspectiveCamera(42, 1, 10, 250000);
   const orbit = new OrbitControls(camera, canvas);
   orbit.screenSpacePanning = false;
-  orbit.maxPolarAngle = 1.28;
+  const defaultPolarLimit = 1.28;
+  orbit.maxPolarAngle = defaultPolarLimit;
   orbit.cursor.set(0, 0, 0);
   orbit.maxTargetRadius = Math.hypot(field.halfX, field.halfZ);
   orbit.zoomToCursor = true;
@@ -184,6 +189,7 @@ export async function engine(
     orbit.screenSpacePanning = false;
     orbit.cursor.set(0, 0, 0);
     orbit.maxTargetRadius = Math.hypot(field.halfX, field.halfZ);
+    orbit.maxPolarAngle = defaultPolarLimit;
     orbit.minDistance = 1350;
     orbit.maxDistance = overview() * 1.45;
     pins.hidden = false;
@@ -242,6 +248,7 @@ export async function engine(
   let requestedView = -1;
   function createPlotPins(master?: Masterplan) {
     plotPins.classList.toggle("master", !!master);
+    plotPins.classList.toggle("dense", isRiva(master));
     const plots = master ? master.plots : nomaPlots;
     plotPins.replaceChildren(
       ...plots.map((plot, i) => {
@@ -275,6 +282,11 @@ export async function engine(
         return;
       }
     }
+    if (master && collection(master)) {
+      if (index >= 0 && index < master.plots.length) plotIndex = index;
+      const picker = tools.querySelector("select");
+      if (picker) picker.value = index === -1 ? "" : String(plotIndex);
+    }
     viewIndex = index;
     tools.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => {
       button.setAttribute("aria-pressed", String(Number(button.dataset.view) === index));
@@ -301,7 +313,7 @@ export async function engine(
       button.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
       let x = ((1 + point.x) * innerWidth) / 2;
       const y = ((1 - point.y) * innerHeight) / 2;
-      if (master) {
+      if (master && !isRiva(master)) {
         for (const q of screen)
           if (Math.abs(y - q.y) < 35 && Math.abs(x - q.x) < 41) x = q.x + (x < q.x ? -42 : 42);
         screen.push({ x, y });
@@ -316,6 +328,20 @@ export async function engine(
     orbit.touches.ONE = active ? T.TOUCH.PAN : T.TOUCH.ROTATE;
   }
   move.onclick = () => pan(move.getAttribute("aria-pressed") !== "true");
+  function dismissTourMenu(event: Event) {
+    if (!tools.contains(event.target as Node))
+      tools.querySelector(".tourMore")?.setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("pointerdown", dismissTourMenu);
+  document.addEventListener("focusin", dismissTourMenu);
+  tools.addEventListener("keydown", (event) => {
+    const more = tools.querySelector<HTMLButtonElement>('.tourMore[aria-expanded="true"]');
+    if (event.key === "Escape" && more) {
+      event.stopPropagation();
+      more.setAttribute("aria-expanded", "false");
+      more.focus();
+    }
+  });
   function configureTour(p: Place) {
     const views = tour(p.id, p.offPlan, plotIndex);
 
@@ -338,25 +364,55 @@ export async function engine(
       });
       createPlotPins(masterplan(build));
     }
-    const shared = project(designFor(p.id)?.build);
-    if (shared) {
-      buttons[0].textContent = shared.name;
-      let insert = 2;
-      for (const other of places) {
-        const sibling = project(designFor(other.id)?.build);
-        if (!sibling || other === p || sibling.layout !== shared.layout) continue;
-        const button = document.createElement("button");
-        button.textContent = sibling.name;
-        button.onclick = () => choose([other]);
-        buttons.splice(insert++, 0, button);
+    const plan = masterplan(build);
+    const group = collection(plan);
+    tools.classList.toggle("collection", !!group);
+    if (plan && group) {
+      const extra = plan === beachPlan || isRiva(plan) || build === "miraSingle" ? 1 : 0;
+      const primary: HTMLElement[] = buttons.splice(0, plan.plots.length + 1 + extra);
+      if (build === "casaMira") primary.push(buttons.splice(1, 1)[0]);
+      if (plan.plots.length > 6) {
+        const picker = document.createElement("select");
+        picker.setAttribute("aria-label", "Choose a villa number");
+        picker.add(new Option("Villa", ""));
+        picker.options[0].disabled = true;
+        plan.plots.forEach(({ n }, i) => picker.add(new Option("Villa " + n, String(i))));
+        picker.value = viewIndex === -1 ? "" : String(plotIndex);
+        picker.onchange = () => showView(p, Number(picker.value));
+        primary.splice(1, plan.plots.length, picker);
       }
-    }
-    tools.replaceChildren(...buttons, move);
+      const more = document.createElement("button"),
+        actions = document.createElement("div");
+      more.className = "tourMore";
+      more.textContent = "•••";
+      more.setAttribute("aria-label", "More villa controls");
+      more.setAttribute("aria-controls", "collectionActions");
+      more.setAttribute("aria-expanded", "false");
+      actions.id = "collectionActions";
+      const close = () => more.setAttribute("aria-expanded", "false");
+      more.onclick = () =>
+        more.setAttribute("aria-expanded", String(more.getAttribute("aria-expanded") !== "true"));
+      actions.onclick = close;
+      for (const [other, label] of group) {
+        if (!isNaia(plan) || other === plan) continue;
+        const sibling = places.find((q) => q.id === other.plots[0].id);
+        if (!sibling) continue;
+        const change = document.createElement("button");
+        change.textContent = label;
+        change.setAttribute("aria-label", "Switch to " + label + " villas");
+        change.onclick = () => choose([sibling]);
+        actions.append(change);
+      }
+      actions.append(...buttons, move);
+      tools.replaceChildren(...primary, more, actions);
+    } else tools.replaceChildren(...buttons, move);
   }
   function closePose(p: Place) {
     const design = designFor(p.id);
+    const plan = masterplan(design?.build);
     const views = tour(p.id, p.offPlan, plotIndex);
     const view = views[viewIndex];
+    orbit.maxPolarAngle = view?.maxPolarAngle ?? defaultPolarLimit;
     if (design && p.coastal && viewIndex === views.length) {
       // Look outward past the home, keeping the mapped shore and ridgeline in frame.
       const at = siteOrigin(p);
@@ -399,46 +455,56 @@ export async function engine(
         finish: localVector(
           ...(mobile() && view.mobileOffset ? view.mobileOffset : view.offset),
         ).multiplyScalar(
-          mobile() &&
-            (anchors.has(p) ||
-              [
-                "porNew",
-                "taiModern",
-                "taiEarthy",
-                "taiHill",
-                "porLease",
-                "porOffice",
-                "porGarden",
-                "whiteHouse",
-                "cinemaHouse",
-                "ridge",
-                "beryl",
-                "sunrise",
-                "azul",
-                "wraparound",
-                "california",
-                "cantilever",
-                "cactusVilla",
-              ].includes(design.build) ||
-              design.build === "noma" ||
-              masterplan(design.build) ||
-              design.build === "kelingking" ||
-              design.build === "fahsai" ||
-              tongKrut.includes(p.id))
-            ? 1 / Math.min(1, camera.aspect)
-            : mobile() && design.build !== "development"
-              ? 1.45
-              : 1,
+          view.maxPolarAngle !== undefined && design.build === "casaMira"
+            ? 1
+            : mobile() && view.maxPolarAngle !== undefined && collection(plan)
+              ? Math.min(1.29, 1 / camera.aspect)
+              : mobile() &&
+                  (anchors.has(p) ||
+                    [
+                      "porNew",
+                      "taiModern",
+                      "taiEarthy",
+                      "taiHill",
+                      "porLease",
+                      "porOffice",
+                      "porGarden",
+                      "whiteHouse",
+                      "cinemaHouse",
+                      "ridge",
+                      "beryl",
+                      "sunrise",
+                      "azul",
+                      "wraparound",
+                      "california",
+                      "cantilever",
+                      "cactusVilla",
+                    ].includes(design.build) ||
+                    design.build === "noma" ||
+                    masterplan(design.build) ||
+                    design.build === "kelingking" ||
+                    design.build === "fahsai" ||
+                    tongKrut.includes(p.id))
+                ? 1 / Math.min(1, camera.aspect)
+                : mobile() && design.build !== "development"
+                  ? 1.45
+                  : 1,
         ),
       };
     }
     const a = design ? design.heading + design.angle : 0;
     const dist =
-      masterplan(design?.build) && mobile()
-        ? Math.max(design!.span * 1.89, (design!.span * 1.08) / camera.aspect)
-        : design
-          ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
-          : 420;
+      mobile() && (design?.build === "casaMira" || design?.build === "miraSingle")
+        ? Math.max(innerHeight / 2.88, 116 / camera.aspect)
+        : isRiva(plan)
+          ? Math.max(232, (298 * innerHeight) / (mobile() ? innerWidth : innerWidth - 420))
+          : isNaia(plan)
+            ? Math.max(151, (166 * innerHeight) / (mobile() ? innerWidth : innerWidth - 420))
+            : masterplan(design?.build) && mobile()
+              ? Math.max(design!.span * 1.89, (design!.span * 1.08) / camera.aspect)
+              : design
+                ? (design.span * (mobile() ? 1.43 : 1.63)) / Math.min(0.94, mobile() ? camera.aspect : 1)
+                : 420;
     const end = siteOrigin(p).clone();
     const offset = masterplan(design?.build)?.overviewOffset;
     if (design && offset) {
@@ -452,7 +518,15 @@ export async function engine(
   }
   function select(p: Place) {
     viewIndex = requestedView;
-    plotIndex = 1;
+    const build = designFor(p.id)?.build,
+      plan = masterplan(build);
+    const initial = project(build)?.plot;
+    plotIndex = plan
+      ? Math.max(
+          0,
+          plan.plots.findIndex((plot) => plot.n === String(initial)),
+        )
+      : 1;
     tools.hidden = true;
     if (current === p) configureTour(p);
     restoreMap();
@@ -466,11 +540,13 @@ export async function engine(
   }
 
   function activate(p: Place) {
+    const group = collection(masterplan(designFor(p.id)?.build));
     // Keep one terrain mesh and one set of homes when changing collection.
     if (
       local &&
       current &&
-      ((masterplan(designFor(p.id)?.build) && designFor(p.id)?.build === designFor(current.id)?.build) ||
+      ((group && group === collection(masterplan(designFor(current.id)?.build))) ||
+        (masterplan(designFor(p.id)?.build) && designFor(p.id)?.build === designFor(current.id)?.build) ||
         anchors.get(p)?.equals(anchors.get(current) ?? positions.get(current)!))
     ) {
       current = p;
@@ -692,12 +768,16 @@ export async function engine(
         innerWidth,
         innerHeight,
       );
+      const coastView =
+        designFor(current.id)?.build === "casaMira" && orbit.maxPolarAngle > defaultPolarLimit;
       fog.density =
         haze +
         close *
-          (current.coastal
-            ? 0.00022
-            : (mobile() ? 0.0039 : 0.0053) * Math.min(1, 38 / (designFor(current.id)?.span ?? 38)));
+          (coastView
+            ? 0.00006
+            : current.coastal
+              ? 0.00022
+              : (mobile() ? 0.0039 : 0.0053) * Math.min(1, 38 / (designFor(current.id)?.span ?? 38)));
       locationPin.hidden = !!current.model || !!flight;
       if (!locationPin.hidden) {
         locationPin.dataset.kind = current.kind;
@@ -706,7 +786,8 @@ export async function engine(
       }
       sun.intensity = 2.6 - close * 0.92;
       // Large developments use light fog, so keep the ridgeline behind them.
-      land.visible = current.coastal || current.type === "Condominium" || !current.model || distance > 145;
+      land.visible =
+        coastView || current.coastal || current.type === "Condominium" || !current.model || distance > 145;
       local.show(distance < 1600);
       if (current.model && distance < 1600 && !renderer.shadowMap.enabled) {
         renderer.shadowMap.enabled = renderer.shadowMap.needsUpdate = true;

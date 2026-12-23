@@ -204,14 +204,15 @@ export function casaMira(root: T.Group) {
       box(g, white, 0.18, 1.77, 9.85, -11.43, -0.12, -2.28);
       for (let j = 0; j < 22; j++) box(g, teak, 0.09, 1.43, 0.09, -11.41, 0, 2.73 + j * 0.19);
     } else roofVilla(g, p.type === "B");
-    palms(g, [
-      [c ? -10.95 : 8.12, -half + 1.3, 5],
-      [c ? 3.8 : 8.1, half - 0.57, 4],
-    ]);
+    if (!c)
+      palms(g, [
+        [8.12, -half + 1.3, 5],
+        [8.1, half - 0.57, 4],
+      ]);
   }
   for (let i = 0; i < 9; i++)
     palms(root, [
       [-26 + i * 6, 12, 4 + (i % 3)],
-      [4 + 3 * i, 28 + (i % 3) * 3, 5],
+      [16 + 1.6 * i, 19 + (i % 3) * 8, 5],
     ]);
 }

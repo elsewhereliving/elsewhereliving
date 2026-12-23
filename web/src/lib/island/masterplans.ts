@@ -1,3 +1,5 @@
+import { rivaPlans } from "./riva";
+import { beachPlan, gardenPlan } from "./naia";
 import { miraHeight, miraPlots } from "./casaMira";
 import { chawengHeight, chawengPlots } from "./northHills";
 import { ivoryPlots, ivoryHeight } from "./ivory";
@@ -31,15 +33,25 @@ export type Masterplan = {
   // Terrace level in metres when the pin sits up a slope from the real pad.
   base?: number;
 };
+const miraSite: Pick<Masterplan, "height" | "centre" | "footprint"> = {
+  height: miraHeight,
+  centre: [9.560931, 100.019387],
+  footprint: [71, 90],
+};
 export const masterplans: Record<string, Masterplan> = {
+  ...rivaPlans,
+  beach: beachPlan,
+  garden: gardenPlan,
   casaMira: {
-    plots: miraPlots,
-    height: miraHeight,
-    centre: [9.560931, 100.019387],
-    footprint: [71, 90],
-    note: "Casa Mira · Illustrative plot numbering. Plots 1–6 offer either Type A (3 beds) or B (4 beds). The plan shows A on 1–3 and B on 4–6 as examples. Plots 7–8 are Type C (2 beds).",
+    ...miraSite,
+    plots: miraPlots.filter((p) => p.type !== "C"),
+    note: "Casa Mira · Plots 1–6 offer either rooftop design. The plan illustrates Type A on 1–3 and Type B on 4–6. Numbers and views are approximate.",
   },
-
+  miraSingle: {
+    ...miraSite,
+    plots: miraPlots.filter((p) => p.type === "C"),
+    note: "Casa Mira · Select 7 or 8 to explore the single-storey Type C villas. Plot numbers are illustrative.",
+  },
   chawengPair: {
     plots: chawengPlots,
     height: chawengHeight,
@@ -99,4 +111,24 @@ export const masterplans: Record<string, Masterplan> = {
 };
 export function masterplan(build?: string) {
   return build && Object.hasOwn(masterplans, build) ? masterplans[build] : undefined;
+}
+
+const collections = [
+  new Map([
+    [beachPlan, "Beachfront"],
+    [gardenPlan, "Garden"],
+  ]),
+  new Map([
+    [masterplans.casaMira, "Rooftop"],
+    [masterplans.miraSingle, "Single-storey"],
+  ]),
+  new Map([
+    [rivaPlans.thatch, "Thatched"],
+    [rivaPlans.rooftop, "Roof Deck"],
+    [rivaPlans.fitness, "Gym"],
+    [rivaPlans.spa, "Spa"],
+  ]),
+];
+export function collection(plan?: Masterplan) {
+  return plan && collections.find((group) => group.has(plan));
 }

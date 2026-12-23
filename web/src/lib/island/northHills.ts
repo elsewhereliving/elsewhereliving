@@ -1,6 +1,7 @@
 import * as T from "three";
 import {
   box,
+  rail,
   mesh,
   sphere,
   finish,
@@ -41,7 +42,7 @@ function carport(g: T.Group, x: number, y: number, z: number) {
   }
   box(bay, graphite, 6.63, 0.2, 6.25, 0, 2.84, 0);
 }
-function exercise(g: T.Group) {
+export function exercise(g: T.Group) {
   box(g, graphite, 2.12, 0.21, 1, -1, 0, 0);
   for (const z of [-0.43, 0.43]) box(g, coal, 0.07, 1.17, 0.06, -1.8, 0.18, z);
   box(g, graphite, 0.41, 0.12, 1, -1.8, 1.29, 0);
@@ -260,12 +261,185 @@ function officeTerraces(g: T.Group) {
     Array.from({ length: 12 }, (_, i) => [-12 + i * 1.17, 10.82, 2.35 + 0.45 * Math.cos(i)]),
   );
 }
+function flight(parent: T.Group, count: number, glassX: number) {
+  const rise = 3.67 / 21,
+    run = 0.28,
+    width = 1.24;
+  for (let i = 0; i < count; i++) {
+    const z = (i + 0.5) * run,
+      y = -(i + 1) * rise;
+    box(parent, boards, width, 0.05, run + 0.01, 0, y - 0.05, z);
+    box(parent, boards, width, rise, 0.035, 0, y, i * run + 0.0175);
+    box(parent, white, width, 0.32, run, 0, y - 0.37, z);
+    if (i % 2 === 0) box(parent, glow, 0.055, 0.04, 0.012, 0, y + 0.09, i * run - 0.006);
+  }
+  const glass = new T.Shape();
+  const d = count * run,
+    h = count * rise;
+  glass.moveTo(0, -0.16);
+  glass.lineTo(d, -h - 0.16);
+  glass.lineTo(d, 1 - h);
+  glass.lineTo(0, 1);
+  glass.closePath();
+  const panel = mesh(
+    parent,
+    new T.ExtrudeGeometry(glass, { depth: 0.025, bevelEnabled: false }),
+    rail,
+    glassX,
+    0,
+    0,
+  );
+  panel.rotation.y = -Math.PI / 2;
+}
+// The two resale floor plans show independent entries to the lower wings.
+function gardenAccess(g: T.Group) {
+  // Leave the stairwells open between the main rooms and the raised decks.
+  for (const [x, z, w, d] of [
+    [0, -3.94, 26, 8.12],
+    [2.34, 0.74, 14.6, 1.24],
+    [-12.56, 0.74, 0.88, 1.24],
+    [-1.82, 1.98, 22.36, 1.24],
+    [0, 5.3, 26, 5.4],
+  ])
+    box(g, paving, w, 0.42, d, x, -0.42, z);
+  box(g, stone, 24, 4.13, 8.12, 0, -4.54, -3.94);
+  box(g, white, 25.9, 0.13, 5.32, 0, -0.54, 5.34);
+
+  // Straight timber flight alongside the kitchen. The landing feeds both suites.
+  flight(local(g, -5, 0, 0.74, -Math.PI / 2), 21, 0.61);
+  box(g, boards, 8, 0.2, 2.48, -9, -3.87, 1.36);
+  guard(local(g, -12.96, -3.67, 1.36, Math.PI / 2), 2.48, 0);
+  guard(local(g, -8.54, 0, 0.12), 7.08, 0);
+  guard(local(g, -8.54, 0, 1.36), 7.08, 0);
+  // Two flights beside the principal suite, returning under the sala.
+  flight(local(g, 9.64, 0, 0.74, Math.PI / 2), 10, -0.61);
+  const mid = (-3.67 * 10) / 21;
+  box(g, boards, 1.24, 0.24, 2.48, 13.06, mid - 0.24, 1.36);
+  guard(local(g, 13.64, mid, 1.36, Math.PI / 2), 2.48, 0);
+  for (const z of [0.14, 2.56]) guard(local(g, 13.06, mid, z), 1.22, 0);
+  flight(local(g, 12.44, mid, 1.98, -Math.PI / 2), 11, -0.61);
+  box(g, boards, 3.96, 0.2, 1.98, 7.38, -3.87, 1.11);
+  guard(local(g, 11.04, 0, 0.12), 2.8, 0);
+  guard(local(g, 11.18, 0, 2.6), 3.64, 0);
+  box(g, white, 1.24, 2.54, 2.48, 13.06, -4.52, 1.36);
+  box(g, boards, 1.12, 0.2, 0.5, 8.84, -3.87, 2.35);
+  // The roof plan extends a separate canopy over the car and bike bay.
+  const bay = local(g, -11.69, 0, -4.95);
+  box(bay, stone, 5.34, 4.46, 7.9, 0, -4.5, 0);
+  box(bay, paving, 5.34, 0.09, 7.9, 0, -0.08, 0);
+  for (const x of [-2.48, 2.48]) for (const z of [-3.7, 3.7]) box(bay, white, 0.22, 3.04, 0.22, x, 0, z);
+  box(bay, boards, 5.75, 0.16, 8.42, 0, 3.04, 0);
+  box(bay, graphite, 5.87, 0.16, 8.52, 0, 3.2, 0);
+  for (const x of [-1.65, 1.65]) for (const z of [-2.6, 2.6]) box(bay, glow, 0.16, 0.03, 0.16, x, 3.02, z);
+  for (const x of [-2.12, -0.36, 2.1]) box(bay, white, 0.05, 0.012, 5.25, x, 0.012, -0.66);
+  for (const z of [-3.38, -1.54, 0.3]) box(bay, white, 1.76, 0.012, 0.05, -1.24, 0.012, z);
+  box(bay, stone, 5.34, 4.46, 5.1, 0, -4.5, -6.5);
+  box(bay, paving, 5.34, 0.09, 5.1, 0, -0.08, -6.5);
+}
+
+function officeAccess(g: T.Group) {
+  // The lobby exits the outer side of the bedroom wing. Seven risers
+  // in each direction wrap the stair around a central opening.
+  box(g, paving, 25, 0.42, 16, -0.5, -0.42, 0);
+  box(g, paving, 1, 0.42, 2, 12.5, -0.42, 7);
+  box(g, stone, 15, 4.13, 10, -4.5, -4.54, -3);
+  const h = 3.67 / 3;
+  flight(local(g, 12, 0, -1.32, Math.PI / 2), 7, 0.61);
+  box(g, boards, 1.24, 0.22, 1.24, 14.58, -h - 0.22, -1.32);
+  flight(local(g, 14.58, -h, -1.94, Math.PI), 7, 0.61);
+  box(g, boards, 1.24, 0.22, 1.24, 14.58, -2 * h - 0.22, -4.52);
+  flight(local(g, 13.96, -2 * h, -4.52, -Math.PI / 2), 7, 0.61);
+  for (const [z, y] of [
+    [-1.32, -h],
+    [-4.52, -2 * h],
+  ]) {
+    guard(local(g, 15.16, y, z, Math.PI / 2), 1.24, 0);
+    guard(local(g, 14.58, y, z + (z > -2 ? 0.6 : -0.6)), 1.24, 0);
+    box(g, white, 0.2, 4.51 + y, 0.2, 15.06, -4.51, z);
+  }
+  box(g, white, 0.17, 4.61, 4.44, 15.23, -4.52, -2.92);
+  box(g, white, 3.3, 4.54, 0.18, 13.64, -4.54, -5.21);
+  box(g, white, 3.3, 4.54, 0.16, 13.64, -4.54, -0.62);
+  box(g, boards, 3.2, 0.22, 4.5, 13.9, -3.89, -2.92);
+  box(g, boards, 9.3, 0.22, 7.4, 7.65, -3.89, -1.6);
+  box(g, white, 9.3, 3.25, 0.16, 7.65, -3.67, -5.3);
+  box(g, white, 0.16, 3.25, 5.98, 12.23, -3.67, -0.89);
+  box(g, boards, 2.18, 0.74, 0.42, 10, -3.67, -5);
+  for (const x of [9.25, 10, 10.75]) box(g, walnut, 0.48, 0.66, 0.05, x, -2.36, -5.17);
+}
+
+// A rear entrance from the stair lobby leaves the sea-facing sliders clear.
+function walkInSuite(g: T.Group, x: number, w: number, depth = 6) {
+  const suite = local(g, x, -3.67, 8.1);
+  box(suite, boards, w, 0.15, depth, 0, -0.15, -depth / 2);
+  for (const s of [-1, 1]) {
+    box(suite, white, 0.16, 3.13, depth, s * (w / 2 - 0.08), 0, -depth / 2);
+    box(suite, pane, w * 0.32, 3.12, 0.05, s * w * 0.31, 0, 0);
+    box(suite, white, 0.055, 3.12, 0.08, s * w * 0.15, 0, 0);
+    box(suite, linen, 0.27, 3.1, 0.18, s * (w / 2 - 0.3), 0, -0.2);
+  }
+  box(suite, teak, w - 1.2, 3.13, 0.14, 0.6, 0, 0.07 - depth);
+  box(suite, white, 1.2, 0.9, 0.14, (-w + 1.2) / 2, 2.23, 0.07 - depth);
+  bed(suite, 0.27, -3.97);
+}
+// The listing shows the first timber flight running across the facade behind
+// the grill. The return and the lower doorway are estimated from the landing.
+function bedroomSteps(g: T.Group) {
+  const rise = 3.67 / 21,
+    width = 1.24;
+  // Cut the terrace back between the living room and the poolside pergola.
+  box(g, paving, 22.2, 0.42, 16, 1.9, -0.42, 0);
+  box(g, paving, 3.8, 0.42, 8.2, -11.1, -0.42, -3.9);
+  box(g, paving, 3.8, 0.42, 6.56, -11.1, -0.42, 4.72);
+  box(g, white, 4.4, 2.25, 0.16, -11.4, -2.25, 0.12);
+  flight(local(g, -9.2, 0, 0.82, -Math.PI / 2), 11, 0.61);
+  box(g, boards, width, 0.22, width, -12.9, -11 * rise - 0.22, 0.82);
+  guard(local(g, -13.49, -11 * rise, 0.82, Math.PI / 2), width, 0);
+  guard(local(g, -12.9, -11 * rise, 0.23), width, 0);
+  flight(local(g, -12.9, -11 * rise, 1.44), 10, -0.61);
+  box(g, boards, 1.55, 0.24, 1.4, -12.745, -3.91, 4.94);
+  box(g, white, 1.55, 1.18, 1.4, -12.745, -5.09, 4.94);
+  box(g, white, 1.24, 2.94, 1.24, -12.9, -5.08, 0.82);
+  box(g, white, 0.34, 3.13, 2.8, -12.13, -3.67, 2.84);
+  guard(local(g, -13.49, -3.67, 4.94, Math.PI / 2), 1.4, 0);
+  guard(local(g, -12.745, -3.67, 5.61), 1.55, 0);
+  // Poolside grille and glass screen above the stairwell.
+  box(g, coal, 1.45, 0.87, 0.65, -10.15, 0, 1.96);
+  box(g, stone, 1.58, 0.13, 0.72, -10.15, 0.87, 1.96);
+  box(g, graphite, 1.26, 0.32, 0.55, -10.15, 1, 1.96);
+  box(g, rail, 1.9, 1, 0.035, -10.15, 0, 1.46);
+}
+function lowerSuite(g: T.Group) {
+  const suite = local(g, -10.27, -3.67, 8.08);
+  box(suite, boards, 3.6, 0.16, 5.84, 0, -0.16, -2.92);
+  box(suite, teak, 3.6, 3.13, 0.16, 0, 0, -5.76);
+  box(suite, white, 0.18, 3.13, 5.84, 1.71, 0, -2.92);
+  // Leave an actual opening onto the lower landing.
+  box(suite, white, 0.18, 3.13, 2.27, -1.71, 0, -4.705);
+  box(suite, white, 0.18, 3.13, 2.55, -1.71, 0, -1.275);
+  box(suite, white, 0.18, 0.88, 1.02, -1.71, 2.25, -3.06);
+  bed(suite, 0.07, -4.32);
+  for (const side of [-1, 1]) {
+    box(suite, pane, 1.14, 3.1, 0.04, side * 1.14, 0, 0);
+    box(suite, white, 0.07, 3.1, 0.09, side * 0.57, 0, 0);
+    box(suite, linen, 0.24, 3.1, 0.12, side * 1.54, 0, -0.13);
+  }
+  box(suite, boards, 3.6, 0.23, 1.26, 0, -0.23, 0.63);
+  guard(suite, 3.6, 1.22);
+  guard(local(suite, -1.78, 0, 0.61, Math.PI / 2), 1.22, 0);
+}
 function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
   const wide = kind === "garden",
     office = kind === "office";
   const g = local(root, 0, 4.1, 0);
-  box(g, paving, 26, 0.42, 16, 0, -0.42, 0);
-  box(g, stone, 24, 4.13, 10, 0, -4.54, -3);
+  if (kind === "new") bedroomSteps(g);
+  else if (office) officeAccess(g);
+  else gardenAccess(g);
+  if (kind === "new") {
+    box(g, stone, 24, 4.13, 8.04, 0, -4.54, -3.98);
+    box(g, stone, 21.2, 4.13, 1.96, 1.4, -4.54, 1.02);
+    box(g, white, 2.8, 3.2, 0.16, -10.6, -3.62, 1.52);
+  }
   // Screen only the service bays below each terrace.
   if (wide) {
     screen(g, 0, -4.4, 7.8, 10, 3.97);
@@ -277,8 +451,9 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
     screen(g, 7.43, -3.12, 7.8, 11, 2.69);
     box(g, walnut, 11, 0.19, 0.22, 7.43, -4.14, 7.8);
   }
-  for (const x of [-12.64, -6, 0, office ? 7.55 : 6, 12.64]) box(g, walnut, 0.23, 3.97, 5.8, x, -4.4, 4.89);
-  box(g, white, 25.9, 0.13, 6, 0, -0.54, 5);
+  for (const x of [-12.64, -6, 0, office ? 7.55 : 6, 12.64])
+    if (!wide && (kind !== "new" || x !== -12.64)) box(g, walnut, 0.23, 3.97, 5.8, x, -4.4, 4.89);
+  if (!wide) box(g, white, 25.9, 0.13, 6, 0, -0.54, 5);
   greatRoom(g, -4, office);
   const z = wide ? 0 : 6.6;
   const wing = local(g, 7.47, 0, z);
@@ -297,7 +472,7 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
       box(study, linen, 0.68, 0.58, 0.12, 0, 0.52, -2.28);
       box(study, pane, 3.12, 3.14, 0.04, 0, 0, 0);
       box(study, white, 3.16, 0.16, 0.19, 0, 3.06, 0);
-      room(local(wing, 0, 0, -13.4, Math.PI), 9, 3.25, 6.4, "sleep", white);
+      room(local(wing, 0, 0, -13.4, Math.PI), 9, 3.25, 4.76, "sleep", white);
       box(wing, white, 9, 0.28, 6.4, 0, 3.25, -10.2);
       shade(g, -11.1, 0, -3.32, 3.9, 6.5, teak);
       for (const x of [-4.95, -3.19, -1.43]) chair(g, x, 1.5, 0.04);
@@ -329,7 +504,7 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
   slattedSala(g, wide ? 7.43 : -10.71, 5.18, !wide);
   if (wide) {
     // Lower level plan: twin suites under the dining deck, third below the sala.
-    for (const x of [-11, -7, 7.4]) room(local(g, x, -3.68, 8.1), 4, 3.22, 6, "sleep", white);
+    for (const x of [-11, -7, 7.4]) walkInSuite(g, x, 4, x < 0 ? 5.5 : 6);
     box(g, boards, 8, 0.38, 8, -10, -0.25, 5.62);
     guard(local(g, -10, 0, 9.65), 8, 0);
     table(g, -10, 0.14, 3.59, 4.1);
@@ -341,9 +516,9 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
   } else {
     if (!office) for (const x of [-6.4, -4.74, -3.08, -1.42]) chair(g, x, 1.46, 0.04);
     if (office) {
-      room(local(g, 10, -3.67, 8.1), 4.63, 3.25, 6, "sleep", white);
+      walkInSuite(g, 10, 4.63);
       box(g, boards, 4.7, 0.22, 6.12, 5.33, -3.89, 5.08);
-      box(g, white, 4.7, 3.25, 0.14, 5.33, -3.67, 2.12);
+      box(g, white, 3.46, 3.13, 0.14, 4.71, -3.67, 2.12);
       box(g, white, 0.22, 3.25, 6, 3.02, -3.67, 5.1);
       box(g, blue, 3.51, 0.05, 3.18, 5.33, -3.67, 5.8);
       exercise(local(g, 5.33, -3.67, 6.5));
@@ -355,18 +530,12 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
         mesh(g, sphere, blue, x, 0.22, 9).scale.set(0.71, 0.28, 0.7);
       }
     } else {
-      room(local(g, -10.7, -3.67, 8.08), 4.44, 3.25, 6, "sleep", white);
-      // Third main-floor bedroom beneath the rear roof terrace.
+      lowerSuite(g);
+      // Rear main-floor bedroom with a plain roof.
       room(local(g, 9.22, 0, -7.74, Math.PI), 5.96, 3.12, 6.9, "sleep", white);
       box(g, white, 4.04, 3.12, 6.9, 4.22, 0, -4.29);
-      box(g, boards, 4.44, 0.23, 1.26, -10.7, -3.9, 8.71);
-      guard(local(g, -10.7, -3.67, 9.3), 4.44, 0);
-      box(g, boards, 10, 0.28, 6.9, 7.2, 3.12, -4.29);
-      for (const x of [2.27, 12.13]) guard(local(g, x, 3.4, -4.29, Math.PI / 2), 6.86, 0);
-      for (let i = 0; i < 18; i++)
-        box(g, paving, 1.1, ((18 - i) * 3.4) / 18, 0.33, 1.62, 0, -7.46 + i * 0.33);
-      for (const x of [5, 7, 9]) chair(g, x, -4.8, 3.4);
-      guard(local(g, 7.2, 3.4, -7.7), 10, 0);
+
+      box(g, white, 10.21, 0.19, 7.05, 7.2, 3.12, -4.29);
     }
   }
   if (kind !== "new") for (let j = 0; j < 8; j++) box(g, teak, 2, 0.13, 0.16, 2, 3.09, -0.32 - j * 0.47);
@@ -376,9 +545,9 @@ function bangPor(root: T.Group, kind: "new" | "office" | "garden") {
       Array.from({ length: 16 }, (_, i) => [i * 1.7 - 13, 11.8, 0.98 + 0.3 * Math.sin(i)]),
     );
   palms(root, [
-    [-14.3, 4, 7],
-    [14.2, 6, 6],
-    [14, 0, 8],
+    [kind === "new" ? -21 : -14.3, 4, 7],
+    [wide ? 18 : 14.2, 6, 6],
+    [kind === "new" ? 14 : 19, 0, 8],
   ]);
 }
 export function porNew(g: T.Group) {

@@ -1,11 +1,12 @@
+import { isNaia } from "./naia";
 import { masterplan } from "./masterplans";
 import { nomaPlots } from "./noma";
-import { project, naia } from "./projects";
+import { isRiva } from "./riva";
 import { designFor } from "./catalog";
 import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
 type XYZ = [number, number, number];
-export type View = { label: string; target: XYZ; offset: XYZ; mobileOffset?: XYZ };
+export type View = { label: string; target: XYZ; offset: XYZ; mobileOffset?: XYZ; maxPolarAngle?: number };
 function view(label: string, target: XYZ, offset: XYZ): View {
   return { label, target, offset };
 }
@@ -53,19 +54,23 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       view("Front suites", [7, 5.7, 6], [2, 4, 13]),
       view("Rear bedroom", [9.2, 5.32, -6], [-1, 2.48, -8]),
       view("Lower bedroom", [-10.7, 1.71, 7.6], [1.6, 2.4, 7.5]),
-      view("Roof deck", [7, 7.7, -4.5], [5, 8, -10]),
+      view("Side stairs", [-12.1, 2.22, 2.42], [-7.7, 6.85, -1.72]),
     ];
   if (id === "bang-por-3bed-office-gym-seaview-pool-villa")
     return [
       view("Sala", [-9, 5.2, 6], [7, 3, 6]),
       view("Living", [-3, 5.6, -2], [2, 4, 13]),
       view("Office", [10.39, 5.39, 4.4], [0, 1.41, 4.5]),
+      view("Stairs", [13.46, 2.1, -2.92], [2, 8, 1]),
       view("Gym", [5.33, 1.44, 5.8], [0, 1.64, 5.4]),
     ];
   if (id === "bang-por-4bed-seaview-infinity-pool-villa")
     return [
       view("Infinity pool", [0, 5, 5], [-12, 6, 10]),
       view("Dining deck", [-11, 5, 6], [6, 4, 10]),
+      view("Garage", [-11.6, 5.48, -5], [-4, 3.4, -10]),
+      view("Deck stairs", [-8.1, 3.9, 0.82], [-3, 9.6, 1.24]),
+      view("Sala stairs", [11.42, 3.32, 1.34], [4.4, 8, 1.9]),
       view("Aerial", [0, 4, 1], [0, 40, 3]),
     ];
   if (id === "white-house-bophut")
@@ -108,24 +113,63 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       const angle = yaw + turn;
       return view(n, [x, y + 0.15, z], [radius * Math.sin(angle), rise, radius * Math.cos(angle)]);
     });
-    if (designFor(id)?.build === "casaMira") {
-      const [a, , , , , b, c] = master.plots;
-      if (id === c.id)
-        views.push(
-          view("Pool", [c.x + 2, 1, c.z - 2], [3, 2.8, 9]),
-          view("Daybed", [c.x + 4, 1.4, c.z - 10], [0, 2.2, 7.4]),
-          view("Lounge", [c.x - 0.6, 1, c.z - 1], [8.8, 2.67, -1]),
-        );
-      else
-        for (const [label, p, s] of [
-          ["A", a, -1],
-          ["B", b, 1],
-        ] as const) {
-          views.push(
-            view("Type " + label, [p.x + s * 2, 2.9, p.z], [s * 16.4, 5.8, 2]),
-            view(label + " roof", [p.x - s * 2, 7.1, p.z - s * 3.5], [s * 7, 6, -4]),
-          );
-        }
+    const build = designFor(id)?.build;
+    if (isRiva(master)) {
+      const p = master.plots[plotIndex] ?? master.plots[0];
+      const front = build === "spa" || build === "rooftop" ? 6.5 : 8.2;
+      views.push({
+        ...view("Pool deck", [p.x, p.y - 0.06, p.z + front], [1.1, 1.94, -5.8]),
+        mobileOffset: [0.6, 1.38, -4.3],
+        maxPolarAngle: 1.53,
+      });
+      if (build === "fitness" || build === "spa") {
+        const spa = build === "spa";
+        views.push({
+          ...view(
+            spa ? "Wellness" : "Training",
+            [p.x + (spa ? 3.24 : -0.48), p.y - 2.36, p.z + (spa ? 3.28 : 5.1)],
+            [0.15, 0.45, spa ? 10 : 7.3],
+          ),
+          maxPolarAngle: 1.53,
+        });
+      }
+    }
+    if (isNaia(master)) {
+      const p = master.plots[plotIndex] ?? master.plots[0];
+      const n = Number(p.n),
+        beach = n < 5;
+      const side = beach ? (n <= 2 ? 1 : -1) : n % 2 ? -1 : 1;
+      const x = p.x,
+        z = p.z;
+      if (beach) {
+        // Stand beside the loungers on the mirrored decks, facing out to sea.
+        views.push({
+          ...view("Sea view", [x, 1.19, z + 13.65], [side * 1.6, 0.76, -5.55]),
+          mobileOffset: [side * 1.25, 0.32, -4.3],
+          maxPolarAngle: 1.53,
+        });
+      }
+      views.push(view("Boardwalk", [1.25, 0.94, 32], [-0.26, 2, -6]));
+    }
+    const selected = master.plots[plotIndex] ?? master.plots[0];
+    if (build === "miraSingle") {
+      const { x, z } = selected;
+      views.push(
+        view("Pool", [x + 2, 1, z - 2], [3, 2.8, 9]),
+        view("Daybed", [x + 4, 1.4, z - 10], [0, 2.2, 7.4]),
+        view("Lounge", [x - 0.6, 1, z - 1], [8.8, 2.67, -1]),
+      );
+    } else if (build === "casaMira") {
+      // Both rows face the same north coast, but their roof decks are mirrored.
+      const { x, z, yaw } = selected,
+        s = Math.sin(yaw);
+      const eyeX = x - s * 1.55,
+        eyeZ = z - (s > 0 ? 1.67 : 4.88) * s,
+        across = s > 0 ? 4 : 7.4;
+      views.push(view("Aerial", [x, 3.2, z], [s * 14, 41, -5]), {
+        ...view("Roof Top", [eyeX - across, 8.45, eyeZ + 6], [across, 0.72, -6]),
+        maxPolarAngle: 1.53,
+      });
     }
     if (designFor(id)?.build === "chawengPair") {
       const plot = master.plots.find((p) => p.id === id)!;
@@ -162,15 +206,6 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       view("Waterfalls", [-16, 3.4, 6], [-17, 5, 21]),
       view("Terrace", [0, 6, -2], [5, 1.75, 12]),
     ];
-  const shared = project(designFor(id)?.build);
-  if (shared) {
-    const { x, y, z, layout } = shared;
-    return [
-      view("Masterplan", [-x, -y, -z], layout === naia ? [38, 181, 0] : [0, 278, -31]),
-      ...(layout === naia ? [view("Boardwalk", [-x, 0.65, 45 - z], [0, 1.75, -5.5])] : []),
-      view("Pool", [0, layout === naia ? 1 : 5, 2], [4, 7, 19]),
-    ];
-  }
   if (id === "thong-krut-four-villa-beachfront-estate" || id === "taling-ngam-tong-krut-beachfront-villa")
     return [view("Beachfront", [id.startsWith("thong-") ? -20 : 45, 1, 0], [4, 104, 151])];
   if (id === "taling-ngam-ridge-saddle-development-land")

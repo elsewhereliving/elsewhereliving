@@ -11,7 +11,6 @@ import {
   linen,
   glass,
   pool,
-  deep,
   hedge,
   paving,
   rail,
@@ -22,7 +21,6 @@ import {
   terrace,
   water,
   chair,
-  planter,
 } from "./architecture";
 
 type Group = T.Group;
@@ -194,99 +192,7 @@ export function ridge(g: Group) {
   for (let i = 0; i < 12; i++) box(g, ash, 0.14, 0.05, 7.88, 2.67 + i * 0.6, y + h + 0.12, -1.2);
 }
 
-// Bang Por residence. In the beach plan the bedroom blocks are inland,
-// behind the low, planted living pavilion. The garden plan faces across
-// its private lawn and has a detached outdoor kitchen.
-export function beach(g: Group, poolLength = 12) {
-  terrace(g, 0, 0, 17.3, 33, sand);
-  for (const side of [-1, 1]) {
-    const x = side * 4.55;
-    room(g, x, 0, -3.3, 7.2, 12.7, sand);
-    room(g, x, h, -4.25, 7.25, 11.7, sand);
-    box(g, cedar, 8.16, 0.17, 12.96, x, 7.22, -10.05);
-    guard(g, x, h, -3.56, 7.3);
-    palmPot(g, x - 2.7, h, -3.75);
-  }
-  room(g, -2.84, 0, 6.8, 10.25, 9.23, sand, 4.38);
-  box(g, grass, 10.47, 0.13, 9.64, -2.84, 4.39, 2.34);
-  box(g, teak, 10.96, 0.16, 0.33, -2.84, 4.22, 7.41);
-  shade(g, 5.4, 0, 3.13, 5.73, 8.28);
-  table(g, 5.39, 0, 4.74);
-  box(g, teak, 5.3, 0.95, 0.91, 5.4, 0, -0.28);
-  water(g, -0.28, 13.34, poolLength, 5, 0, deep);
-  sunbeds(g, -3.07, 0, 9.12, 4);
-  box(g, linen, 3.5, 0.39, 1.04, 2.12, 0, 8.8);
-  planter(g, -8.17, 1, 16);
-  planter(g, 8.15, -4, 8);
-  border(g, 0, 0, 16.15, 16);
-  for (const x of [-7.3, 7.3]) palmPot(g, x, 0, 14.8, 1.6);
-  for (let j = 0; j < 5; j++) box(g, ash, 1.4, 0.12, 0.54, 6.73, 0, 10.75 + j * 0.86);
-}
-export function garden(g: Group) {
-  terrace(g, 0, 0, 22.4, 17.7, sand);
-  for (const [x, w, front] of [
-    [-6.24, 9.06, -0.98],
-    [1.06, 5.13, -1.72],
-    [7.39, 6.64, -0.65],
-  ]) {
-    for (const y of [0, h]) room(g, x, y, front, w, 8.34 + front, sand);
-    box(g, cedar, w + 0.72, 0.16, 9.25 + front, x, h * 2, -4.17 + front / 2);
-    box(g, teak, w + 0.39, 0.12, 0.72, x, h - 0.12, front + 0.3);
-    guard(g, x, h, front + 0.56, w);
-    palmPot(g, x - w * 0.36, h, front + 0.29, 1.15);
-    palmPot(g, x + w * 0.35, h, front + 0.28, 0.86);
-    box(g, walnut, 0.24, 7.14, 0.34, x - w * 0.48, 0, front + 0.18);
-  }
-  shade(g, -8.22, 0, 4.63, 5.05, 6.76);
-  table(g, -8.2, 0, 4.33, 3);
-  box(g, teak, 4.68, 0.88, 0.95, -8.23, 0, 7.21);
-  water(g, 0.66, 5.24, 11, 4.2, 0, deep);
-  sunbeds(g, -2.18, 0, 1.48, 2);
-  sunbeds(g, 3.02, 0, 1.48, 2);
-  box(g, grass, 4.28, 0.08, 7.52, 8.46, 0, 4.7);
-  box(g, linen, 2.34, 0.48, 0.92, 8.17, 0.08, 6.43);
-  border(g, 0, 0, 8.31, 21);
-  planter(g, 10.57, 3, 9);
-}
-
-// The Bophut houses share stone piers, bronze screens and recessed
-// clerestories. Positions below follow the upper and lower floor plans.
 const level = 4.05;
-function suite(g: Group, x: number, z: number, w: number, d: number) {
-  room(g, x, 0, z - 1.49, w, d - 1.49, sand, level - 0.31);
-  deck(g, x, 0, z - d / 2, w + 0.22, d);
-  box(g, stone, w - 0.18, 1.5, d - 0.61, x, -1.86, z - d / 2 - 0.28);
-  palmPot(g, x - w * 0.36, 0, z - 0.8);
-  guard(g, x, 0.03, z - 0.05, w);
-  for (const s of [-1, 1]) box(g, stone, 0.23, level, 0.23, x + s * (w / 2 - 0.16), 0, z - 0.25);
-}
-function screen(g: Group, x: number, z: number, w: number) {
-  box(g, coal, w, level - 0.26, 0.24, x, 0, z - 0.18);
-  for (let i = 0; i < 18; i++) box(g, teak, w, 0.115, 0.15, x, 0.2 + i * 0.2, z);
-}
-function living(g: Group, x: number, z: number, w: number, d: number, rise: number) {
-  room(g, x, level, z, w, d, sand, rise);
-  box(g, stone, w + 0.62, 0.19, 0.42, x, level + rise - 1.23, z + 0.15);
-  palmPot(g, x - w * 0.44, level, z + 0.84, 1.18);
-  palmPot(g, x + w * 0.43, level, z + 0.73);
-  for (const side of [-1, 1]) box(g, coal, 0.055, rise, 0.065, x + side * (w / 2 - 0.39), level, z + 0.65);
-  box(g, cedar, w + 1.31, 0.14, d + 1.54, x, level + rise, z - d / 2 + 0.32);
-  for (const s of [-1, 1]) box(g, sand, 0.34, rise, 0.44, x + s * (w / 2 - 0.18), level, z + 0.19);
-}
-function infinity(g: Group, x: number, front: number, w: number, d: number) {
-  box(g, sand, w + 0.48, 1.31, d + 0.52, x, level - 1.34, front - d / 2);
-  box(g, glass, w + 0.03, 0.66, 0.07, x, level - 0.61, front + 0.28);
-  water(g, x, front - d / 2, w, d, level, ash);
-}
-function skyGarden(g: Group, x: number, z: number, w: number, d: number) {
-  deck(g, x, level, z, w, d);
-  box(g, grass, w, 0.09, d, x, level, z);
-  deck(g, x, level + 0.24, z, w - 1.84, d - 1.86);
-  lounge(g, x, level + 0.24, z + 0.94, true);
-  table(g, x, level + 0.24, z - 2.06, 2.74);
-  guard(g, x, level + 0.24, z + d / 2 - 0.94, w - 1.84);
-  border(g, x, level, z - d / 2 + 0.46, w - 0.85);
-}
 export function pitched(g: Group, x: number, z: number, w: number, d: number, turn = false) {
   const roof = new T.Group();
   g.add(roof);
@@ -324,79 +230,6 @@ export function pitched(g: Group, x: number, z: number, w: number, d: number, tu
     const h = 0.17 + 0.16 * Math.abs(Math.sin(i * 43));
     box(roof, i % 3 === 0 ? walnut : straw, 0.16, h, 0.08, -a + i / 6, -h, b);
   }
-}
-export function thatch(g: Group) {
-  terrace(g, 0, -0.35, 19.8, 16);
-  suite(g, -7.12, 8.1, 5.82, 15.9);
-  suite(g, 7.65, 8.1, 4.82, 15.9);
-  screen(g, 0.5, 6.95, 9.64);
-  deck(g, 0, level, -0.42, 20.15, 16.61);
-  room(g, 2.55, level, -1.58, 14.6, 6.81, sand, 3.25);
-  room(g, -7.27, level, -0.86, 5.12, 7.52, sand, 3.25);
-  pitched(g, 2, -4.93, 16.77, 8.74);
-  pitched(g, -7.23, 0, 17.68, 6.57, true);
-  for (const x of [-9.67, -4.85]) box(g, teak, 0.19, 3.25, 0.19, x, level, 7.47);
-  lounge(g, -7.18, level, 5.29);
-  infinity(g, 0.16, 8.24, 9.2, 3.4);
-  box(g, grass, 4.72, 0.11, 3.54, 7.41, level, 6.01);
-  guard(g, 7.41, level, 7.94, 4.84);
-  palmPot(g, 8.72, level, 1.6, 1.45);
-  sunbeds(g, -1.98, level, 2.19, 2);
-  sunbeds(g, 2.6, level, 2.19, 2);
-}
-export function rooftop(g: Group) {
-  terrace(g, 1, -1, 19, 14);
-  suite(g, -9.5, 10.6, 8.05, 10.25);
-  suite(g, 8.36, 6.86, 4.85, 14.36);
-  screen(g, 0.63, 5.46, 10.78);
-  deck(g, 1.03, level, -1.28, 19.06, 14.92);
-  living(g, -4.23, -1.93, 8.12, 6.58, 4.41);
-  living(g, 5.85, -2.42, 8.85, 6.06, 4.7);
-  room(g, 0.64, level, -3.18, 1.7, 5.21, sand, 3.12);
-  infinity(g, 0.67, 6.72, 10, 4);
-  sunbeds(g, -1.44, level, 0.78, 2);
-  sunbeds(g, 2.34, level, 0.78, 2);
-  shade(g, 8.17, level, 4.13, 4.71, 4.55);
-  lounge(g, 8.14, level, 4.22);
-  skyGarden(g, -9.54, 5.49, 8.23, 10.32);
-  deck(g, -8.82, level, -0.85, 2.12, 3.36);
-}
-export function fitness(g: Group) {
-  terrace(g, 0, -0.7, 27.5, 15.7);
-  suite(g, -9.88, 8.04, 6.75, 16.22);
-  suite(g, -2.89, 7.8, 7.05, 16);
-  suite(g, 10.33, 8.12, 6.58, 16.25);
-  screen(g, 3.83, 6.55, 6.36);
-  deck(g, 0, level, -0.38, 27.74, 16.52);
-  living(g, -8.77, -1.45, 9.3, 7.04, 4.21);
-  room(g, -2.26, level, -3.1, 3.82, 5.48, sand, 3.27);
-  living(g, 5.53, -1.95, 11.77, 6.5, 4.81);
-  infinity(g, -0.42, 8.16, 14, 4);
-  for (const x of [-4.95, -0.41, 4.12]) sunbeds(g, x, level, 1.76, 2);
-  shade(g, 10.41, level, 3.67, 6.69, 7.5);
-  lounge(g, 10.6, level, 5.46);
-  table(g, 10.5, level, 1.37);
-  lounge(g, -10.45, level, 4.58, true);
-  border(g, -10.63, level, 7.42, 5.5);
-}
-export function spa(g: Group) {
-  terrace(g, 1, -2.25, 29, 16.46);
-  suite(g, -12.39, 11.78, 9.28, 10.67);
-  suite(g, -4.81, 5.28, 5.91, 14.94);
-  suite(g, 12.51, 6.5, 7.25, 16.53);
-  screen(g, 3.47, 4.78, 10.61);
-  deck(g, 1, level, -2.09, 29.3, 16.47);
-  living(g, -8.73, -3.18, 8.83, 6.86, 4.08);
-  room(g, -2.63, level, -4.26, 3.55, 5.83, sand, 3.25);
-  living(g, 5.42, -3.44, 12.74, 6.73, 4.82);
-  infinity(g, 0.19, 6.49, 18, 4.6);
-  for (const x of [-5.4, -0.05, 5.2]) sunbeds(g, x, level, -0.17, 2);
-  shade(g, 12.57, level, 1.99, 7.03, 9.46);
-  table(g, 12.6, level, -0.6, 4.61);
-  lounge(g, 12.67, level, 4.35);
-  box(g, teak, 0.85, 1, 5.55, 15.42, level, 1.35);
-  skyGarden(g, -12.47, 6.38, 9.34, 10.74);
-  deck(g, -12.03, level, -0.87, 2.2, 4.84);
 }
 export {
   room,

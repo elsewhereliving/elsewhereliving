@@ -2,16 +2,29 @@
 // illustrative, so only the ordering and collection assignments are exact.
 export type Collection = "beach" | "garden" | "thatch" | "rooftop" | "fitness" | "spa";
 type Plot = { n: number; x: number; z: number; type: Collection | "jacuzzi" };
-export const naia: Plot[] = [];
+// Digitised in the supplied 3218px masterplan. Left = sea (+Z), down = +X.
+// Scale estimated from the 11m garden pools and 12–13m beachfront pools.
+export const X = (v: number) => (v - 675) / 18.4;
+export const Z = (u: number) => (2030 - u) / 18.4;
+export const naia: Plot[] = [
+  [1373, 238],
+  [1385, 492],
+  [1385, 894],
+  [1372, 1136],
+  [2000, 350],
+  [2010, 570],
+  [2010, 886],
+  [2010, 1114],
+  [2260, 384],
+  [2260, 599],
+  [2270, 899],
+  [2270, 1115],
+  [2600, 580],
+  [2640, 1078],
+  [2918, 603],
+  [2992, 1077],
+].map(([u, v], i) => ({ n: i + 1, x: X(v), z: Z(u), type: i < 4 ? "beach" : i < 12 ? "jacuzzi" : "garden" }));
 export const riva: Plot[] = [];
-// Naïa p.14, rotated so the sea is at the top. The entrance sits between
-// the last two plots and the boardwalk continues between plots 2 and 3.
-for (const [i, x] of [-29, -10.8, 10.8, 29].entries()) naia.push({ n: i + 1, type: "beach", x, z: 42 });
-for (const [j, z] of [14, -3].entries())
-  for (const [i, x] of [-20.5, -8.2, 8.2, 20.5].entries())
-    naia.push({ n: 5 + j * 4 + i, type: "jacuzzi", x, z });
-for (const [i, z] of [-22, -42].entries())
-  for (const [j, x] of [-14, 14].entries()) naia.push({ n: 13 + i * 2 + j, type: "garden", x, z });
 // Pacific Riva p.6. Trace the plot centres from the numbered site plan.
 // Looking back from the sea reverses left and right.
 for (const [i, x] of [-78, -48, -18, 18, 48, 78].entries()) {

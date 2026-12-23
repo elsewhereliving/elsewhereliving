@@ -1,5 +1,5 @@
 import { masterplan } from "./masterplans";
-import { project, naia, riva, grade } from "./projects";
+import { project, naia } from "./projects";
 import { hillsideHeight } from "./fahsai";
 import { resortHeight } from "./kelingking";
 import { buildings, campus } from "./buildings";
@@ -66,7 +66,7 @@ export function site(
     !!shared ||
     design?.build === "fahsai" ||
     !!beachOrigin;
-  const n = fineGrid ? Math.ceil(144 / sx) + 3 : Math.ceil(530 / sx);
+  const n = fineGrid ? Math.ceil((shared?.layout === naia ? 270 : 144) / sx) + 3 : Math.ceil(530 / sx);
   const left = Math.max(0, ix - n),
     right = Math.min(nx, ix + n);
   const top = Math.max(0, iz - n),
@@ -180,32 +180,6 @@ export function site(
         T.MathUtils.smoothstep(Math.max(Math.abs(u) - 25, Math.abs(v) - 16), 0, 26),
       );
     }
-    if (shared) {
-      const u = dx * cos - dz * sin,
-        v = dx * sin + dz * cos;
-      if (shared.layout === naia) {
-        const beach = 1.77 - Math.max(0, v - 60) * 0.145;
-        return T.MathUtils.lerp(
-          Math.max(-5, beach),
-          h > 0 ? h : -6,
-          T.MathUtils.smoothstep(Math.max(Math.abs(u) - 43, -v - 61, v - 86), 0, 32),
-        );
-      }
-      // Each terrace cuts into the same sloping grade as its access road.
-      let raised = grade(v) - 0.32;
-      for (const plot of riva) {
-        const margin = Math.max(
-          Math.abs(u - plot.x) - (plot.type === "spa" ? 17 : plot.type === "fitness" ? 14 : 11),
-          Math.abs(v - plot.z) - 9,
-        );
-        raised = T.MathUtils.lerp(grade(plot.z) - 0.35, raised, T.MathUtils.smoothstep(margin, 0, 3));
-      }
-      return T.MathUtils.lerp(
-        y + raised,
-        h,
-        T.MathUtils.smoothstep(Math.max(Math.abs(u) - 102, Math.abs(v) - 83), 0, 42),
-      );
-    }
     if (beachOrigin) {
       // One shared beach profile. The broad circular pad would otherwise
       // push the shoreline away by half the width of the four-villa plot.
@@ -279,9 +253,9 @@ export function site(
       const u = dx * cos - dz * sin,
         v = dx * sin + dz * cos;
       colour
-        .set(0x628444)
-        .lerp(sandTone, T.MathUtils.smoothstep(v, 58, 61))
-        .lerp(shallows, T.MathUtils.smoothstep(v, 70, 81))
+        .set(0x435d35)
+        .lerp(sandTone, T.MathUtils.smoothstep(v, 52, 54))
+        .lerp(shallows, T.MathUtils.smoothstep(v, 64, 76))
         .lerp(ungraded, T.MathUtils.smoothstep(Math.max(Math.abs(u) - 40, -v - 55, v - 72), 0, 16));
     }
     colours.push(colour.r, colour.g, colour.b);
