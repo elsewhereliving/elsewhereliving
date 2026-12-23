@@ -325,6 +325,13 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
         view("Penthouse", [0, 23, -18], [-7, 6, 12]),
       ];
     case "eden":
+      if (b.units === "etro")
+        return [
+          view("B202 · Level 2", [-68, 5.7, 23.4], [-32, 1.5, 22]),
+          view("B301 · Penthouse", [-70, 11, 23.4], [-26, 14, 16]),
+          view("Sky bar", [-78, 7, 0], [-30, 10, 3]),
+          view("Garden", [20, 4, 0], [-34, 11, 2]),
+        ];
       return [
         view("Sky bar", [-78, 7, 0], [-30, 10, 3]),
         view("Garden", [20, 4, 0], [-34, 11, 2]),

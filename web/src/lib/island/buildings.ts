@@ -26,6 +26,8 @@ export type Building = {
 
   poolLevel?: number;
   lakeside?: boolean;
+  // Units on offer, outlined in the model and given their own views.
+  units?: "etro";
   floors: number;
   count: number;
   width: number;
@@ -202,6 +204,7 @@ export const buildings: Record<string, Building> = {
   },
   "etro-residences-phuket-gardens-of-eden": {
     style: "eden",
+    units: "etro",
     floors: 4,
     count: 7,
     width: 198,
