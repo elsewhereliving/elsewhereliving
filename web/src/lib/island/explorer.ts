@@ -120,7 +120,7 @@ export async function start() {
   let scroll = 0;
   let previousQuery = "";
   function category(p: Place) {
-    return p.type === "Condominium" ? "condos" : p.offPlan ? "offPlan" : "ready";
+    return p.type === "Condominium" ? "condos" : p.type === "Land" ? "land" : "ready";
   }
   // Order homes as a path through p, so each arrow press moves to a close
   // neighbour: the path grows from both ends, each end taking its nearest
@@ -310,18 +310,14 @@ export async function start() {
     const categories =
       mode === "sale"
         ? ([
-            ["offPlan", "Off-plan", sale.filter((p) => p.offPlan)],
-            ["ready", "Villas", sale.filter((p) => !p.offPlan && !["Condominium", "Land"].includes(p.type))],
-            ["condos", "Condos", sale.filter((p) => !p.offPlan && p.type === "Condominium")],
+            ["ready", "Villas", sale.filter((p) => !["Condominium", "Land"].includes(p.type))],
+            ["condos", "Condos", sale.filter((p) => p.type === "Condominium")],
             ["land", "Land", sale.filter((p) => p.type === "Land")],
-            ["waiting", "Queued", []],
           ] as const)
         : ([
-            ["offPlan", "Off-plan", filtered.filter((p) => p.offPlan)],
-            ["ready", "Villas", filtered.filter((p) => p.model && p.type === "Villa")],
+            ["ready", "Villas", filtered.filter((p) => p.model && !["Condominium", "Land"].includes(p.type))],
             ["condos", "Condos", filtered.filter((p) => p.model && p.type === "Condominium")],
-            ["land", "Land", []],
-            ["waiting", "Queued", filtered.filter((p) => !p.model && p.type !== "Land")],
+            ["land", "Land", filtered.filter((p) => p.model && p.type === "Land")],
           ] as const);
     const active =
       categories.find(([key, , homes]) => key === category && homes.length) ??
@@ -345,7 +341,7 @@ export async function start() {
     );
   }
   el("#models").onclick = () => (places.some((p) => p.model) ? modelList("ready") : list(filtered));
-  for (const id of ["offPlan", "ready", "condos", "land", "waiting"]) el("#" + id).onclick = () => modelList(id, mode);
+  for (const id of ["ready", "condos", "land"]) el("#" + id).onclick = () => modelList(id, mode);
   // With Buy picked, the list opens on the same tabs as the 3D homes.
   const buying = () => filtered !== places && filtered.every((p) => p.kind === "Buy");
   const browse = () => (buying() ? modelList("ready", "sale") : list(filtered));
