@@ -38,21 +38,21 @@ export const unitTypes: Record<string, { note: string; types: UnitType[] }> = {
       },
     ],
   },
-  // ETRO sales sheets for B202 and B301 (leasehold list prices); freehold is the leasehold price plus 10%.
+  // ETRO sales sheets for B202 and B301 (leasehold and freehold list prices).
   "etro-residences-phuket-gardens-of-eden": {
-    note: "Two units on offer in Building B, each with one parking space. Prices in THB. Freehold is 10% above leasehold.",
+    note: "Two units on offer in Building B, each with one parking space. Prices in THB. Freehold is 15% above leasehold.",
     types: [
       {
         name: "B202 · Residence",
         size: "221 m² · level 2",
         plan: "/assets/listings/etro-residences/plan-b202.jpg",
-        lines: ["3 bedrooms · beach-facing terrace", "Leasehold ฿183.43M", "Freehold ฿201.77M"],
+        lines: ["3 bedrooms · beach-facing terrace", "Leasehold ฿183.43M", "Freehold ฿210.94M"],
       },
       {
         name: "B301 · Penthouse",
         size: "438 m² · level 3 + rooftop",
         plan: "/assets/listings/etro-residences/plan-b301.jpg",
-        lines: ["3 bedrooms · private rooftop pool", "Leasehold ฿363.54M", "Freehold ฿399.89M"],
+        lines: ["3 bedrooms · private rooftop pool", "Leasehold ฿363.54M", "Freehold ฿418.07M"],
       },
     ],
   },
