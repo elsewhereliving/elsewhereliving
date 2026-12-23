@@ -120,8 +120,26 @@ function wing(g: T.Group, w: number, d: number, n: number, rise: number, style: 
   }
   box(g, eden ? stone : pey ? pewter : white, w + 0.84, 0.21, d + 0.72, 0, n * rise, 0);
 }
+// ETRO units on offer, both in beachfront Building B (Lotus, the +Z sea-line block):
+// B202 on level 2 and penthouse B301 on level 3 with the rooftop pool above it.
+// Each unit runs the block's full length from beach to garden, beside its neighbour.
+// B202 is outlined in butter, B301 in coral, so the two read as separate homes.
+function unit(g: T.Group, color: string, w: number, h: number, d: number, x: number, y: number, z: number) {
+  const shape = new T.BoxGeometry(w, h, d),
+    volume = new T.Mesh(shape, new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.32, depthWrite: false })),
+    edges = new T.LineSegments(new T.EdgesGeometry(shape), new T.LineBasicMaterial({ color }));
+  for (const part of [volume, edges]) {
+    part.position.set(x, y + h / 2, z);
+    g.add(part);
+  }
+}
 // Eden master plan A–G, oriented from Bang Tao Beach toward the canal.
-export function eden(g: T.Group) {
+export function eden(g: T.Group, etro = false) {
+  if (etro) {
+    unit(g, "#f2cf5b", 31.6, 3.5, 8.9, -68, 3.95, 23.4);
+    unit(g, "#ef7d5e", 31.6, 3.5, 8.9, -68, 7.75, 23.4);
+    unit(g, "#ef7d5e", 21, 1.6, 8.9, -73, 11.45, 23.4);
+  }
   const trees: number[][] = [];
   for (const side of [-1, 1]) {
     const z = side * 19;
