@@ -1,3 +1,4 @@
+import { gateTarget, gateOffset, terraceView } from "./fahsai";
 import { isNaia } from "./naia";
 import { masterplan } from "./masterplans";
 import { nomaPlots } from "./noma";
@@ -6,7 +7,15 @@ import { designFor } from "./catalog";
 import { plans, plot } from "./plans";
 import { buildings } from "./buildings";
 type XYZ = [number, number, number];
-export type View = { label: string; target: XYZ; offset: XYZ; mobileOffset?: XYZ; maxPolarAngle?: number };
+export type View = {
+  label: string;
+  target: XYZ;
+  offset: XYZ;
+  mobileOffset?: XYZ;
+  floor?: number;
+  outlook?: boolean;
+  maxPolarAngle?: number;
+};
 function view(label: string, target: XYZ, offset: XYZ): View {
   return { label, target, offset };
 }
@@ -206,14 +215,29 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       view("Waterfalls", [-16, 3.4, 6], [-17, 5, 21]),
       view("Terrace", [0, 6, -2], [5, 1.75, 12]),
     ];
-  if (id === "thong-krut-four-villa-beachfront-estate" || id === "taling-ngam-tong-krut-beachfront-villa")
-    return [view("Beachfront", [id.startsWith("thong-") ? -20 : 45, 1, 0], [4, 104, 151])];
+  if (id === "thong-krut-four-villa-beachfront-estate")
+    return [
+      view("Aerial", [0, 0, 0], [0, 148, 3]),
+      view("Beachfront", [15, 1.5, 22], [-19, 7, 39]),
+      view("Pool", [13, 1, 17], [-3, 3.5, 20]),
+      { ...view("Sea view", [27, 0.45, 49], [-1, 1.25, -31]), outlook: true, maxPolarAngle: 1.58 },
+      view("Courtyard", [26, 1, -10], [-7, 24, -7]),
+    ];
+  if (id === "taling-ngam-tong-krut-beachfront-villa") return [view("Beachfront", [0, 1, 0], [4, 32, 52])];
   if (id === "taling-ngam-ridge-saddle-development-land")
     return [
-      view("1 · Panoramic", [-31, 11, -43], [-58, 33, -11]),
-      view("2 · Lagoon", [1, -1, 19], [-54, 24, 12]),
-      { ...view("3 · Summit", [52, 47, -30], [-50, 14, -9]), mobileOffset: [-44, 34, -16] },
-      view("Drive", [-20, 0, -8], [-19, 44, 30]),
+      view("1 · Panoramic", [-31, 11, -43], [-59, 30, 5]),
+      { label: "Panoramic view", ...terraceView(0, -2, 2.65, 5.92, 1.88, -0.58) },
+      view("2 · Lagoon", [-4.93, -4.5, 28.26], [-27, 26, 47]),
+      { label: "Lagoon view", ...terraceView(1, -2, 1, 5.7, 2.1, 0.1) },
+      { ...view("3 · Summit", [52, 47, -30], [-45, 15, 17]), mobileOffset: [-44, 34, -16] },
+      { label: "Summit view", ...terraceView(2, -3, 4.1, 6.02, 2.02, -0.28) },
+      {
+        ...view("Gate", gateTarget, gateOffset),
+        maxPolarAngle: 1.54,
+        floor: gateTarget[1] - 1.3,
+      },
+      view("Drive", [-15, 4, -18], [-12, 69, 34]),
       view("Tennis", [-62, -25, 11], [-14, 45, 44]),
     ];
   if (id === "chaweng-noi-hilltop-cinema-games-villa-sale" || id === "r-samui-chaweng-noi-cinema-games-villa")

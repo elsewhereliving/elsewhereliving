@@ -1065,16 +1065,6 @@ export const plans: Record<string, Plan> = {
     wings: [[-5, 4, 1]],
     features: ["loungeRight"],
   },
-  "thong-krut-four-villa-beachfront-estate": {
-    heading: -0.44,
-    roof: "flat",
-    finish: "white",
-    lower: 0,
-    main: [8.6, 8, 1],
-    pool: [4.5, 12, 0],
-    wings: [[3.4, 5, 1]],
-    features: ["four", "lawn"],
-  },
   "villa-beryl-thong-krut-seaview-pool-villa": {
     heading: -0.18,
     roof: "flat",

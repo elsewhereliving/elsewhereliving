@@ -6,7 +6,7 @@ import { ivoryPlots, ivoryHeight } from "./ivory";
 import { featured, ariyaID, ariyaHeight } from "./ariya";
 import { signatureFeatured, signatureHeight } from "./signature";
 import { peninsulaFeatured, peninsulaHeight } from "./peninsula";
-import { fiveIslandsPlots, fiveIslandsHeight, samrongPlots, samrongHeight } from "./pairs";
+import { samrongPlots, samrongHeight } from "./pairs";
 
 // Developments shown as a whole masterplan, with a numbered button on each
 // unit for sale. Each button opens the listing that unit belongs to.
@@ -93,12 +93,6 @@ export const masterplans: Record<string, Masterplan> = {
     height: peninsulaHeight,
     footprint: [50, 88],
     note: "Illustrative masterplan from the developer’s site plan. Villas 1–3 are sold; buttons mark the six still for sale.",
-  },
-  fiveIslands: {
-    plots: fiveIslandsPlots,
-    height: fiveIslandsHeight,
-    footprint: [150, 104],
-    note: "Five Islands Estate: Baan Sang and Baan Hin above the road, the Phase 2 land for a four-villa estate below it. Illustrative, from the developer’s masterplan; each button opens its listing.",
   },
   samrong: {
     plots: samrongPlots,

@@ -8,7 +8,7 @@ import { gridGeometry, HeightField, imageryTexture } from "./world";
 import { designFor } from "./catalog";
 import { buildHome, disposeHome } from "./villa";
 
-// Neighbours on one continuous stretch of Tong Krut Beach.
+// Separate beachfront sites with independent shoreline grading.
 export const tongKrut = ["thong-krut-four-villa-beachfront-estate", "taling-ngam-tong-krut-beachfront-villa"];
 
 // Local terrain uses the same world coordinates and elevation samples as
@@ -20,18 +20,14 @@ export function site(
   id: string,
   coastal: boolean,
   redraw: () => void,
-  neighbour?: { id: string; at: T.Vector3 },
 ) {
   const group = new T.Group(),
     house = buildHome(id),
     design = designFor(id);
   const { x, y, z } = at;
-  const adjacent = neighbour && buildHome(neighbour.id);
-  if (adjacent && neighbour) {
-    adjacent.position.copy(neighbour.at);
-    group.add(adjacent);
-  }
-  const beachOrigin = tongKrut.includes(id) ? (id === tongKrut[0] ? at : neighbour?.at) : undefined;
+  const beachOrigin = tongKrut.includes(id) ? at : undefined;
+  const estate = design?.build === "thongKrut";
+  const beachEdge = estate ? 41 : 15;
   // Swap whole cells only. Edge vertices interpolate the original mesh,
   // so the detail patch has no cracks or overlapping satellite surfaces.
   const { nx, nz } = terrain.userData.grid;
@@ -58,7 +54,8 @@ export function site(
       "california",
       "ridge",
     ].includes(design.build);
-  const plantedHill = northHill || design?.build === "ivory" || design?.build === "beryl";
+  const plantedHill =
+    northHill || design?.build === "ivory" || design?.build === "beryl";
   const fineGrid =
     plantedHill ||
     design?.build === "azul" ||
@@ -181,19 +178,26 @@ export function site(
       );
     }
     if (beachOrigin) {
-      // One shared beach profile. The broad circular pad would otherwise
+      // Grade from the local garden wall. The broad circular pad would otherwise
       // push the shoreline away by half the width of the four-villa plot.
       const east = x + dx - beachOrigin.x,
         south = z + dz - beachOrigin.z;
       const along = east * cos - south * sin,
         across = east * sin + south * cos;
-      const shore = 24.5 - 0.085 * along;
+      const shore = beachEdge + 9.5 - (estate ? 0 : 0.085 * along);
       const blend = Math.max(
-        T.MathUtils.smoothstep(Math.abs(along + 15), 58, 105),
-        T.MathUtils.smoothstep(-across, 16, 83),
-        T.MathUtils.smoothstep(across, 42, 73),
+        T.MathUtils.smoothstep(Math.abs(along), 58, 105),
+        T.MathUtils.smoothstep(-across, beachEdge + 4, beachEdge + 65),
+        T.MathUtils.smoothstep(across, beachEdge + 24, beachEdge + 63),
       );
-      const sand = Math.max(-5, 1.78 - Math.max(0, across - shore + 9) * 0.16);
+      const sand = estate
+        ? Math.max(
+            -5,
+            1.78 -
+              0.7 * T.MathUtils.smoothstep(across, beachEdge, beachEdge + 2) -
+              0.115 * Math.max(0, across - beachEdge - 2),
+          )
+        : Math.max(-5, 1.78 - Math.max(0, across - shore + 9) * 0.16);
       return T.MathUtils.lerp(sand, h > 0 ? h : -6, blend);
     }
     if (design?.build === "fahsai") return hillsideHeight(dx * cos - dz * sin, dx * sin + dz * cos, y, h);
@@ -240,14 +244,14 @@ export function site(
         south = z + dz - beachOrigin.z;
       const across = east * sin + south * cos,
         along = east * cos - south * sin;
-      const beach = across + 0.085 * along;
-      const fade = T.MathUtils.smoothstep(Math.abs(along + 15), 55, 80);
+      const beach = across - beachEdge + 15 + (estate ? 0 : 0.085 * along);
+      const fade = T.MathUtils.smoothstep(Math.abs(along), 55, 80);
       colour
         .set(0x6c873f)
         .lerp(sandTone, T.MathUtils.smoothstep(beach, 12, 16))
         .lerp(shallows, T.MathUtils.smoothstep(beach, 23, 31))
         .multiplyScalar(0.94 + 0.06 * Math.sin(i * 38.25))
-        .lerp(ungraded, Math.max(fade, T.MathUtils.smoothstep(-across, 12, 26)));
+        .lerp(ungraded, Math.max(fade, T.MathUtils.smoothstep(-across, beachEdge, beachEdge + 16)));
     }
     if (shared?.layout === naia) {
       const u = dx * cos - dz * sin,
@@ -324,7 +328,7 @@ export function site(
         ctx.translate((beachOrigin.x - bounds[0]) * r, (beachOrigin.z - bounds[1]) * r);
         ctx.rotate(-design!.heading);
         ctx.scale(r, r);
-        ctx.translate(-15, 10);
+        ctx.translate(0, beachEdge - 5);
         ctx.scale(1, 0.55);
         const fade = ctx.createRadialGradient(0, 0, 56, 0, 0, 80);
         fade.addColorStop(0, "#fff");
@@ -434,10 +438,6 @@ export function site(
     dispose() {
       show(false);
       disposed = true;
-      if (adjacent) {
-        group.remove(adjacent);
-        disposeHome(adjacent);
-      }
       if (house) {
         group.remove(house);
         disposeHome(house);
