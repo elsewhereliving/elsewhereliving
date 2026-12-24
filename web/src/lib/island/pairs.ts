@@ -1,4 +1,4 @@
-import { pavilion, gardenWing, poolDeck, garden, local, room, lounge, boards, granite } from "./fiveIslands";
+import { garden, local, room, lounge, granite } from "./fiveIslands";
 import * as T from "three";
 import {
   box,
@@ -8,14 +8,10 @@ import {
   white,
   stone,
   teak,
-  coal,
-  glass,
   paving,
   rail,
-  windows,
   water,
   chair,
-  leaf,
   hedge,
 } from "./architecture";
 import { palms } from "./astra";
@@ -24,11 +20,9 @@ import type { MasterPlot } from "./masterplans";
 // Two neighbouring villas sold as separate listings that share one site.
 // Local +Z faces the sea; each pool sits on the seaward side of its house.
 const grass = finish("#7f9a4a"),
-  gravel = finish("#a7a39b"),
   roofTile = finish("#8d8f8f"),
   clay = finish("#b8673f"),
-  solar = finish("#2b3e5f", 0.3, 0.3),
-  asphalt = finish("#8a8680");
+  solar = finish("#2b3e5f", 0.3, 0.3);
 const { lerp, smoothstep } = T.MathUtils;
 
 // A pad that is level across the site and eases back into the real terrain.
@@ -47,191 +41,6 @@ function padHeight(heading: number, half: [number, number], centre: [number, num
 function plot(n: string, title: string, id: string, x: number, z: number, y = 0): MasterPlot {
   return { n, title, id, x, y, z, yaw: 0, radius: 38, rise: 19, turn: 0.42 };
 }
-// ---------------------------------------------------------------------------
-// Five Islands Estate, Taling Ngam: Baan Sang (left on the masterplan) and
-// Baan Hin (right), either side of the estate drive, with the Phase 2 land
-// below the road. Traced from the developer's masterplan at about 7.3 px per
-// metre; the 24 m pools fix the scale. The plan's north arrow points left, so
-// the sea (+Z) is due west; the two villas line up with their roofs on the
-// satellite image.
-export const FIVE_ISLANDS_HEADING = -Math.PI / 2;
-// Masterplan pixels to metres, then shifted so the estate is centred.
-const FX = (u: number) => (u - 1010) / 7.3 + 22.5,
-  FZ = (v: number) => (v - 470) / 7.3 - 7;
-const sang = "five-islands-hillside-villa-samui",
-  hin = "five-islands-stone-pavilion-villa-samui",
-  land = "five-islands-seaview-hillside-land-4villa-estate";
-// Single-storey stone wing with a gravel roof and a teak-screened corridor.
-function wing(g: T.Group, x: number, z: number, w: number, d: number, h = 3.3) {
-  box(g, stone, w, h, d, x, 0, z);
-  for (let i = 0; i < d / 1.4; i++)
-    box(g, teak, 0.1, h - 0.4, 0.5, x + w / 2 + 0.06, 0.2, z - d / 2 + 0.7 + i * 1.4);
-  box(g, white, w + 1, 0.32, d + 0.6, x, h, z);
-  box(g, gravel, w - 0.2, 0.05, d - 0.2, x, h + 0.32, z);
-}
-export const fiveIslandsPlots = [
-  plot("Hillside", "Hillside Villa · 270° Five-Islands views", sang, 1, 4),
-  plot("Stone Pavilion", "Stone Pavilion Villa · infinity pool", hin, 43, -2.5),
-  { ...plot("Land", "Phase 2 land · 4-villa estate plan", land, FX(1000), FZ(780)), radius: 72, rise: 42 },
-];
-export const fiveIslandsHeight = padHeight(FIVE_ISLANDS_HEADING, [76, 52], [0, 0]);
-// Phase 2 concept villas on the land for sale: house, pool and carport, as
-// drawn on the masterplan, in pale render white.
-const concept: [number[], number[], number[]][] = [
-  [
-    [410, 550, 515, 660],
-    [345, 578, 420, 640],
-    [545, 610, 615, 680],
-  ],
-  [
-    [715, 720, 860, 835],
-    [688, 765, 750, 810],
-    [840, 665, 900, 715],
-  ],
-  [
-    [950, 742, 1100, 830],
-    [935, 775, 1000, 830],
-    [1055, 655, 1100, 700],
-  ],
-  [
-    [1185, 700, 1345, 800],
-    [1188, 755, 1255, 805],
-    [1250, 590, 1315, 640],
-  ],
-];
-const rect = (r: number[]) => ({
-  x: FX((r[0] + r[2]) / 2),
-  z: FZ((r[1] + r[3]) / 2),
-  w: (r[2] - r[0]) / 7.3,
-  d: (r[3] - r[1]) / 7.3,
-});
-// Estate road from the main gate, curving along the top of the Phase 2 land.
-const estateRoad = [
-  [365, 450],
-  [560, 560],
-  [760, 610],
-  [1010, 620],
-  [1250, 600],
-  [1330, 560],
-];
-export function fiveIslands(root: T.Group) {
-  const g = new T.Group();
-  g.position.set(22.5, 0, -7);
-  root.add(g);
-  box(g, grass, 74, 0.04, 64, 0, -0.02, -11);
-  box(root, finish("#93a85e"), 150, 0.03, 104, 0, -0.06, 0);
-  // Estate drive between the two villas, joining the estate road below them.
-  box(g, asphalt, 4, 0.05, 60, 0.5, 0.01, -11);
-  for (let i = 1; i < estateRoad.length; i++) {
-    const [u0, v0] = estateRoad[i - 1],
-      [u1, v1] = estateRoad[i];
-    const a = new T.Vector3(FX(u0), 0.03, FZ(v0)),
-      b = new T.Vector3(FX(u1), 0.03, FZ(v1));
-    const piece = box(root, asphalt, 5, 0.05, a.distanceTo(b) + 2.5, (a.x + b.x) / 2, 0.01, (a.z + b.z) / 2);
-    piece.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
-  }
-  // Estate office by the main gate.
-  wing(root, FX(445), FZ(395), 12, 13, 3);
-  for (const [house, water_, carport] of concept) {
-    const h = rect(house),
-      p = rect(water_),
-      c = rect(carport);
-    box(root, white, h.w, 3.3, h.d * 0.8, h.x, 0, h.z - h.d * 0.1);
-    box(root, white, h.w + 0.8, 0.3, h.d * 0.8 + 0.8, h.x, 3.3, h.z - h.d * 0.1);
-    windows(root, h.x, 0.05, h.z + h.d * 0.3 + 0.05, h.w - 2, 2.8, Math.round(h.w / 2.4));
-    box(root, paving, h.w, 0.08, h.d * 0.2, h.x, 0, h.z + h.d * 0.4);
-    water(root, p.x, p.z, p.w, p.d, 0.1);
-    box(root, white, c.w, 3, c.d, c.x, 0, c.z);
-  }
-  // Baan Sang: pool across the front, living pavilion, a long wing up the left
-  // side and a lawned courtyard with the carpark beside the drive.
-  const sangG = new T.Group();
-  sangG.name = "Baan Sang";
-  g.add(sangG);
-  poolDeck(sangG, -21.9, 9.2, 24, 3.9, 15.3, 4.1);
-  pavilion(sangG, -19.5, 1.4, 19.9, 11.6);
-  box(sangG, teak, 4.8, 0.12, 8, -32, 0, 3.5);
-  for (let i = 0; i < 9; i++) box(sangG, teak, 0.12, 0.18, 8, -34.2 + i * 0.55, 3.3, 3.5);
-  for (const [px, pz] of [
-    [-34.2, 7.3],
-    [-29.8, 7.3],
-    [-34.2, -0.3],
-  ])
-    box(sangG, coal, 0.15, 3.3, 0.15, px, 0, pz);
-  gardenWing(sangG, -25, -14.5, 7.6, 19.2, 1);
-  box(sangG, paving, 9, 0.08, 5, -10.8, 0, -24);
-  box(sangG, white, 8.5, 0.6, 0.3, -10.8, 0, -26.6);
-  garden(sangG, [
-    [-14, -16, 1.3],
-    [-10, -12, 1.1],
-    [-16, -8, 1.2],
-    [-8, -18, 1.5],
-    [-12, -20.5, 1],
-  ]);
-  // V7: reflecting pond returning behind the kitchen wing and garden path.
-  water(sangG, -30, -14.5, 2, 19.2, 0.03);
-  water(sangG, -25, -25, 11.5, 1.45, 0.03);
-  lounge(local(sangG, -32, 0.12, 1), 0, 0);
-  for (let i = 0; i < 13; i++) box(sangG, paving, 1.55, 0.1, 1.12, -7.4, 0, -21 + i * 1.26);
-  // Baan Hin: 24 m pool and deck below the main pavilion, an L-shaped wing
-  // running up the east side (bedrooms over two floors, then the kitchen
-  // pavilion at the top) and the lawned courtyard on the drive side, as in
-  // the developer's floor plans.
-  const hinG = new T.Group();
-  hinG.name = "Baan Hin";
-  g.add(hinG);
-  poolDeck(hinG, 20.1, 3.4, 24, 3, 8.6, 4.6, true);
-  pavilion(hinG, 21.5, -4.3, 17.3, 11.6);
-  box(hinG, teak, 3.6, 0.1, 7, 10.6, 0, -1);
-  for (let i = 0; i < 7; i++) box(hinG, teak, 0.12, 0.18, 7, 9.1 + i * 0.5, 3.3, -1);
-  gardenWing(hinG, 26.9, -20.45, 6.7, 20.7, -1);
-  gardenWing(hinG, 27.8, -18.75, 4.8, 12.9, -1, 3.3, 3);
-  gardenWing(hinG, 29.9, -34.55, 8.4, 7.5, -1, 0, 3.1, true);
-  box(hinG, grass, 15, 0.06, 20, 15.6, 0, -22.3);
-  garden(hinG, [
-    [11, -16, 1.3],
-    [16, -24, 1.2],
-    [12, -29, 1.1],
-    [19, -14, 1.4],
-    [10, -21, 1.2],
-    [20, -30, 1.3],
-  ]);
-  // V8: pond by the kitchen, second pond at the entry and covered walkway.
-  water(hinG, 10.95, -13, 6.5, 2.35, 0.03);
-  water(hinG, 28, -28.85, 5.6, 2.45, 0.04);
-  box(hinG, boards, 2.04, 0.12, 26, 22.42, 0.01, -23);
-  box(hinG, paving, 7, 0.1, 6, 10, 0.01, -36.3);
-  box(hinG, paving, 1.38, 0.08, 21, 7, 0.01, -23);
-  lounge(local(hinG, 10.65, 0.1, -2.9), 0, 0);
-  for (const x of [9.1, 12.1]) for (const z of [-4.15, 2.1]) box(hinG, teak, 0.14, 3.3, 0.14, x, 0, z);
-  // Tree belts along the plot lines and above the road, as drawn.
-  let seed = 11;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const trees: number[][] = [];
-  for (let i = 0; i < 12; i++)
-    trees.push([-2.5 - rand(), -40 + i * 3.3, 1 + rand()], [3.6 + rand(), -38 + i * 3.1, 1 + rand()]);
-  for (let i = 0; i < 10; i++)
-    trees.push([-36.5, -36 + i * 5, 1.3 + rand()], [35.5, -38 + i * 5, 1.3 + rand()]);
-  garden(g, trees);
-  for (const [x, z] of [
-    [-22, 18.45],
-    [20, 12.3],
-  ])
-    garden(
-      g,
-      Array.from({ length: 31 }, (_, i) => [x - 12 + i * 0.8, z, 0.48 + 0.19 * Math.sin(i)]),
-    );
-  const verge: number[][] = [];
-  for (let i = 0; i < 55; i++) verge.push([-74 + rand() * 52, -46 + rand() * 29, 1.3 + rand() * 1.9]);
-  garden(root, verge);
-  palms(g, [
-    [-36, 12, 6],
-    [36, 6, 6.5],
-    [-3, 11, 5.5],
-    [4.5, 2, 6],
-  ]);
-}
-
 // ---------------------------------------------------------------------------
 // Samrong Bay, Plai Laem: two hillside villas that step down to their pools,
 // as in the drone photo. Beachfront Four-Bedroom (left, seen from the sea) and

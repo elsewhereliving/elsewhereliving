@@ -1,5 +1,5 @@
 ---
-import { explorerUrl } from "../lib/explorerLinks";
+import { explorerUrl, hiddenFrom3d } from "../lib/explorerLinks";
 import Button from "./Button.astro";
 import destinations from "../data/destinations.json";
 import { designFor } from "../lib/island/catalog";
@@ -14,7 +14,7 @@ interface Props {
   hide3d?: boolean;
 }
 const { id, market, mobile = false, video = "", hide3d = false } = Astro.props;
-const destination = hide3d ? undefined : destinations.find(({ name }) => market.includes(name));
+const destination = hide3d || hiddenFrom3d.has(id) ? undefined : destinations.find(({ name }) => market.includes(name));
 const path = destination ? explorerUrl(destination.id) : "";
 const videoUrl = /^https?:\/\//.test(video.trim()) ? video.trim() : "";
 ---

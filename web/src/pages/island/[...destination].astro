@@ -1,5 +1,5 @@
 ---
-import { explorerHome, explorerUrl, mainSite } from "../../lib/explorerLinks";
+import { explorerHome, explorerUrl, hiddenFrom3d, mainSite } from "../../lib/explorerLinks";
 import { designFor } from "../../lib/island/catalog";
 import { getListings, getRentals } from "../../lib/content";
 import { optImg } from "../../lib/img";
@@ -67,7 +67,7 @@ const records = [
   };
 });
 // Missing coordinates share the nearest published pin to their neighborhood centroid.
-const places = records.map((p) => {
+const places = records.filter((p) => !hiddenFrom3d.has(p.id)).map((p) => {
   if (p.coords) return { ...p, approximate: false };
   const nearby = records.filter((q) => q.area === p.area && q.coords).map((q) => q.coords!);
   if (!nearby.length)

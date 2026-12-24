@@ -89,11 +89,6 @@ export async function engine(
             .add(new vec(shared.x, shared.y, shared.z).applyAxisAngle(new vec(0, 1, 0), design.heading)),
         ];
       }
-      // Leave a garden between the two conceptual footprints without moving the listing address.
-      if (p.id === tongKrut[0]) {
-        const heading = designFor(p.id)!.heading;
-        return [p, new vec(x + 10 * Math.cos(heading), 2, z - 10 * Math.sin(heading))];
-      }
       const base = masterplan(design?.build)?.base;
       return [p, new vec(x, tongKrut.includes(p.id) ? 2 : (base ?? Math.max(2, field.h(x, z))), z)];
     }),
@@ -194,6 +189,7 @@ export async function engine(
     orbit.maxDistance = overview() * 1.45;
     pins.hidden = false;
     land.visible = true;
+    camera.zoom = 1;
     camera.clearViewOffset();
     sun.target.position.set(0, 0, 0);
     sun.position.set(-4, 4, 2);
@@ -240,6 +236,8 @@ export async function engine(
   const tools = document.querySelector<HTMLElement>("#tour")!;
   const move = document.querySelector<HTMLButtonElement>("#move")!;
   let viewIndex = -1;
+  let outlook = false;
+  let cameraFloor = 0.35;
   let plotIndex = 1;
   const plotPins = document.createElement("div");
   plotPins.id = "plotPins";
@@ -289,7 +287,12 @@ export async function engine(
     }
     viewIndex = index;
     tools.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => {
-      button.setAttribute("aria-pressed", String(Number(button.dataset.view) === index));
+      const i = Number(button.dataset.view);
+      button.setAttribute("aria-pressed", String(i === index));
+      if (button.hasAttribute("data-outlook")) {
+        button.hidden = i !== index && i !== index + 1;
+        if (!button.hidden) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
     });
     const { end, finish } = closePose(p);
     fly(end, finish, false, p);
@@ -351,18 +354,22 @@ export async function engine(
       (label, i) => {
         const button = document.createElement("button");
         button.textContent = label;
+        if (views[i - 1]?.outlook && designFor(p.id)?.build === "fahsai") {
+          button.dataset.outlook = "";
+          button.hidden = viewIndex !== i - 1 && viewIndex !== i - 2;
+        }
         button.onclick = () => showView(p, i - 1);
         return button;
       },
     );
     const build = designFor(p.id)?.build;
-    if (build === "noma" || masterplan(build)) {
+    if (build === "noma" || build === "fahsai" || masterplan(build)) {
       buttons[0].textContent = "Masterplan";
       buttons.forEach((button, i) => {
         button.dataset.view = String(i - 1);
         button.setAttribute("aria-pressed", String(i - 1 === viewIndex));
       });
-      createPlotPins(masterplan(build));
+      if (build !== "fahsai") createPlotPins(masterplan(build));
     }
     const plan = masterplan(build);
     const group = collection(plan);
@@ -412,6 +419,9 @@ export async function engine(
     const plan = masterplan(design?.build);
     const views = tour(p.id, p.offPlan, plotIndex);
     const view = views[viewIndex];
+    outlook = !!view?.outlook;
+    camera.zoom = outlook && mobile() ? 0.84 : 1;
+    cameraFloor = view?.floor ?? 0.35;
     orbit.maxPolarAngle = view?.maxPolarAngle ?? defaultPolarLimit;
     if (design && p.coastal && viewIndex === views.length) {
       // Look outward past the home, keeping the mapped shore and ridgeline in frame.
@@ -455,7 +465,7 @@ export async function engine(
         finish: localVector(
           ...(mobile() && view.mobileOffset ? view.mobileOffset : view.offset),
         ).multiplyScalar(
-          view.maxPolarAngle !== undefined && design.build === "casaMira"
+          view.outlook || (view.maxPolarAngle !== undefined && design.build === "casaMira")
             ? 1
             : mobile() && view.maxPolarAngle !== undefined && collection(plan)
               ? Math.min(1.29, 1 / camera.aspect)
@@ -569,7 +579,9 @@ export async function engine(
       generator.dispose();
       room.dispose();
     }
-    const radius = anchors.has(p) ? 145 : Math.max(32, designFor(p.id)?.span ?? 32);
+    const build = designFor(p.id)?.build;
+    const radius =
+      build === "fahsai" ? 110 : anchors.has(p) ? 145 : Math.max(32, designFor(p.id)?.span ?? 32);
     Object.assign(sun.shadow.camera, {
       left: -radius,
       right: radius,
@@ -580,20 +592,14 @@ export async function engine(
     sun.shadow.camera.updateProjectionMatrix();
     sun.target.position.copy(anchors.get(p) ?? (masterplan(designFor(p.id)?.build) ? at : closePose(p).end));
     // Illuminate the east-facing glass facade from the bay in the morning.
-    const light = designFor(p.id)?.build === "sunrise" ? new vec(78, 61, 43) : new vec(-75, 85, 46);
+    const light =
+      build === "fahsai"
+          ? new vec(72, 84, 42)
+          : build === "sunrise"
+            ? new vec(78, 61, 43)
+            : new vec(-75, 85, 46);
     sun.position.copy(sun.target.position).add(light.multiplyScalar(radius / 32));
-    const neighbour = tongKrut.includes(p.id)
-      ? places.find((q) => p.id !== q.id && tongKrut.includes(q.id))
-      : undefined;
-    local = site(
-      field,
-      terrain,
-      anchors.get(p) ?? at,
-      p.id,
-      p.coastal,
-      () => (dirty = true),
-      neighbour && { id: neighbour.id, at: positions.get(neighbour)! },
-    );
+    local = site(field, terrain, anchors.get(p) ?? at, p.id, p.coastal, () => (dirty = true));
     island.add(local.group);
     configureTour(p);
     orbit.enablePan = orbit.screenSpacePanning = !!p.model;
@@ -707,7 +713,7 @@ export async function engine(
       const lift = Math.max(
         0,
         (anchors.get(current)?.y ?? positions.get(current)!.y) +
-          0.35 -
+          cameraFloor -
           (anchors.has(current) ? 14 : 0) -
           orbit.target.y,
       );
@@ -763,13 +769,17 @@ export async function engine(
         -dx * framing,
         mobile()
           ? innerHeight *
-              (masterplan(designFor(current.id)?.build) && viewIndex === -1 ? 0.166 : 0.16 * framing)
+              (outlook
+                ? 0.085
+                : masterplan(designFor(current.id)?.build) && viewIndex === -1
+                  ? 0.166
+                  : 0.16 * framing)
           : 0,
         innerWidth,
         innerHeight,
       );
       const coastView =
-        designFor(current.id)?.build === "casaMira" && orbit.maxPolarAngle > defaultPolarLimit;
+        outlook || (designFor(current.id)?.build === "casaMira" && orbit.maxPolarAngle > defaultPolarLimit);
       fog.density =
         haze +
         close *
@@ -838,6 +848,12 @@ export async function engine(
     },
     zoom(factor: number) {
       if (flight) return;
+      // Zoom the landscape from a fixed terrace instead of backing through the house.
+      if (current && outlook) {
+        camera.zoom = T.MathUtils.clamp(camera.zoom / factor, 0.8, 4);
+        dirty = true;
+        return;
+      }
       camera.position.sub(orbit.target).multiplyScalar(factor).add(orbit.target);
       orbit.update();
     },
