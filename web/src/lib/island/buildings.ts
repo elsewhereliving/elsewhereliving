@@ -186,7 +186,7 @@ export const buildings: Record<string, Building> = {
     heading: -1.6,
   },
   "banyan-tree-oceanus": { style: "ocean", floors: 5, count: 1, width: 34, depth: 19, heading: -1.6 },
-  "eden-residences-4bed-penthouse-gardens-of-eden-c403": {
+  "eden-residences-4bed-penthouse-gardens-of-eden-d402": {
     style: "eden",
     floors: 4,
     count: 7,
