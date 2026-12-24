@@ -11,5 +11,6 @@ export const hiddenFrom3d = new Set([
   "five-islands-hillside-villa-samui",
   "five-islands-stone-pavilion-villa-samui",
   "five-islands-seaview-hillside-land-4villa-estate",
+  "r-samui-taling-ngam-five-islands-4bed-villa",
 ]);
 export const mainSite = live ? "https://elsewhere.living" : "";
