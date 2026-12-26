@@ -11,7 +11,7 @@ export async function GET() {
     price: "$" + Math.round(u.priceNum).toLocaleString("en-US"),
     place: [u.area, u.market, u.country].join(", "),
     beds: u.kind === "land" ? "Land lot" : u.bedsText === "Studio" ? "Studio" : u.bedsText + (u.bedsText === "1" ? " bedroom" : " bedrooms"),
-    tenure: u.tenure.join(" or ") + (u.leaseTerm && !u.freehold ? " (" + u.leaseTerm + ")" : "") + (u.freeholdOption ? ", also sold freehold to Thai buyers or through a Thai company" : ""),
+    tenure: u.tenure.join(" or ") + (u.leaseTerm && !u.freehold ? " (" + u.leaseTerm + ")" : "") + (u.freeholdOption ? ", also sold freehold to Thai buyers only" : ""),
     completion: u.completion || "",
     roi: [u.roi?.projected?.text, u.roi?.guaranteed?.text].filter(Boolean).join(", or "),
     url: "https://elsewhere.living" + u.href,
