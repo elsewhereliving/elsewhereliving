@@ -205,7 +205,7 @@ function UnitCard({ u, why, budget, lead, strategy }: { u: HubUnit; why: string;
       : <span className="ew-iv-muted">On request</span>],
     ["Completion", u.completion || <span className="ew-iv-muted">To be confirmed</span>],
   ];
-  if (u.freeholdOption) rows.push(["Freehold", "Also sold freehold, to Thai buyers or through a Thai company"]);
+  if (u.freeholdOption) rows.push(["Freehold", "Also sold freehold, to Thai buyers only"]);
   if (u.leaseTerm && !u.freehold) rows.push(["Lease", u.leaseTerm]);
   if (u.listedDeveloper) rows.push(["Developer", `Listed on the stock exchange (${u.listedDeveloper})`]);
   if (u.unitsLeft != null) rows.push(["Availability", u.unitsLeft === 0 ? "Sold out" : `${u.unitsLeft}${u.unitsTotal ? ` of ${u.unitsTotal}` : ""} unit${u.unitsLeft === 1 && !u.unitsTotal ? "" : "s"} left`]);

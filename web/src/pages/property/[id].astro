@@ -55,6 +55,15 @@ if (l.ownership) specs.push(["Ownership", l.ownership]);
 // carries a return figure (a leasehold lot in a resort profit pool).
 if (l.yield) specs.push([isLand && !/%/.test(l.yield) ? "Status" : (/roi/i.test(l.yield) ? "Projected ROI" : "Projected yield"), l.yield]);
 
+// Land in Thailand can't be owned by foreigners, so "Freehold" on a villa or plot
+// needs saying who it applies to. Condominiums are different (49% foreign quota).
+const thaiFreeholdNote =
+  ["Koh Samui", "Phuket", "Bangkok"].includes(l.market) && l.type !== "Condominium" && /freehold/i.test(l.ownership || "")
+    ? isLand
+      ? "Foreign buyers can't own land in Thailand, so freehold applies to Thai buyers. Ask us whether a registered lease of up to 30 years is available on this plot."
+      : "Foreign buyers can't own land in Thailand, so freehold of the land applies to Thai buyers. Foreigners usually own the building and lease the land for up to 30 years. Ask us how this home can be held."
+    : null;
+
 const priceTooltip = l.priceOriginal
   ? `Shown in USD — originally ${l.priceOriginal}${l.priceCurrency ? ` (${l.priceCurrency})` : ""}`
   : undefined;
@@ -158,6 +167,11 @@ const jsonLd = [
                   <span style="font-family:var(--font-serif); font-weight:400; font-size:17px; color:var(--charcoal); text-align:right;">{value}</span>
                 </div>
               ))}
+              {thaiFreeholdNote && (
+                <p style="margin:14px 0 0; font-family:var(--font-sans); font-weight:300; font-size:13px; line-height:1.6; color:var(--text-body);">
+                  {thaiFreeholdNote} <a href="/buying-guide/" class="ew-textlink" style="color:var(--navy); text-decoration:underline;">Buying Guide</a>
+                </p>
+              )}
             </div>
 
             <ModelLink mobile id={l.id} market={l.market} video={film.url} hide3d={l.offMarket} />
