@@ -22,12 +22,20 @@ const destinations = Array.from(
 const items: RentalItem[] = rentals.map((r) => ({ ...slimRental(r), dest: rentDest(r.location) }));
 
 const HERO_IMAGE = "/assets/imagery/c-chairs.jpg";
+// Destination hubs with their own landing pages. Linked here as real <a href>
+// tiles so /rentals/ is a crawlable parent of every rental market URL.
+const DEST_TILES = [
+  { name: "Koh Samui", img: "/assets/imagery/samui-card.jpg" },
+  { name: "Phuket", img: "/assets/imagery/phuket-card.jpg" },
+  { name: "Bali", img: "/assets/imagery/bali-card.jpg" },
+  { name: "Lombok", img: "/assets/imagery/rental-lombok-twinwing.jpg" },
+] as const;
 ---
 <Base
   current="rentals"
   transparentNav={true}
-  title="Luxury Villas for Rent in Koh Samui, Phuket, Bali & Lombok | Elsewhere Living"
-  description="Luxury villas for rent in Koh Samui, Phuket, Bali and Lombok — private pool villas and fully staffed estates for short stays. Stay in the calibre of home we sell."
+  title="Villa Rentals in Koh Samui, Phuket & Bali | Elsewhere Living"
+  description="Private pool villas for rent in Koh Samui, Phuket, Bali and Lombok — staffed homes for short stays, booked directly with us."
 >
   <!-- PageHeader — dark full-bleed hero -->
   <section
@@ -66,6 +74,30 @@ const HERO_IMAGE = "/assets/imagery/c-chairs.jpg";
         home we sell, available to book for short stays. Many of our buyers began as guests who
         didn't want to leave.
       </p>
+    </div>
+  </section>
+
+  <!-- Destination hubs — crawlable links to /rentals/<market>/ -->
+  <section style="background:var(--paper); padding:clamp(40px, 5vw, 64px) clamp(20px, 4vw, 56px) 0;">
+    <div style="max-width:1320px; margin:0 auto;">
+      <div class="reveal" style="margin-bottom:28px;">
+        <SectionHead eyebrow="Where we rent" title="Browse villas by destination." max={640} />
+      </div>
+      <div class="reveal ew-rent-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+        {DEST_TILES.filter((m) => (RENT_MARKETS as readonly string[]).includes(m.name)).map((m) => (
+          <a href={rentMarketHref(m.name)} class="ew-rent-tile ew-grain" style="position:relative; aspect-ratio:3/4; overflow:hidden; background:var(--navy); display:block;">
+            <img src={optImg(m.img, "small")} srcset={optImgSrcset(m.img)} sizes={optImgSrcset(m.img) ? "(max-width: 720px) 92vw, 320px" : undefined} loading="lazy" decoding="async" alt={`Villas for rent in ${m.name}`} style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror={`this.onerror=null;this.removeAttribute('srcset');this.src='${m.img}'`} />
+            <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,12,18,0.05) 35%, rgba(10,12,18,0.66));"></div>
+            <div style="position:absolute; left:22px; right:22px; bottom:22px; text-align:left;">
+              <div style="font-family:var(--font-sans); font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.75); margin-bottom:8px;">Villas for rent</div>
+              <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px;">
+                <span style="font-family:var(--font-serif); font-weight:300; font-size:clamp(1.5rem,2.4vw,2.1rem); letter-spacing:-0.01em; color:var(--white);">{m.name}</span>
+                <span class="ew-rent-arrow" style="color:var(--butter); font-size:19px;">→</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 

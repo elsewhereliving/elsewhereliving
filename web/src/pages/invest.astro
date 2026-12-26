@@ -8,7 +8,7 @@ import { optImg, optImgSrcset } from "../lib/img";
 import { getListings, getSiteContent } from "../lib/content";
 import { getCountries } from "../lib/countries";
 import { getHubUnits } from "../lib/invest";
-import { breadcrumbLd, faqLd, itemListLd } from "../lib/seo";
+import { breadcrumbLd, faqLd, itemListLd, clip, DESC_MAX } from "../lib/seo";
 
 // Off-Plan Investment Hub — for overseas investors buying for return, not to
 // live in. Copy talks yield, completion, exit and management. The shortlist
@@ -85,8 +85,8 @@ const jsonLd = [
   transparentNav={true}
   navCtaHref="#hub"
   image="/assets/imagery/og-invest.jpg"
-  title={`Off-Plan Property Investment in Thailand & Bali — From $${fromK}K | Elsewhere Living`}
-  description={`${units.length} off-plan condos and villas under US$300K in ${marketList}, from $${fromK}K. Compare yield, completion date and freehold or leasehold ownership, and build a ranked shortlist in under a minute.`}
+  title={`Off-Plan from $${fromK}K in Thailand & Bali | Elsewhere Living`}
+  description={clip(`${units.length} off-plan condos and villas under US$300K in ${marketList}, from $${fromK}K. Compare yield, completion and ownership in a shortlist.`, DESC_MAX)}
 >
   <!-- Hero -->
   <section class="ew-grain" style="position:relative; overflow:hidden; color:var(--white); background:var(--navy); min-height:min(78vh, 720px); display:flex; align-items:flex-end;">

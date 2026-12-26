@@ -1,6 +1,7 @@
 import destinations from "../src/data/destinations.json";
 
-const DUPLICATE_HOSTS = ["www.elsewhere.living", "elsewhereliving.pages.dev"];
+// www.elsewhere.living is redirected for every path in functions/_middleware.ts.
+const DUPLICATE_HOSTS = ["elsewhereliving.pages.dev"];
 
 interface PageContext {
   request: Request;
@@ -11,7 +12,7 @@ interface PageContext {
 // Both hostnames use the same Pages deployment, including the terrain and image assets.
 export async function onRequest({ request, next, env }: PageContext) {
   const url = new URL(request.url);
-  // One address for search engines: www and the Pages test address serve the same
+  // One address for search engines: the Pages test address serves the same
   // site, so send visitors and crawlers to elsewhere.living. /admin stays put
   // because its GitHub sign-in is tied to the address it was opened on. Preview
   // deployments (<hash>.elsewhereliving.pages.dev) are not matched.

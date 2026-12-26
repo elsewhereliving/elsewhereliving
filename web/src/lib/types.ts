@@ -81,6 +81,10 @@ export interface Listing {
   /** Studio: per-image focal map keyed by URL. */
   focals?: Record<string, string>;
   blurb: string;
+  /** Optional search title. Used when the generated title would collide or clip poorly. */
+  seoTitle?: string;
+  /** Optional search snippet. Used when the generated description would collide. */
+  seoDescription?: string;
   detail: string;
   features: Feature[];
 }
@@ -128,6 +132,10 @@ export interface Rental {
   imageFocal?: string;
   focals?: Record<string, string>;
   blurb: string;
+  /** Optional search title. Used when the generated title would collide or clip poorly. */
+  seoTitle?: string;
+  /** Optional search snippet. Used when the generated description would collide. */
+  seoDescription?: string;
   detail: string;
   features: Feature[];
 }
