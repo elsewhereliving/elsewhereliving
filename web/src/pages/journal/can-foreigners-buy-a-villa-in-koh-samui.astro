@@ -12,7 +12,7 @@ const PATH = "/journal/can-foreigners-buy-a-villa-in-koh-samui/";
 const TITLE = "Can foreigners buy a villa in Koh Samui?";
 const DESC = "Foreigners can own a villa in Koh Samui, but not the land. How 30-year leases work, what it costs, and what to check first.";
 const HERO = "/assets/listings/thong-krut/01-aerial-estate.jpg";
-const TOUR = "/assets/listings/samui-cantilevered-hilltop-infinity-villa/up-mqre5n0d-1.jpg";
+const TOUR = "/assets/listings/thong-krut-8bed-panoramic-seaview-estate-villa/01.jpg";
 const SOFIA = "/assets/imagery/sofia-portrait.jpg";
 const CTA = "/assets/imagery/cta-journey.jpg";
 
@@ -36,7 +36,7 @@ const fees = [
   { t: "Specific business tax", r: "3.3%", b: "Generally if the seller has owned for under 5 years. Usually paid by the seller." },
   { t: "Stamp duty", r: "0.5%", b: "Only if business tax doesn't apply. Usually paid by the seller." },
   { t: "Withholding tax", r: "1% or sliding", b: "1% for companies, a sliding scale for individuals. Usually paid by the seller." },
-  { t: "Independent lawyer", r: "Around 1%", b: "Of the price, paid by the buyer. Our estimate." },
+  { t: "Independent lawyer", r: "About 1%", b: "Of the price. This is only an estimate: fees vary, so ask your lawyer for a quote. Paid by the buyer." },
 ];
 const steps = [
   { t: "Reserve", b: "You sign a reservation agreement and pay a deposit. Make sure it's refundable if the legal checks find a serious problem." },
@@ -112,10 +112,13 @@ const fallback = (s: string) => `this.onerror=null;this.removeAttribute('srcset'
       </div>
       <p>If full freehold in your own name matters most to you, look at condominiums. If you want a private pool, a garden and a sea view, you're almost certainly looking at a lease on the land.</p>
 
-      <a class="ja-tour ew-grain" href="https://www.youtube.com/watch?v=Jbqj2PsWFGg" target="_blank" rel="noopener">
-        <img src={optImg(TOUR, "main")} srcset={optImgSrcset(TOUR)} sizes="(max-width: 960px) 100vw, 760px" loading="lazy" onerror={fallback(TOUR)} alt="Infinity pool facing the sea at a hilltop villa in Koh Samui" />
-        <span class="ja-tour__p"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg> Watch the home tour</span>
-      </a>
+      <figure class="ja-fig">
+        <a class="ja-tour ew-grain" data-yt="RcgF8oRXAtU" href="https://www.youtube.com/watch?v=RcgF8oRXAtU" target="_blank" rel="noopener">
+          <img src={optImg(TOUR, "main")} srcset={optImgSrcset(TOUR)} sizes="(max-width: 960px) 100vw, 760px" loading="lazy" onerror={fallback(TOUR)} alt="Eight-bedroom hillside estate with sea views in Thong Krut, Koh Samui" />
+          <span class="ja-tour__p"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg> Watch the home tour</span>
+        </a>
+        <figcaption>Home tour: an eight-bedroom hillside estate in Thong Krut, Koh Samui. <a href="/property/thong-krut-8bed-panoramic-seaview-estate-villa/">See the villa</a></figcaption>
+      </figure>
 
       <h2 id="how">How foreigners buy a villa</h2>
       <h3>Own the building, lease the land</h3>
@@ -200,6 +203,18 @@ const fallback = (s: string) => `this.onerror=null;this.removeAttribute('srcset'
     </div>
   </section>
 
+  <script is:inline>
+    // Play the tour on the page; YouTube loads only after a click.
+    document.querySelectorAll("[data-yt]").forEach((a) => a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || a.querySelector("iframe")) return;
+      e.preventDefault();
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + a.dataset.yt + "?autoplay=1&rel=0";
+      f.title = "Home tour video"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+      a.appendChild(f);
+    }));
+  </script>
+
   <style is:global>
     .ja-hero { position:relative; overflow:hidden; background:var(--navy); color:var(--white); min-height:min(86vh, 820px); display:flex; align-items:flex-end; }
     .ja-hero > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -237,7 +252,12 @@ const fallback = (s: string) => `this.onerror=null;this.removeAttribute('srcset'
     .ja-own__c--navy { background:var(--navy); color:var(--white); }
     .ja-own__c--navy strong { color:var(--butter); }
 
-    .ja-tour { position:relative; display:block; overflow:hidden; margin:48px 0 0; aspect-ratio:3/2; }
+    .ja-tour { position:relative; display:block; overflow:hidden; margin:48px 0 0; aspect-ratio:16/9; background:var(--navy); }
+    .ja-tour iframe { position:absolute; inset:0; width:100%; height:100%; border:0; z-index:3; }
+    .ja-fig { margin:48px 0 0; }
+    .ja-fig .ja-tour { margin:0; }
+    .ja-fig figcaption { margin-top:12px; font-size:14.5px; line-height:1.5; color:#55585c; }
+    .ja-fig figcaption a { color:var(--navy); text-underline-offset:3px; }
     .ja-tour img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 1.2s var(--ease-out); }
     .ja-tour:hover img { transform:scale(1.03); }
     .ja-tour__p { position:absolute; z-index:2; left:22px; bottom:22px; display:inline-flex; align-items:center; gap:10px; padding:13px 22px 13px 16px; border-radius:999px; background:var(--butter); color:var(--navy); font:400 14.5px/1 var(--font-sans); }
