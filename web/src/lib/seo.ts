@@ -69,7 +69,8 @@ export function listingSeoDescription(l: Listing): string {
   const kind = l.type === "Condominium" ? "condominium" : l.type === "Land" ? "land plot" : "villa";
   const beds = l.type === "Land" ? "" : bedsText(l);
   const area = [locality(l.location), l.market].filter((p, i, a) => p && a.indexOf(p) === i).join(", ");
-  const price = l.priceNum ? ` — ${l.priceFrom ? "from " : ""}${l.price}` : "";
+  // l.price already carries "From " on starting prices (see formatUsd).
+  const price = l.priceNum ? ` — ${l.price.replace(/^From /, "from ")}` : "";
   const lead = `${[beds, kind].filter(Boolean).join(" ")} for sale in ${area}${price}.`;
   return clip(`${lead.charAt(0).toUpperCase()}${lead.slice(1)} ${l.blurb}`);
 }

@@ -31,3 +31,8 @@
 /invest/*
   Cache-Control: public, max-age=0, must-revalidate
   Cloudflare-CDN-Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+# The Pages test address is a full copy of the site: keep it out of search results.
+# (functions/index.ts redirects its top-level pages; this covers the deeper ones.)
+https://elsewhereliving.pages.dev/*
+  X-Robots-Tag: noindex
