@@ -712,7 +712,7 @@ function CTABand({
       color: "var(--white)"
     }
   }, /*#__PURE__*/React.createElement("img", {
-    src: "assets/imagery/cta-journey.jpg",
+    src: "assets/imagery/cta-sunset.jpg",
     alt: "",
     style: {
       position: "absolute",
