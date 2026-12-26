@@ -1,5 +1,9 @@
 # Cloudflare Pages redirects. The Astro build emits a real file per route,
 # so we only alias legacy paths here. 404s fall through to /404.html.
+# /sitemap.xml is also handled in functions/_middleware.ts: once Functions run,
+# _redirects is skipped for responses the Function itself returns.
+/sitemap.xml   /sitemap-index.xml   301
+/sitemap.xml/  /sitemap-index.xml   301
 /custom/*      /custom-homes/   301
 /custom        /custom-homes/   301
 /home          /                301

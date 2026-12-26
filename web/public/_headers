@@ -33,6 +33,7 @@
   Cloudflare-CDN-Cache-Control: public, max-age=300, stale-while-revalidate=3600
 
 # The Pages test address is a full copy of the site: keep it out of search results.
-# (functions/index.ts redirects its top-level pages; this covers the deeper ones.)
+# (functions/index.ts redirects its top-level pages; this covers the deeper ones.
+# www.elsewhere.living is redirected site-wide by functions/_middleware.ts.)
 https://elsewhereliving.pages.dev/*
   X-Robots-Tag: noindex

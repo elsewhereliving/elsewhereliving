@@ -25,6 +25,8 @@ import {
   breadcrumbLd,
   faqLd,
   itemListLd,
+  clip,
+  DESC_MAX,
 } from "../lib/seo";
 import type { Listing, Rental } from "../lib/types";
 
@@ -75,12 +77,15 @@ const priceMax = prices.length ? Math.max(...prices) : 0;
 const title = isSale
   ? `${noun} for Sale in ${market} | Elsewhere Living`
   : `Villas for Rent in ${market} | Elsewhere Living`;
-const description = [
-  isSale
-    ? `${count} ${noun.toLowerCase()} for sale in ${market}${priceMin ? `, from ${usd(priceMin)}` : ""}.`
-    : `${count} private villas for rent in ${market}${priceMin ? `, from ${usd(priceMin)} per night` : ""}.`,
-  text.intro,
-].join(" ");
+const description = clip(
+  [
+    isSale
+      ? `${count} ${noun.toLowerCase()} for sale in ${market}${priceMin ? `, from ${usd(priceMin)}` : ""}.`
+      : `${count} private villas for rent in ${market}${priceMin ? `, from ${usd(priceMin)} per night` : ""}.`,
+    text.intro,
+  ].join(" "),
+  DESC_MAX
+);
 
 // FAQs — a live price answer first, then the editorial ones.
 const priceFaq = priceMin

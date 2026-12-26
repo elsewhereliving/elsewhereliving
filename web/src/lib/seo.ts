@@ -14,6 +14,8 @@ import { optImg } from "./img";
 
 export const SITE = "https://elsewhere.living";
 const BRAND = "Elsewhere Living";
+export const TITLE_MAX = 60;
+export const DESC_MAX = 155;
 
 /** "Koh Samui" → "koh-samui" */
 export function marketSlug(name: string): string {
@@ -34,17 +36,49 @@ export const RENT_MARKETS = ["Koh Samui", "Phuket", "Bali", "Lombok"] as const;
 const has = (haystack: string, needle: string) =>
   !!needle && haystack.toLowerCase().includes(needle.toLowerCase());
 
-/** Where a property is, minus anything its title already says. */
-function placeSuffix(title: string, area: string, market: string): string {
-  const parts = [area, market].filter((p, i, a) => p && a.indexOf(p) === i && !has(title, p));
-  return parts.join(", ");
-}
-
 /** Cut at a word boundary so a description never ends mid-word. */
 export function clip(text: string, max = 300): string {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
-  return t.slice(0, t.lastIndexOf(" ", max - 1)).replace(/[\s,;:·—–-]+$/, "") + "…";
+  const idx = t.lastIndexOf(" ", max - 1);
+  const cut = (idx > 0 ? t.slice(0, idx) : t.slice(0, max - 1)).replace(/[\s,;:·—–-]+$/, "");
+  return cut + "…";
+}
+
+/** First candidate that already fits in a search-result title, else a clipped last resort. */
+export function fitTitle(candidates: string[], max = TITLE_MAX): string {
+  const cleaned = candidates.map((c) => c.replace(/\s+/g, " ").trim()).filter(Boolean);
+  for (const c of cleaned) {
+    if (c.length <= max) return c;
+  }
+  const fallback = cleaned[cleaned.length - 1] || cleaned[0] || BRAND;
+  return clipTitle(fallback, max);
+}
+
+const DANGLING_TITLE = /\s+(with|and|the|a|an|of|in|for|to|near|at|on|&)$/i;
+
+/** Clip a title at a word boundary without adding an ellipsis. */
+export function clipTitle(text: string, max = TITLE_MAX): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const idx = t.lastIndexOf(" ", max);
+  let cut = (idx > 0 ? t.slice(0, idx) : t.slice(0, max)).replace(/[\s,;:·|—–-]+$/, "");
+  while (DANGLING_TITLE.test(cut)) cut = cut.replace(DANGLING_TITLE, "");
+  return cut;
+}
+
+/** Keep the editorial name unique; add for-sale/for-rent (and market/brand) only when they fit. */
+export function detailTitle(name: string, intent: string, market: string, seoTitle?: string): string {
+  if (seoTitle) return clipTitle(seoTitle);
+  const shortIntent = /rent/i.test(intent) ? "for Rent" : "for Sale";
+  if (name.length > TITLE_MAX) return clipTitle(name);
+  return fitTitle([
+    `${name} · ${intent} in ${market} | ${BRAND}`,
+    `${name} · ${intent} in ${market}`,
+    `${name} · ${shortIntent}`,
+    `${name} | ${BRAND}`,
+    name,
+  ]);
 }
 
 const bedsText = (item: { beds?: number | string | null; bedsLabel?: string | null }) => {
@@ -56,39 +90,38 @@ const bedsText = (item: { beds?: number | string | null; bedsLabel?: string | nu
 
 // ---------------------------------------------------------------- detail pages
 
-// Editorial titles are long; search results show ~60 characters. Keep the
-// brand suffix only when it fits, so the words that matter aren't crowded out.
-const withBrand = (t: string) => (t.length + BRAND.length + 3 <= 70 ? `${t} | ${BRAND}` : t);
-
+// Search results show ~60 characters. Prefer the editorial name plus intent,
+// location and brand; drop pieces that would push the title over the limit.
 export function listingSeoTitle(l: Listing): string {
-  const where = placeSuffix(l.title, locality(l.location), l.market);
-  return withBrand(`${l.title} · For Sale${where ? ` in ${where}` : ""}`);
+  return detailTitle(l.title, "For Sale", l.market, l.seoTitle);
 }
 
 export function listingSeoDescription(l: Listing): string {
+  if (l.seoDescription) return clip(l.seoDescription, DESC_MAX);
   const kind = l.type === "Condominium" ? "condominium" : l.type === "Land" ? "land plot" : "villa";
   const beds = l.type === "Land" ? "" : bedsText(l);
   const area = [locality(l.location), l.market].filter((p, i, a) => p && a.indexOf(p) === i).join(", ");
   // l.price already carries "From " on starting prices (see formatUsd).
   const price = l.priceNum ? ` — ${l.price.replace(/^From /, "from ")}` : "";
   const lead = `${[beds, kind].filter(Boolean).join(" ")} for sale in ${area}${price}.`;
-  return clip(`${lead.charAt(0).toUpperCase()}${lead.slice(1)} ${l.blurb}`);
+  return clip(`${lead.charAt(0).toUpperCase()}${lead.slice(1)} ${l.blurb}`, DESC_MAX);
 }
 
 export function rentalSeoTitle(r: Rental): string {
-  const where = placeSuffix(r.title, locality(r.location), rentDest(r.location));
-  const noun = has(r.title, "villa") ? "For Rent" : "Villa for Rent";
-  return withBrand(`${r.title} · ${noun}${where ? ` in ${where}` : ""}`);
+  const dest = rentDest(r.location);
+  const intent = has(r.title, "villa") ? "For Rent" : "Villa for Rent";
+  return detailTitle(r.title, intent, dest, r.seoTitle);
 }
 
 export function rentalSeoDescription(r: Rental): string {
+  if (r.seoDescription) return clip(r.seoDescription, DESC_MAX);
   const dest = rentDest(r.location);
   const area = [locality(r.location), dest].filter((p, i, a) => p && a.indexOf(p) === i).join(", ");
   const beds = bedsText(r);
   const sleeps = r.guestsLabel || r.guests ? `, sleeps ${r.guestsLabel || r.guests}` : "";
   const price = r.nightlyNum ? ` — ${r.nightlyFixed ? "" : "from "}${r.nightly} per night` : "";
   const lead = `${[beds, "villa"].filter(Boolean).join(" ")} for rent in ${area}${sleeps}${price}.`;
-  return clip(`${lead.charAt(0).toUpperCase()}${lead.slice(1)} ${r.blurb}`);
+  return clip(`${lead.charAt(0).toUpperCase()}${lead.slice(1)} ${r.blurb}`, DESC_MAX);
 }
 
 // --------------------------------------------------------------------- JSON-LD

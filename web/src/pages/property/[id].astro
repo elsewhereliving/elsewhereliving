@@ -14,7 +14,7 @@ import EnquiryForm from "../../components/react/EnquiryForm.tsx";
 import { getListings, getAllListings, getSiteContent } from "../../lib/content";
 import { relatedListings } from "../../lib/related";
 import { optImg, ogImg } from "../../lib/img";
-import { listingSeoTitle, listingSeoDescription, listingLd, breadcrumbLd, saleMarketHref } from "../../lib/seo";
+import { listingSeoTitle, listingSeoDescription, listingLd, breadcrumbLd, saleMarketHref, clip, clipTitle, DESC_MAX } from "../../lib/seo";
 
 const { contact } = getSiteContent();
 import { viewText, viewList, statusList } from "../../lib/format";
@@ -73,8 +73,8 @@ const jsonLd = [
 <Base
   current="properties"
   transparentNav={false}
-  title={l.offMarket ? `${l.title} — Elsewhere Living` : listingSeoTitle(l)}
-  description={l.offMarket ? l.blurb : listingSeoDescription(l)}
+  title={l.offMarket ? clipTitle(`${l.title} — Elsewhere Living`) : listingSeoTitle(l)}
+  description={l.offMarket ? clip(l.blurb, DESC_MAX) : listingSeoDescription(l)}
   image={ogImg(l.image)}
   canonicalPath={`/property/${l.id}/`}
   jsonLd={l.offMarket ? undefined : jsonLd}
