@@ -95,6 +95,8 @@ const extraLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={noindex ? "noindex, nofollow, noarchive" : "index, follow, max-image-preview:large"} />
     <meta name="theme-color" content="#152644" />
+    {/* Google Search Console ownership — removing this un-verifies the site */}
+    {current === "home" && <meta name="google-site-verification" content="DlJG9aIfQwT2wY2a8Fp_hOx8QJVcb81g7i_IZ7VE4Es" />}
 
     <!-- Favicons -->
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/imagery/favicon-32.png" />
