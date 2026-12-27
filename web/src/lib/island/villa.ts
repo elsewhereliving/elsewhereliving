@@ -15,7 +15,7 @@ import { neighbourhood } from "./neighbourhood";
 import { ariya } from "./ariya";
 import { signature } from "./signature";
 import { peninsula } from "./peninsula";
-import { samrong } from "./pairs";
+import { fiveIslands, samrong } from "./pairs";
 import { noma } from "./noma";
 import { wayoo } from "./wayoo";
 import { fahsai } from "./fahsai";
@@ -254,6 +254,8 @@ const builders = {
   ariya,
   signature,
   peninsula,
+  fiveIslands,
+  fiveIslandsStay: fiveIslands,
   samrong,
   noma,
   wayoo,

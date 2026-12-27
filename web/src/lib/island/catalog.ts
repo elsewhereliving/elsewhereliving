@@ -2,7 +2,7 @@ import { rivaHeading } from "./riva";
 import { miraDesign } from "./casaMira";
 import { chawengHeading } from "./northHills";
 import { PENINSULA_HEADING } from "./peninsula";
-import { SAMRONG_HEADING } from "./pairs";
+import { FIVE_ISLANDS_HEADING, SAMRONG_HEADING } from "./pairs";
 // Each entry corresponds to a hand-built exterior in villa.ts. Listing
 // coordinates anchor the site. Heading (radians from south toward east)
 // and dimensions are visual estimates from the gallery, not survey data.
@@ -35,6 +35,16 @@ const signature = {
   pitch: 8,
   target: 2,
   pad: 182,
+} as const;
+const fiveIslands = {
+  name: "",
+  build: "fiveIslands",
+  heading: FIVE_ISLANDS_HEADING,
+  span: 150,
+  angle: 0,
+  pitch: 8,
+  target: 2,
+  pad: 75,
 } as const;
 const samrong = {
   name: "",
@@ -331,6 +341,10 @@ export const designs = {
     pitch: 0.32,
   },
   "plai-laem-beachside-seaview-2-3bed-pool-villas": peninsula,
+  "five-islands-hillside-villa-samui": fiveIslands,
+  "five-islands-stone-pavilion-villa-samui": fiveIslands,
+  "five-islands-seaview-hillside-land-4villa-estate": fiveIslands,
+  "r-samui-taling-ngam-five-islands-4bed-villa": { ...fiveIslands, build: "fiveIslandsStay" },
   "plai-laem-beachfront-cinema-swimup-villa": samrong,
   "plai-laem-seaview-16m-pool-villa": samrong,
   "bophut-hillside-two-bed-garden-loft": signature,
