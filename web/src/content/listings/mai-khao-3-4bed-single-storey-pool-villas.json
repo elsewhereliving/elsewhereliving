@@ -43,16 +43,20 @@
   "beds": 4,
   "bedsLabel": "3–4",
   "baths": "4–5",
-  "interior": "404–500 m²",
-  "plot": "600–947 m²",
-  "priceOriginalNum": 19900000,
+  "interior": "404–433 m²",
+  "plot": "600–692 m²",
+  "priceOriginalNum": 23900000,
   "priceCurrency": "THB",
   "priceFrom": true,
   "unitsTotal": 26,
-  "highlight": "Single-storey pool villas on wide plots, 900 metres from Mai Khao Beach, from ฿19,900,000.",
-  "blurb": "Twenty-six single-storey villas in the quiet north-west of Phuket, about 900 metres from Mai Khao Beach. Each has three or four bedrooms, a 10 × 4 m pool, a poolside pavilion and a plot of at least 600 m². Prices start from ฿19,900,000.",
-  "detail": "Mai Khao is one of the quieter parts of Phuket, known for its long, open beach. This neighbourhood of 26 villas is about 900 metres from the sand, and around 15 minutes from the airport.\n\nThe villas are on one level, built around a 10 × 4 m pool. The living room, dining area and kitchen face the water through wide glass doors, with a sloping ceiling and a row of high windows above. On the other side of the pool is a covered pavilion of about 19 m², a shaded place for lunch or a quiet hour. A separate Thai kitchen sits behind the main one.\n\nBedrooms open to the pool or to a small garden. The main suite has a dressing area and a bathroom with a freestanding bath. There is parking for two to three cars.\n\nVilla types:\nType A · 3 bed · 404 m² · plots of 600–701 m²\nType B1 · 4 bed · 481 m² · plots of 758–947 m²\nType B2 · 4 bed · 500 m² · plot of 897 m²\nType B3 · 4 bed · 484 m² · plot of 931 m²\n\nThe clubhouse has a pool, a gym, a children's playground and a small putting green.\n\nThe starting price of ฿19,900,000 comes from the developer's sales presentation of March 2026. Ask us for the current price list, what is included, the available villas and how each one can be held.\n\nNearby, by car:\nMai Khao Beach — 2 minutes\nBangkok Hospital clinic — 7 minutes\nYacht Haven Marina — 15 minutes\nPhuket Airport — 15 minutes\nBlue Canyon Country Club — 16 minutes\nThalang Hospital — 22 minutes\nBoat Avenue & Porto de Phuket — 30 minutes\n\nThe photos show a finished, furnished show villa and the clubhouse. Layouts and finishes vary by villa type. Completion dates, prices and availability should be confirmed before reserving.",
+  "highlight": "Four single-storey pool villas still available, 900 metres from Mai Khao Beach, from ฿23,900,000.",
+  "blurb": "Twenty-six single-storey villas in the quiet north-west of Phuket, about 900 metres from Mai Khao Beach. Each has three or four bedrooms, a 10 × 4 m pool, a poolside pavilion and a plot of at least 600 m². Four are listed as available, from ฿23,900,000.",
+  "detail": "Mai Khao is one of the quieter parts of Phuket, known for its long, open beach. This neighbourhood of 26 villas is about 900 metres from the sand, and around 15 minutes from the airport.\n\nThe villas are on one level, built around a 10 × 4 m pool. The living room, dining area and kitchen face the water through wide glass doors, with a sloping ceiling and a row of high windows above. On the other side of the pool is a covered pavilion of about 19 m², a shaded place for lunch or a quiet hour. A separate Thai kitchen sits behind the main one.\n\nBedrooms open to the pool or to a small garden. The main suite has a dressing area and a bathroom with a freestanding bath. There is parking for two to three cars.\n\nAvailable villas, from the developer's price list dated 22 December 2026. Sizes are approximate:\nVilla 11 · 4 bed, 5 bath · 433 m² · plot 600 m² · leasehold — ฿23,900,000 promotional price, usually ฿27,500,000\nVilla 01 · 3 bed, 4 bath · 404 m² · plot 692 m² · freehold — ฿26,600,000\nVilla 12 · 4 bed, 5 bath · 433 m² · plot 600 m² · leasehold — ฿27,500,000\nVilla 08 · 3 bed, 4 bath · 404 m² · plot 600 m² · leasehold, furnished — ฿28,900,000\n\nThe clubhouse has a pool, a gym, a children's playground and a small putting green.\n\nPrices include air conditioning, bathroom fittings, the pool, landscaping, and a kitchen island and counter bar. The promotional price of villa 11 does not include the kitchen. Unless a villa is marked furnished, curtains, chandeliers and other furniture are extra. The furniture package is ฿3,000,000 for villa 1 and ฿3,500,000 for villas 11 and 12.\n\nPayment plan, tied to construction progress:\nReservation — 2%\nContract signing, 30 days after reservation — 28%\nFoundation complete — 30%\nConstruction complete — 20%\nTransfer — 20%\n\nThe common area fee is ฿25 per m² of land per month, paid one year in advance. It covers security, rubbish collection, shared electricity, the clubhouse and shared gardens. There is a one-time sinking fund of ฿100,000, and transfer fees and taxes are generally split equally between buyer and seller.\n\nVilla 1 is offered as freehold and the other three as leasehold. Foreign buyers can't own land in Thailand, so freehold of the land applies to Thai buyers. The usual route for a foreign buyer is a registered lease of up to 30 years. Any renewal is a new agreement.\n\nNearby, by car:\nMai Khao Beach — 2 minutes\nBangkok Hospital clinic — 7 minutes\nYacht Haven Marina — 15 minutes\nPhuket Airport — 15 minutes\nBlue Canyon Country Club — 16 minutes\nThalang Hospital — 22 minutes\nBoat Avenue & Porto de Phuket — 30 minutes\n\nThe photos show a finished, furnished show villa and the clubhouse. Layouts and finishes vary by villa type. Completion dates and availability should be confirmed before reserving.",
   "features": [
+    {
+      "l": "4 of 26 villas available",
+      "i": "key"
+    },
     {
       "l": "900 m from Mai Khao Beach",
       "i": "waves"
@@ -82,7 +86,7 @@
       "i": "bath"
     },
     {
-      "l": "Plots of 600–947 m²",
+      "l": "Plots of 600–692 m²",
       "i": "plot"
     },
     {
@@ -102,5 +106,7 @@
       "i": "users"
     }
   ],
-  "created": 1798339011987
+  "created": 1798339011987,
+  "ownership": "Freehold or Leasehold",
+  "unitsLeft": 4
 }
