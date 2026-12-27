@@ -1,3 +1,5 @@
+import { courtyard } from "./phuket";
+import { projects as phuketProjects, sites as phuketSites } from "./phuketPlans";
 import { gateTarget, gateOffset, terraceView } from "./fahsai";
 import { isNaia } from "./naia";
 import { masterplan } from "./masterplans";
@@ -22,6 +24,90 @@ function view(label: string, target: XYZ, offset: XYZ): View {
 
 // Targets are in the development's local coordinates, before its map rotation.
 export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
+  if (id === "villa-boomerang-bophut")
+    return [
+      view("Drone", [0, 7, 0], [-24, 17, 43]),
+      view("Terrace", [0, 8, 0], [30, 16, 33]),
+      view("Pool", [0, 10, 1], [15, 2.1, 6]),
+      view("Garage", [-10, 3, 9], [-6, 1, 21]),
+      view("Roof", [0, 7, 0], [2, 50, 9]),
+    ];
+  if (id === "samui-panoramic-seaview-villa")
+    return [
+      view("Pool elevation", [-7, 9, 1], [1, 11, 51]),
+      view("Infinity pool", [-7, 7.25, 7.26], [13, 5, 12]),
+      view("Tennis", [28, 0.65, 0], [4, 12, 25]),
+      view("Boxing ring", [14, 3, -18], [4.9, 2.15, 9.7]),
+      view("Plan", [2, 0, -2], [0, 93, 1]),
+    ];
+  if (id === "chaweng-hill-5bed-sunrise-seaview-elevator-villa")
+    return [
+      view("Pool", [-3.8, 10.54, 6.7], [8, 1.63, 1]),
+      view("Dining", [6.9, 10.65, 6.58], [-6, 1.02, 0]),
+      view("Facade", [0, 8.32, 2], [2, 5.51, 36]),
+      view("Plan", [0, 7, 0], [0, 49, 2]),
+    ];
+  if (id === "laem-set-cliff-cascade-seaview-villa")
+    return [
+      view("Front", [0, 8.45, 0], [0, 7, 49]),
+      view("Plunge pool", [0, 2.4, 10], [0.3, 6, 8]),
+      view("Terraces", [0, 9, -1], [-19, 12, 21]),
+      view("Aerial", [0, 6, 0], [0, 54, 1]),
+    ];
+  if (id === "chaweng-noi-hillside-infinity-spa-estate")
+    return [
+      view("Drone", [0, 9, 0], [32, 27, 22]),
+      view("Front", [-1, 8.5, 0], [0, 8.2, 49]),
+      view("Infinity pool", [-2, 14, -3], [18, 7, 13]),
+      view("Suites", [-2, 6.4, 10], [6, 5, 27]),
+      view("Aerial", [0, 7, 0], [0, 62, 1]),
+    ];
+  if (id === "chaweng-noi-hillside-11bed-seaview-villa")
+    return [
+      view("Drone", [0, 9, 0], [1, 65, 0.01]),
+      view("Hillside", [0, 10, 1], [-7, 5, 50]),
+      view("Pool", [0, 11.7, 3], [14, 5, 10]),
+      view("Roof deck", [0, 14, -4], [-3, 7, 12]),
+      view("Garden suites", [0, 5, 12], [-7, 4, 26]),
+    ];
+  if (id === "chaweng-noi-curved-roof-hillside-villa")
+    return [
+      view("Facade", [0, 5.9, 2], [1, 2.7, 27]),
+      view("Pool", [0, 5, 2], [-8, 1.4, 13]),
+      view("Parking", [0, 4, 2], [-17, 4, 24]),
+      view("Aerial", [0, 4, 0], [0, 39, 2]),
+    ];
+  if (id === "taling-ngam-tong-krut-beachfront-villa")
+    return [
+      view("Beach", [0, 2.4, 0], [-2, 3, 47]),
+      view("Pool", [0, 2, -3], [1, 2.45, 26]),
+      view("Entrance", [0, 2, -34], [0, 13, -33]),
+      view("Aerial", [0, 0, -22], [0, 126, 1]),
+    ];
+  if (id === "thong-krut-four-villa-beachfront-estate")
+    return [
+      view("Drone", [0, 1, -6], [0, 143, 1]),
+      view("Villa pair", [-19, 0, 5], [-1, 71, 0.01]),
+      view("Beachfront", [0, 1, 22], [-13, 14, 68]),
+      view("Pool", [13, 1, 17], [-2, 3, 22]),
+      view("Courtyard", [26, 1, -10], [-7, 23, -7]),
+    ];
+  if (id === "chaweng-noi-mediterranean-pool-villa-enclave")
+    return [
+      view("Plan", [0, 0, 8], [0, 207, 2]),
+      { ...view("Lagoon", [-5, 1.55, -15], [-2, 1, 10]), mobileOffset: [-1.38, 0.69, 6.9] },
+      { ...view("L1", [-5, 1.88, -11], [-6.7, 0.57, 3.55]), mobileOffset: [-4.62, 0.39, 2.45] },
+      { ...view("L2", [-11.3, 2.75, -13.4], [6.28, 0.57, 3.6]), mobileOffset: [4.33, 0.39, 2.48] },
+      view("Pools", [-25, 1, 21], [5, 3.8, 12]),
+      view("Reception", [-11, 2.7, 53], [-5.1, 0.7, -12.4]),
+    ];
+  if (id === "lamai-balinese-4bed-pool-villa-enclave")
+    return [
+      view("Courtyard", [0, 2.57, 0], [-1.5, 0.57, 12]),
+      view("Pool", [-0.6, 2, 1], [-3.25, 0.09, 6]),
+      { ...view("Terrace", [5.5, 4.4, 2], [-10, 1, 3]), mobileOffset: [-7.2, 1, 2] },
+      view("Aerial", [0, 0, 0], [0, 142, 5]),
+    ];
   if (id === "ban-tai-modern-3bed-seaview-pool-villa")
     return [
       view("Pool", [-1, 1.5, 2], [4, 3.8, 13]),
@@ -161,6 +247,21 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       views.push(view("Boardwalk", [1.25, 0.94, 32], [-0.26, 2, -6]));
     }
     const selected = master.plots[plotIndex] ?? master.plots[0];
+    const index = phuketProjects.findIndex((project) => project.key === build);
+    if (index >= 0) {
+      const lot = phuketSites[index].lots.find((l) => l.n === Number(selected.n))!;
+      const { x, z, w, d } = lot;
+      const { target, offset } = courtyard(index, lot);
+      views.push(
+        {
+          ...view("Courtyard", target, offset),
+          // Phones widen eye-level views by 1.29; start closer so the eye stays inside the walls.
+          mobileOffset: offset.map((v) => v / 1.29) as XYZ,
+          maxPolarAngle: 1.54,
+        },
+        view("Plan", [x, 0, z], [0, Math.max(w, d) * 1.6, 0.15]),
+      );
+    }
     if (build === "miraSingle") {
       const { x, z } = selected;
       views.push(
@@ -215,15 +316,6 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       view("Waterfalls", [-16, 3.4, 6], [-17, 5, 21]),
       view("Terrace", [0, 6, -2], [5, 1.75, 12]),
     ];
-  if (id === "thong-krut-four-villa-beachfront-estate")
-    return [
-      view("Aerial", [0, 0, 0], [0, 148, 3]),
-      view("Beachfront", [15, 1.5, 22], [-19, 7, 39]),
-      view("Pool", [13, 1, 17], [-3, 3.5, 20]),
-      { ...view("Sea view", [27, 0.45, 49], [-1, 1.25, -31]), outlook: true, maxPolarAngle: 1.58 },
-      view("Courtyard", [26, 1, -10], [-7, 24, -7]),
-    ];
-  if (id === "taling-ngam-tong-krut-beachfront-villa") return [view("Beachfront", [0, 1, 0], [4, 32, 52])];
   if (id === "taling-ngam-ridge-saddle-development-land")
     return [
       view("1 · Panoramic", [-31, 11, -43], [-59, 30, 5]),

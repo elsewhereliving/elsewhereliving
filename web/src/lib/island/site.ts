@@ -8,7 +8,7 @@ import { gridGeometry, HeightField, imageryTexture } from "./world";
 import { designFor } from "./catalog";
 import { buildHome, disposeHome } from "./villa";
 
-// Separate beachfront sites with independent shoreline grading.
+// Each beachfront model is positioned at its own listing coordinates.
 export const tongKrut = ["thong-krut-four-villa-beachfront-estate", "taling-ngam-tong-krut-beachfront-villa"];
 
 // Local terrain uses the same world coordinates and elevation samples as
@@ -26,8 +26,7 @@ export function site(
     design = designFor(id);
   const { x, y, z } = at;
   const beachOrigin = tongKrut.includes(id) ? at : undefined;
-  const estate = design?.build === "thongKrut";
-  const beachEdge = estate ? 41 : 15;
+  const beachEdge = design?.build === "beachHouse" ? 22 : 41;
   // Swap whole cells only. Edge vertices interpolate the original mesh,
   // so the detail patch has no cracks or overlapping satellite surfaces.
   const { nx, nz } = terrain.userData.grid;
@@ -184,20 +183,17 @@ export function site(
         south = z + dz - beachOrigin.z;
       const along = east * cos - south * sin,
         across = east * sin + south * cos;
-      const shore = beachEdge + 9.5 - (estate ? 0 : 0.085 * along);
       const blend = Math.max(
-        T.MathUtils.smoothstep(Math.abs(along), 58, 105),
-        T.MathUtils.smoothstep(-across, beachEdge + 4, beachEdge + 65),
-        T.MathUtils.smoothstep(across, beachEdge + 24, beachEdge + 63),
+        T.MathUtils.smoothstep(Math.abs(along), 57, 95),
+        T.MathUtils.smoothstep(-across, 63, 102),
+        T.MathUtils.smoothstep(across, 70, 104),
       );
-      const sand = estate
-        ? Math.max(
-            -5,
-            1.78 -
-              0.7 * T.MathUtils.smoothstep(across, beachEdge, beachEdge + 2) -
-              0.115 * Math.max(0, across - beachEdge - 2),
-          )
-        : Math.max(-5, 1.78 - Math.max(0, across - shore + 9) * 0.16);
+      const sand = Math.max(
+        -5,
+        1.78 -
+          0.7 * T.MathUtils.smoothstep(across, beachEdge, beachEdge + 2) -
+          0.115 * Math.max(0, across - beachEdge - 2),
+      );
       return T.MathUtils.lerp(sand, h > 0 ? h : -6, blend);
     }
     if (design?.build === "fahsai") return hillsideHeight(dx * cos - dz * sin, dx * sin + dz * cos, y, h);
@@ -244,14 +240,14 @@ export function site(
         south = z + dz - beachOrigin.z;
       const across = east * sin + south * cos,
         along = east * cos - south * sin;
-      const beach = across - beachEdge + 15 + (estate ? 0 : 0.085 * along);
+      const beach = across - beachEdge + 15;
       const fade = T.MathUtils.smoothstep(Math.abs(along), 55, 80);
       colour
         .set(0x6c873f)
         .lerp(sandTone, T.MathUtils.smoothstep(beach, 12, 16))
         .lerp(shallows, T.MathUtils.smoothstep(beach, 23, 31))
         .multiplyScalar(0.94 + 0.06 * Math.sin(i * 38.25))
-        .lerp(ungraded, Math.max(fade, T.MathUtils.smoothstep(-across, beachEdge, beachEdge + 16)));
+        .lerp(ungraded, Math.max(fade, T.MathUtils.smoothstep(-across, 55, 75)));
     }
     if (shared?.layout === naia) {
       const u = dx * cos - dz * sin,
