@@ -1,3 +1,4 @@
+import { phuketPlans } from "./phuketPlans";
 import { rivaPlans } from "./riva";
 import { beachPlan, gardenPlan } from "./naia";
 import { miraHeight, miraPlots } from "./casaMira";
@@ -45,6 +46,7 @@ const fiveIslandsSite: Pick<Masterplan, "height" | "centre" | "footprint"> = {
   footprint: [150, 104],
 };
 export const masterplans: Record<string, Masterplan> = {
+  ...phuketPlans,
   ...rivaPlans,
   beach: beachPlan,
   garden: gardenPlan,
@@ -124,6 +126,7 @@ export function masterplan(build?: string) {
 }
 
 const collections = [
+  ...Object.values(phuketPlans).map((plan) => new Map([[plan, "Villas"]])),
   new Map([
     [beachPlan, "Beachfront"],
     [gardenPlan, "Garden"],

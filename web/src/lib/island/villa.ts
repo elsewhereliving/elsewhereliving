@@ -1,3 +1,4 @@
+import { phuketBuilders } from "./phuket";
 import { tennisEstate, sunriseFive, cliffCascade, hillsideSpa, ridgeEleven, curvedRoof } from "./droneHomes";
 import { casaBlanca } from "./lagoon";
 import { beachHouse, lamaiCourt } from "./coastalHomes";
@@ -223,6 +224,7 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  ...phuketBuilders,
   tennisEstate,
   sunriseFive,
   cliffCascade,

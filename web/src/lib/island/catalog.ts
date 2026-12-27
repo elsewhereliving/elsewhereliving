@@ -1,3 +1,4 @@
+import { phuketDesigns } from "./phuketPlans";
 import { rivaHeading } from "./riva";
 import { miraDesign } from "./casaMira";
 import { chawengHeading } from "./northHills";
@@ -99,6 +100,7 @@ const chawengDuo = {
 } as const;
 const beachHeading = -0.38;
 export const designs = {
+  ...phuketDesigns,
   "villa-boomerang-bophut": {
     name: "",
     build: "boomerang",

@@ -1,3 +1,5 @@
+import { courtyard } from "./phuket";
+import { projects as phuketProjects, sites as phuketSites } from "./phuketPlans";
 import { gateTarget, gateOffset, terraceView } from "./fahsai";
 import { isNaia } from "./naia";
 import { masterplan } from "./masterplans";
@@ -245,6 +247,21 @@ export function tour(id: string, offPlan = false, plotIndex = 1): View[] {
       views.push(view("Boardwalk", [1.25, 0.94, 32], [-0.26, 2, -6]));
     }
     const selected = master.plots[plotIndex] ?? master.plots[0];
+    const index = phuketProjects.findIndex((project) => project.key === build);
+    if (index >= 0) {
+      const lot = phuketSites[index].lots.find((l) => l.n === Number(selected.n))!;
+      const { x, z, w, d } = lot;
+      const { target, offset } = courtyard(index, lot);
+      views.push(
+        {
+          ...view("Courtyard", target, offset),
+          // Phones widen eye-level views by 1.29; start closer so the eye stays inside the walls.
+          mobileOffset: offset.map((v) => v / 1.29) as XYZ,
+          maxPolarAngle: 1.54,
+        },
+        view("Plan", [x, 0, z], [0, Math.max(w, d) * 1.6, 0.15]),
+      );
+    }
     if (build === "miraSingle") {
       const { x, z } = selected;
       views.push(

@@ -10,6 +10,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { HeightField, gridGeometry, imageryTexture, seaMaterial } from "./world";
 import { site, tongKrut } from "./site";
 import { designFor } from "./catalog";
+import { isPhuket } from "./phuketPlans";
 
 export type Place = {
   id: string;
@@ -246,7 +247,7 @@ export async function engine(
   let requestedView = -1;
   function createPlotPins(master?: Masterplan) {
     plotPins.classList.toggle("master", !!master);
-    plotPins.classList.toggle("dense", isRiva(master));
+    plotPins.classList.toggle("dense", isRiva(master) || isPhuket(master));
     const plots = master ? master.plots : nomaPlots;
     plotPins.replaceChildren(
       ...plots.map((plot, i) => {
@@ -316,7 +317,7 @@ export async function engine(
       button.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
       let x = ((1 + point.x) * innerWidth) / 2;
       const y = ((1 - point.y) * innerHeight) / 2;
-      if (master && !isRiva(master)) {
+      if (master && !isRiva(master) && !isPhuket(master)) {
         for (const q of screen)
           if (Math.abs(y - q.y) < 35 && Math.abs(x - q.x) < 41) x = q.x + (x < q.x ? -42 : 42);
         screen.push({ x, y });
@@ -510,6 +511,8 @@ export async function engine(
           ? Math.max(232, (298 * innerHeight) / (mobile() ? innerWidth : innerWidth - 420))
           : isNaia(plan)
             ? Math.max(151, (166 * innerHeight) / (mobile() ? innerWidth : innerWidth - 420))
+            : isPhuket(plan) && design && mobile()
+              ? (design.span * 1.42) / camera.aspect
             : masterplan(design?.build) && mobile()
               ? Math.max(design!.span * 1.89, (design!.span * 1.08) / camera.aspect)
               : design
