@@ -1,6 +1,8 @@
-import { Group, BufferGeometry, Float32BufferAttribute } from "three";
+import { Vector3, Group, BufferGeometry, Float32BufferAttribute } from "three";
 import {
   box,
+  beam,
+  surface,
   mesh,
   white,
   ash,
@@ -17,7 +19,7 @@ import {
   pool,
 } from "./architecture";
 import { local, glow, lounge, pane } from "./fiveIslands";
-import { table } from "./estates";
+import { grass, table } from "./estates";
 import { bed } from "./bangRak";
 import { palms } from "./astra";
 
@@ -25,6 +27,11 @@ const slate = finish("#626a74"),
   canvas = finish("#b2aba9"),
   lawn = finish("#658540"),
   cushion = finish("#545761");
+slate.map = surface((x, y) => {
+  const c = 201 + 16 * Math.cos(x * y) + 12 * Math.cos(y * 2);
+  return [c, c, c];
+});
+lawn.map = grass.map;
 const blue = pool.clone();
 blue.color.set("#119dc4");
 function skin(g: Group, positions: number[], mat: typeof slate) {
@@ -86,7 +93,17 @@ function pavilion(parent: Group, x: number, z: number, w: number, d: number, h: 
       -t,
     );
   }
-  skin(g, verts, slate);
+  const roof = new BufferGeometry();
+  roof.setAttribute("position", new Float32BufferAttribute(verts, 3));
+  const uv: number[] = [];
+  for (let i = 0; i < verts.length; i += 3) uv.push(0.5 + verts[i] / w, 0.5 + verts[i + 2] / d);
+  roof.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+  roof.computeVertexNormals();
+  mesh(g, roof, slate, 0, 0, 0);
+  for (const side of [-1, 1]) {
+    box(g, white, 0.13, 0.24, d + 0.2, side * (w / 2 + 0.03), h + 0.45, 0);
+    box(g, white, w + 0.2, 0.24, 0.13, 0, h + 0.45, side * (d / 2 + 0.03));
+  }
   return g;
 }
 function greenery(g: Group, x: number, z: number, n: number, step: number) {
@@ -110,6 +127,16 @@ function home(pair: Group, side: number) {
   box(main, ash, 8.1, 0.09, 0.8, -1, 0.9, -5.8);
   box(main, teak, 4, 1, 1.2, -2, 0, -3.4);
   box(main, white, 4.2, 0.09, 1.3, -2, 1, -3.4);
+  for (let i = 0; i < 12; i++) box(main, teak, 0.075, 3.8, 0.085, 3.9 + i * 0.28, 0, -6.73);
+  for (let j = 0; j < 4; j++) {
+    box(main, coal, 0.044, 1.18, 0.044, -3.5 + j, 0.0 + 2.67, -3.45);
+    box(main, glow, 0.21, 0.18, 0.21, -3.5 + j, 2.55, -3.45);
+  }
+  for (const x of [2.6, 12.42]) {
+    const sitting = local(g, x, 0, 16.55);
+    sitting.scale.setScalar(0.68);
+    lounge(sitting, 0, 0);
+  }
   for (const z of [-19.7, -11.5, -3.3]) {
     const room = pavilion(g, 15.35, z, 7.6, 6.3, 2.9, -Math.PI / 2);
     bed(room, 0, -1);
@@ -149,7 +176,31 @@ function home(pair: Group, side: number) {
       b = [2.3, 3.12, 25.6],
       c = [12, 3.25, 21],
       d = [12, 3.19, 25.6];
-    skin(g, [...a, ...b, ...c, ...b, ...d, ...c], canvas);
+    const cloth: number[] = [];
+    function point(i: number, j: number) {
+      const u = i / 15,
+        v = j / 8;
+      return [
+        a[0] + (c[0] - a[0]) * u,
+        a[1] * (1 - u) * (1 - v) +
+          b[1] * (1 - u) * v +
+          c[1] * u * (1 - v) +
+          d[1] * u * v -
+          0.32 * Math.sin(u * Math.PI) * Math.sin(v * Math.PI),
+        a[2] + (b[2] - a[2]) * v,
+      ];
+    }
+    for (let i = 0; i < 15; i++)
+      for (let j = 0; j < 8; j++)
+        cloth.push(
+          ...point(i, j),
+          ...point(i + 1, j),
+          ...point(i, j + 1),
+          ...point(i + 1, j),
+          ...point(i + 1, j + 1),
+          ...point(i, j + 1),
+        );
+    skin(g, cloth, canvas);
   }
   for (let i = 0; i < 4; i++) box(g, white, 1.05, 0.12, 3.06, 9.55, -0.09, 29.6 + i * 3.2);
   for (const [x, w] of [
@@ -176,17 +227,32 @@ export function thongKrut(g: Group) {
   for (const side of [-1, 1]) {
     const trees = [];
     for (let i = 0; i < 25; i++) {
-      const x = side * (43 + 3 * Math.sin(i * 5));
+      const x = side < 0 ? -37.55 : 41 + 2 * Math.sin(i * 5);
       const z = -39 + 3 * i;
       trees.push([x, z, 5 + 3 * Math.cos(i * 4)]);
       mesh(grove, sphere, i % 2 ? hedge : leaf, x, 1, z).scale.set(3, 2 + Math.sin(i), 3);
-      trees.push([side * (i * 2 + 1), -47 - 3 * Math.cos(i * 7.8), 7 + 3 * Math.sin(i * 3.8)]);
+      if (side > 0) trees.push([i * 1.42, -43 + Math.sin(i * 3.71), 5.1 + Math.cos(i) * 2]);
     }
     palms(grove, trees);
   }
   box(g, lawn, 76, 0.84, 82, 0, -0.89, 0);
   box(g, paving, 76, 0.16, 10, 0, -0.16, -35.2);
-  pavilion(g, 0, -36, 30, 7.3, 3.2);
+  // Triangular service court between the four long plots and the bend in 4170.
+  const a = [-36, 4.35, -61],
+    b = [-36, 4.35, -36],
+    c = [2, 4.35, -36],
+    r = [-27, 6.44, -43];
+  skin(g, [...a, ...b, ...r, ...b, ...c, ...r, ...c, ...a, ...r], slate);
+  skin(g, [-36, 0, -61, -36, 0, -35, 4, 0, -35], paving);
+  box(g, white, 37.95, 4.35, 0.28, -17, 0, -36);
+  box(g, white, 0.28, 4.35, 25, -36, 0, -48.5);
+  for (const y of [0, 4.22]) beam(g, white, new Vector3(-36, y, -61), new Vector3(2, y, -36), 0.26);
+  for (let i = 0; i < 7; i++) {
+    const x = -33 + 4.78 * i;
+    box(g, white, 0.24, 4.35, 0.24, x, 0, -61 + ((x + 36) * 25) / 38);
+    box(g, coal, 3.36, 2.87, 0.12, x, 0.06, -35.82);
+    for (let j = 0; j < 12; j++) box(g, ash, 3.21, 0.14, 0.14, x, 0.27 + j * 0.21, -35.7);
+  }
   for (const x of [-38, 0, 38]) {
     box(g, white, 0.18, 1.9, 69, x, -0.18, -5);
     greenery(g, x, -29, 62, 1);

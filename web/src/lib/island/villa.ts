@@ -1,3 +1,6 @@
+import { tennisEstate, sunriseFive, cliffCascade, hillsideSpa, ridgeEleven, curvedRoof } from "./droneHomes";
+import { casaBlanca } from "./lagoon";
+import { beachHouse, lamaiCourt } from "./coastalHomes";
 import { thongKrut } from "./thongKrut";
 import { naiaSite } from "./naia";
 import { taiModern, taiEarthy, taiHill } from "./banTai";
@@ -12,10 +15,9 @@ import { neighbourhood } from "./neighbourhood";
 import { ariya } from "./ariya";
 import { signature } from "./signature";
 import { peninsula } from "./peninsula";
-import { samrong } from "./pairs";
+import { fiveIslands, samrong } from "./pairs";
 import { noma } from "./noma";
 import { wayoo } from "./wayoo";
-import { palms } from "./astra";
 import { fahsai } from "./fahsai";
 import { kelingking } from "./kelingking";
 import { glasshouse } from "./glasshouse";
@@ -221,6 +223,16 @@ function coral(g: T.Group) {
   planter(g, -10.65, -0.41, 6);
 }
 const builders = {
+  tennisEstate,
+  sunriseFive,
+  cliffCascade,
+  beachHouse,
+  thongKrut,
+  casaBlanca,
+  hillsideSpa,
+  ridgeEleven,
+  curvedRoof,
+  lamaiCourt,
   taiModern,
   taiEarthy,
   taiHill,
@@ -242,6 +254,8 @@ const builders = {
   ariya,
   signature,
   peninsula,
+  fiveIslands,
+  fiveIslandsStay: fiveIslands,
   samrong,
   noma,
   wayoo,
@@ -281,26 +295,9 @@ export function buildHome(id: string) {
   const shared = project(design.build);
   if (shared) neighbourhood(group, shared.layout);
   else if (design.build === "estate") buildEstate(group, estates[id]);
-  else if (design.build === "thongKrut") thongKrut(group);
   else if (design.build === "plan") buildPlan(group, plans[id]);
   else if (design.build === "development") development(group, buildings[id]);
   else builders[design.build](group);
-  if (id === "taling-ngam-tong-krut-beachfront-villa") {
-    const grove = new T.Group();
-    grove.position.y = -0.75;
-    group.add(grove);
-    palms(grove, [
-      [-13, 12, 7],
-      [-11, 15, 6],
-      [13, 12, 8],
-      [-12, -17, 9],
-      [12, -17, 7],
-    ]);
-    for (let j = 0; j < 7; j++) box(group, stone, 3, 0.19, 0.36, -6, -0.17 - j * 0.15, 17.05 + j * 0.35);
-    for (let j = 0; j < 3; j++) chair(group, -6 - j * 1.5, 11.7);
-    for (const x of [-9.7, -5.2]) for (const z of [8.2, 13.4]) box(group, teak, 0.16, 3, 0.16, x, 0, z);
-    for (let j = 0; j < 19; j++) box(group, teak, 0.14, 0.18, 5.5, -9.9 + j * 0.27, 3, 10.8);
-  }
   // Bake repeated facade and garden parts in local coordinates before site placement.
   group.updateMatrixWorld(true);
   for (const geometry of [cube, sphere]) {

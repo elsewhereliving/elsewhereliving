@@ -2,7 +2,7 @@ import { rivaHeading } from "./riva";
 import { miraDesign } from "./casaMira";
 import { chawengHeading } from "./northHills";
 import { PENINSULA_HEADING } from "./peninsula";
-import { SAMRONG_HEADING } from "./pairs";
+import { FIVE_ISLANDS_HEADING, SAMRONG_HEADING } from "./pairs";
 // Each entry corresponds to a hand-built exterior in villa.ts. Listing
 // coordinates anchor the site. Heading (radians from south toward east)
 // and dimensions are visual estimates from the gallery, not survey data.
@@ -35,6 +35,16 @@ const signature = {
   pitch: 8,
   target: 2,
   pad: 182,
+} as const;
+const fiveIslands = {
+  name: "",
+  build: "fiveIslands",
+  heading: FIVE_ISLANDS_HEADING,
+  span: 150,
+  angle: 0,
+  pitch: 8,
+  target: 2,
+  pad: 75,
 } as const;
 const samrong = {
   name: "",
@@ -87,17 +97,120 @@ const chawengDuo = {
   pad: 27,
   target: 4,
 } as const;
+const beachHeading = -0.38;
 export const designs = {
+  "villa-boomerang-bophut": {
+    name: "",
+    build: "boomerang",
+    heading: 3.81,
+    angle: 0.42,
+    pitch: 0.44,
+    span: 42,
+    target: 7.5,
+    pad: 32,
+  },
+  "samui-panoramic-seaview-villa": {
+    name: "",
+    build: "tennisEstate",
+    heading: 3.02,
+    span: 67,
+    pad: 48,
+    angle: 0.33,
+    pitch: 0.68,
+    target: 6,
+  },
+  "chaweng-hill-5bed-sunrise-seaview-elevator-villa": {
+    name: "",
+    build: "sunriseFive",
+    heading: 1.59,
+    span: 33,
+    pad: 25,
+    angle: -0.39,
+    pitch: 0.55,
+    target: 8.37,
+  },
+  "laem-set-cliff-cascade-seaview-villa": {
+    name: "",
+    build: "cliffCascade",
+    heading: 0.44,
+    span: 40,
+    pad: 28,
+    angle: 0.16,
+    pitch: 0.39,
+    target: 8.3,
+  },
+  "chaweng-noi-hillside-infinity-spa-estate": {
+    name: "",
+    build: "hillsideSpa",
+    heading: 1.43,
+    span: 43,
+    pad: 33,
+    angle: 0.49,
+    pitch: 0.44,
+    target: 8.6,
+  },
+  "chaweng-noi-hillside-11bed-seaview-villa": {
+    name: "",
+    build: "ridgeEleven",
+    heading: 1.43,
+    span: 49,
+    pad: 34,
+    angle: 0.13,
+    pitch: 0.45,
+    target: 10.4,
+  },
+  "chaweng-noi-curved-roof-hillside-villa": {
+    name: "",
+    build: "curvedRoof",
+    heading: 1.43,
+    span: 27,
+    pad: 21,
+    angle: -0.39,
+    pitch: 0.31,
+    target: 5.4,
+  },
+  "taling-ngam-tong-krut-beachfront-villa": {
+    name: "",
+    build: "beachHouse",
+    heading: beachHeading,
+    span: 53,
+    pad: 46,
+    angle: 0.1,
+    pitch: 0.54,
+    target: 2.8,
+  },
   "thong-krut-four-villa-beachfront-estate": {
     name: "",
     build: "thongKrut",
-    heading: -1.06,
-    span: 87,
-    pad: 58,
-    angle: 0.22,
-    pitch: 0.72,
+    heading: beachHeading,
+    span: 89,
+    pad: 65,
+    angle: 0.24,
+    pitch: 0.94,
     target: 1.4,
   },
+
+  "chaweng-noi-mediterranean-pool-villa-enclave": {
+    name: "",
+    build: "casaBlanca",
+    heading: 1.43,
+    span: 135,
+    pad: 89,
+    angle: -0.52,
+    pitch: 1.65,
+    target: 2,
+  },
+  "lamai-balinese-4bed-pool-villa-enclave": {
+    name: "",
+    build: "lamaiCourt",
+    heading: 1.08,
+    span: 101,
+    pad: 69,
+    angle: 0.28,
+    pitch: 1.48,
+    target: 2,
+  },
+
   "ban-tai-modern-3bed-seaview-pool-villa": {
     name: "",
     build: "taiModern",
@@ -228,6 +341,10 @@ export const designs = {
     pitch: 0.32,
   },
   "plai-laem-beachside-seaview-2-3bed-pool-villas": peninsula,
+  "five-islands-hillside-villa-samui": fiveIslands,
+  "five-islands-stone-pavilion-villa-samui": fiveIslands,
+  "five-islands-seaview-hillside-land-4villa-estate": fiveIslands,
+  "r-samui-taling-ngam-five-islands-4bed-villa": { ...fiveIslands, build: "fiveIslandsStay" },
   "plai-laem-beachfront-cinema-swimup-villa": samrong,
   "plai-laem-seaview-16m-pool-villa": samrong,
   "bophut-hillside-two-bed-garden-loft": signature,
@@ -395,16 +512,6 @@ export const designs = {
     span: 120,
     target: 2,
     pad: 72,
-  },
-  "villa-boomerang-bophut": {
-    name: "",
-    build: "boomerang",
-    heading: 3.81,
-    angle: 0.42,
-    pitch: 0.36,
-    span: 40,
-    target: 6,
-    pad: 26,
   },
   "chaweng-hills-double-infinity-mansion": {
     name: "",

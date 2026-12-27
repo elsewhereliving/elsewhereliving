@@ -6,7 +6,7 @@ import { ivoryPlots, ivoryHeight } from "./ivory";
 import { featured, ariyaID, ariyaHeight } from "./ariya";
 import { signatureFeatured, signatureHeight } from "./signature";
 import { peninsulaFeatured, peninsulaHeight } from "./peninsula";
-import { samrongPlots, samrongHeight } from "./pairs";
+import { fiveIslandsPlots, fiveIslandsStayPlots, fiveIslandsHeight, samrongPlots, samrongHeight } from "./pairs";
 
 // Developments shown as a whole masterplan, with a numbered button on each
 // unit for sale. Each button opens the listing that unit belongs to.
@@ -37,6 +37,12 @@ const miraSite: Pick<Masterplan, "height" | "centre" | "footprint"> = {
   height: miraHeight,
   centre: [9.560931, 100.019387],
   footprint: [71, 90],
+};
+// Sale and rental pins differ by a few metres; both open the same site.
+const fiveIslandsSite: Pick<Masterplan, "height" | "centre" | "footprint"> = {
+  height: fiveIslandsHeight,
+  centre: [9.448548, 99.936987],
+  footprint: [150, 104],
 };
 export const masterplans: Record<string, Masterplan> = {
   ...rivaPlans,
@@ -93,6 +99,16 @@ export const masterplans: Record<string, Masterplan> = {
     height: peninsulaHeight,
     footprint: [50, 88],
     note: "Illustrative masterplan from the developer’s site plan. Villas 1–3 are sold; buttons mark the six still for sale.",
+  },
+  fiveIslands: {
+    ...fiveIslandsSite,
+    plots: fiveIslandsPlots,
+    note: "Two villas above the estate road, with the land for a four-villa estate below it. Illustrative, from the developer’s masterplan. Each button opens its listing.",
+  },
+  fiveIslandsStay: {
+    ...fiveIslandsSite,
+    plots: fiveIslandsStayPlots,
+    note: "The hillside villa within its private estate. Illustrative, from the developer’s masterplan. Layout and dimensions estimated.",
   },
   samrong: {
     plots: samrongPlots,
